@@ -6,8 +6,6 @@ Turns Markdown Architecture Decision Records (ADRs) into a dependency graph so y
 [![CI](https://github.com/Yash4305d-y/NirnayDAG/actions/workflows/ci.yml/badge.svg)](https://github.com/Yash4305d-y/NirnayDAG/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-![NirnayDAG demo](docs/demo.gif)
-
 Try it now against your own ADR folder (or clone this repo to try the built-in `./docs/adr` and `./sample-adrs` examples, which are not bundled in the npm package):
 
 ```bash
@@ -54,6 +52,8 @@ npx nirnay-dag blast ADR-0001 ./docs/adr
 ADR ID                    │ ADR-0001
 Direct Dependents         │ 2
 Also Referenced By (soft) │ 0
+Supersedes                │ None
+Superseded By             │ None
 Cascade Count             │ 2
 Max Depth                 │ 1
 Affected Systems          │ untagged (2)
@@ -177,7 +177,7 @@ Evaluated against 7 pinned open-source repositories (1,565 files found; 1,538 de
 
 What the benchmark found:
 - **Duplicate ID collisions:** 2 files collided before relative-path disambiguation.
-- **Link classification:** Across 1,538 decision nodes, NirnayDAG found 297 resolved links, 14 non-decision links, 17 outside-scope links, and 98 broken links (with 2 unresolvable prose references and 1 non-KEP `replaces` value reported separately).
+- **Link classification:** Across 1,538 decision nodes, NirnayDAG found 297 resolved links, 14 non-decision links, 17 outside-scope links, and 98 unresolved link targets (targets absent from the shallow/pinned git tree at the evaluated commit, with 2 unresolvable prose references and 1 non-KEP `replaces` value reported separately). Switching from regex link extraction to `marked.lexer()` extracted reference-style links (`[text][ref]`) while skipping code blocks/inline code: total soft edges increased `423 -> 438` (`rust-lang/rfcs` `8 -> 20`, `kubernetes/enhancements` `345 -> 349`, `adr/madr` `3 -> 2`), and `kubernetes/enhancements` unresolved link targets increased `88 -> 90` from newly extracted reference-style links whose targets are absent in the pinned shallow tree.
 - **Zero `depends_on` edges:** All 7 repositories had `0` hard `depends_on` edges, `12` succession edges, and `438` soft edges, leaving 1,104 of 1,538 nodes isolated.
 
 ## How It Works
