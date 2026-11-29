@@ -1,11 +1,16 @@
 export type DecisionStatus = 'accepted' | 'proposed' | 'superseded' | 'deprecated';
 
-export type EdgeKind = 'hard' | 'soft';
+export type EdgeKind = 'hard' | 'succession' | 'soft';
 
 export type EdgeSource =
   | 'frontmatter:depends_on'
   | 'frontmatter:supersedes'
+  | 'frontmatter:superseded-by'
   | 'status:supersedes'
+  | 'status:superseded-by'
+  | 'kep:replaces'
+  | 'kep:superseded-by'
+  | 'kep:see-also'
   | 'body:link'
   | 'body:id';
 
@@ -21,7 +26,7 @@ export interface NirnayADR extends Record<string, unknown> {
   title: string;
   category: 'Infrastructure' | 'Database' | 'AI / Engine' | 'Security';
   status: DecisionStatus;
-  statusSource?: 'explicit' | 'default';
+  statusSource?: StatusSource;
   timestamp: string;
   context: string;
   decision: string;
@@ -39,6 +44,7 @@ export interface NirnayADR extends Record<string, unknown> {
   affects?: string[];
   warnings?: string[];
   filePath?: string;
+  kepYamlParseFailure?: KepYamlParseFailure;
 }
 
 export interface NirnayEdge {
@@ -65,11 +71,15 @@ export interface NirnayValidationError {
 
 export type ADRStatus = 'proposed' | 'accepted' | 'deprecated' | 'superseded' | 'rejected';
 
+export type StatusSource = 'frontmatter' | 'section' | 'line' | 'kep-yaml' | 'explicit' | 'default';
+
+export type TitleSource = 'frontmatter' | 'heading' | 'metadata-line' | 'kep-yaml' | 'slug' | 'default';
+
 export interface ADRFrontmatter {
   id: string;
   title: string;
   status: ADRStatus;
-  statusSource?: 'explicit' | 'default';
+  statusSource?: StatusSource;
   date: string;
   deciders?: string[];
   tags?: string[];
@@ -91,6 +101,9 @@ export type LinkClassification =
   | 'outside-scope'
   | 'ambiguous'
   | 'external'
+  | 'not-a-file-link'
+  | 'unresolvable-prose'
+  | 'non-kep-value'
   | 'broken';
 
 export interface ClassifiedLink {
@@ -100,6 +113,11 @@ export interface ClassifiedLink {
   resolvedId?: string;
 }
 
+export interface KepYamlParseFailure {
+  path: string;
+  reason: string;
+}
+
 export interface ParsedADR {
   frontmatter: ADRFrontmatter;
   context: string;
@@ -107,9 +125,13 @@ export interface ParsedADR {
   consequences: ADRConsequences;
   rawContent: string;
   filePath?: string;
+  kepNumber?: number | string;
+  titleSource?: TitleSource;
+  statusSource?: StatusSource;
   edges?: ADREdgeRef[];
   links?: ClassifiedLink[];
   warnings?: string[];
+  kepYamlParseFailure?: KepYamlParseFailure;
 }
 
 export type BlastRadiusMap = Record<string, {

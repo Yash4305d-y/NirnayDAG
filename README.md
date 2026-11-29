@@ -157,28 +157,28 @@ affects:
 ```
 
 **Honest limits:**
-- Only Markdown files are parsed; KEP metadata stored in `kep.yaml` is not read directly.
-- Hard dependencies require `depends_on` or `supersedes` in YAML frontmatter (or a `Supersedes ADR-XXXX` status line). Body Markdown links and `[ADR-XXXX]` tokens are tracked as **soft** references.
-- `.nirnayrc.json` supports `rules` overrides (enable/disable and `error`/`warn`/`info` severity); directory `include`/`exclude` globs are not implemented.
+- Sibling `kep.yaml` files are parsed alongside KEP `README.md` files (with flow-collection normalization / line fallback for `deficient indentation`; 2 files in `kubernetes/enhancements` trigger a single-line warning and recover via fallback).
+- Hard dependency edges require `depends_on` in YAML frontmatter. Succession edges come from `supersedes` / `superseded-by` frontmatter, `Superseded by` / `Supersedes` / `Replaced by` status prose, or KEP `replaces` / `superseded-by`. Body Markdown links (extracted via `marked`), `[ADR-XXX]` tokens, and KEP `see-also` are tracked as **soft** references.
+- `.nirnayrc.json` supports `rules` overrides (enable/disable and `error`/`warn`/`info` severity) as well as `include` and `exclude` globs.
 
 ## Tested on Real Repositories
 
-Evaluated against 7 pinned open-source repositories (1,565 decision files total); exact figures from [results/corpus-results.json](results/corpus-results.json) and [docs/FINDINGS.md](docs/FINDINGS.md):
+Evaluated against 7 pinned open-source repositories (1,565 files found; 1,538 decision nodes after excluding 27 template/index files); exact figures from [results/corpus-results.json](results/corpus-results.json) and [docs/FINDINGS.md](docs/FINDINGS.md):
 
-| Repository | Decision Files | Status Found % | Title Found % |
+| Repository | Decision Nodes | Status Found % | Title Found % |
 | :--- | :---: | :---: | :---: |
-| `backstage/backstage` | 17 | 0% | 100% |
-| `adr/madr` | 21 | 4.8% | 100% |
-| `rust-lang/rfcs` | 654 | 0% | 7.5% |
-| `kubernetes/enhancements` | 708 | 0% | 97.9% |
-| `cosmos/cosmos-sdk` | 65 | 0% | 100% |
-| `JabRef/jabref` | 88 | 9.1% | 100% |
-| `alphagov/govuk-design-system-architecture` | 12 | 0% | 100% |
+| `backstage/backstage` | 15 | 0% | 100% |
+| `adr/madr` | 19 | 10.5% | 100% |
+| `rust-lang/rfcs` | 645 | 0% | 75.3% |
+| `kubernetes/enhancements` | 701 | 97.3% | 98.7% |
+| `cosmos/cosmos-sdk` | 62 | 95.2% | 100% |
+| `JabRef/jabref` | 86 | 9.3% | 100% |
+| `alphagov/govuk-design-system-architecture` | 10 | 100% | 100% |
 
 What the benchmark found:
-- **Duplicate ID collisions:** 4 files collided before relative-path disambiguation (such as nested `README.md` files in `kubernetes/enhancements`).
-- **Links that only look like dependencies:** Across 1,565 files, NirnayDAG found 456 resolved soft links, 176 non-decision links (e.g., images/docs), 16 outside-scope links, and 73 broken links.
-- **Almost no machine-readable dependencies:** All 7 repositories had `0` hard edges (`depends_on` / `supersedes` frontmatter), leaving 1,188 of 1,565 nodes isolated.
+- **Duplicate ID collisions:** 2 files collided before relative-path disambiguation.
+- **Link classification:** Across 1,538 decision nodes, NirnayDAG found 297 resolved links, 14 non-decision links, 17 outside-scope links, and 98 broken links (with 2 unresolvable prose references and 1 non-KEP `replaces` value reported separately).
+- **Zero `depends_on` edges:** All 7 repositories had `0` hard `depends_on` edges, `12` succession edges, and `438` soft edges, leaving 1,104 of 1,538 nodes isolated.
 
 ## How It Works
 

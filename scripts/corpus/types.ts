@@ -1,8 +1,12 @@
+import type { ADRStatus, StatusSource, TitleSource } from '../../src/core/types.js';
+
 export interface CorpusRepoConfig {
   name: string;
   url: string;
   commitSha: string;
   subfolders: string[];
+  include?: string[];
+  exclude?: string[];
   format: 'madr' | 'nygard' | 'rfc' | 'kep' | 'adr' | string;
   license: string;
   description?: string;
@@ -37,6 +41,15 @@ export interface ExtractionQualityMetrics {
   realTitlePercent: number;
   statusFoundCount: number;
   statusFoundPercent: number;
+  statusFromFrontmatterPercent?: number;
+  statusFromSectionPercent?: number;
+  statusFromLinePercent?: number;
+  statusFromKepYamlPercent?: number;
+  titleFromFrontmatterPercent?: number;
+  titleFromHeadingPercent?: number;
+  titleFromMetadataLinePercent?: number;
+  titleFromKepYamlPercent?: number;
+  titleFromSlugPercent?: number;
   idFromFrontmatterCount: number;
   idFromFrontmatterPercent: number;
   idFromFilenameCount: number;
@@ -44,6 +57,16 @@ export interface ExtractionQualityMetrics {
   idGeneratedCount: number;
   idGeneratedPercent: number;
   edgeSourceBreakdownSupported: boolean;
+}
+
+export interface ExtractionSampleEvidence {
+  file: string;
+  id: string;
+  title: string;
+  titleSource: TitleSource;
+  status: ADRStatus;
+  statusSource: StatusSource;
+  tags?: string[];
 }
 
 export interface CycleEdgeEvidence {
@@ -91,6 +114,8 @@ export interface RepoLintSummary {
 export interface RepoEvidence {
   repo: string;
   commitSha: string;
+  excludedFiles?: string[];
+  extractionSamples?: ExtractionSampleEvidence[];
   cycles: Array<{
     cyclePath: string[];
     edges: CycleEdgeEvidence[];
@@ -114,6 +139,7 @@ export interface RepoBenchmarkResult {
   license: string;
   commitSha: string;
   filesFound: number;
+  excludedCount?: number;
   filesParsedOK: number;
   parseRatePercent: number;
   parseFailuresCount: number;
@@ -125,6 +151,7 @@ export interface RepoBenchmarkResult {
   nodes: number;
   edges: number;
   hardEdges: number;
+  successionEdges?: number;
   softEdges: number;
   edgeDensity: number;
   isolatedNodes: number;
@@ -137,10 +164,18 @@ export interface RepoBenchmarkResult {
   outsideScopeLinks?: number;
   ambiguousLinks?: number;
   externalLinks?: number;
+  notAFileLinks?: number;
+  unresolvableProseLinks?: number;
+  nonKepValuesCount?: number;
+  kepYamlParseFailures?: number;
   brokenLinks: number;
   before?: {
+    nodes?: number;
     edges: number;
     brokenLinks: number;
+    realTitlePercent?: number;
+    statusFoundPercent?: number;
+    hardEdges?: number;
   };
   missingDependencies: Array<{ adrId: string; missingId: string }>;
   lintSummary?: RepoLintSummary;
@@ -158,6 +193,7 @@ export interface CorpusBenchmarkReport {
   summary: {
     totalReposAnalyzed: number;
     totalFilesFound: number;
+    totalExcludedFiles?: number;
     totalFilesParsedOK: number;
     averageParseRatePercent: number;
     totalNodes: number;
@@ -165,12 +201,17 @@ export interface CorpusBenchmarkReport {
     totalDuplicateIds: number;
     totalUniqueIds: number;
     totalHardEdges: number;
+    totalSuccessionEdges?: number;
     totalSoftEdges: number;
     totalResolvedLinks?: number;
     totalNonDecisionLinks?: number;
     totalOutsideScopeLinks?: number;
     totalAmbiguousLinks?: number;
     totalExternalLinks?: number;
+    totalNotAFileLinks?: number;
+    totalUnresolvableProseLinks?: number;
+    totalNonKepValues?: number;
+    totalKepYamlParseFailures?: number;
     totalBrokenLinks: number;
     totalCyclesDetected: number;
     totalMutualReferences: number;

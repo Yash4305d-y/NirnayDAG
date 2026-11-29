@@ -66,4 +66,28 @@ describe('CLI Edge Kinds (validate --strict-refs, blast)', () => {
     expect(softJson.directDependents).toBe(2);
     expect(softJson.cascadeCount).toBe(2);
   });
+
+  it('blast on a replaced decision shows 0 dependents and a supersededBy field', async () => {
+    const repDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ndag-blast-sup-'));
+    try {
+      await fs.writeFile(
+        path.join(repDir, '0001-old.md'),
+        `---\nid: ADR-0001\ntitle: Old\nstatus: superseded\n---\n# Old\n`
+      );
+      await fs.writeFile(
+        path.join(repDir, '0002-new.md'),
+        `---\nid: ADR-0002\ntitle: New\nstatus: accepted\nreplaces:\n  - ADR-0001\n---\n# New\n`
+      );
+      const res = runCli(['blast', 'ADR-0001', repDir, '--json']);
+      expect(res.status).toBe(0);
+      const parsed = JSON.parse(res.stdout);
+      expect(parsed.directDependents).toBe(0);
+      expect(parsed.cascadeCount).toBe(0);
+      expect(parsed.depth).toBe(0);
+      expect(parsed.supersededBy).toEqual(['ADR-0002']);
+      expect(parsed.supersedes).toEqual([]);
+    } finally {
+      await fs.remove(repDir);
+    }
+  });
 });

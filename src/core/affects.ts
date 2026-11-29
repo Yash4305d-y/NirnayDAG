@@ -1,22 +1,24 @@
 import picomatch from 'picomatch';
 import type { DAGEngine } from './dagEngine.js';
-import type { DecisionStatus, NirnayADR } from './types.js';
+import type { DecisionStatus, NirnayADR, StatusSource } from './types.js';
 
 export interface AncestorDecision {
   id: string;
   title: string;
   status: DecisionStatus;
-  statusSource: 'explicit' | 'default';
+  statusSource: StatusSource;
 }
 
 export interface GoverningDecision {
   id: string;
   title: string;
   status: DecisionStatus;
-  statusSource: 'explicit' | 'default';
+  statusSource: StatusSource;
   matchingGlob: string;
   isDeprecatedOrSuperseded: boolean;
   ancestors: AncestorDecision[];
+  supersedes?: string[];
+  supersededBy?: string[];
 }
 
 export interface FileGoverningResult {
@@ -125,6 +127,9 @@ export function getGoverningDecisionsForFiles(
       const isDeprecatedOrSuperseded =
         adr.status === 'deprecated' || adr.status === 'superseded';
 
+      const sup = Array.from(new Set([...(adr.supersedesList || []), ...engine.getSupersedes(adr.id)]));
+      const supBy = Array.from(new Set([...(adr.supersededBy || []), ...engine.getSupersededBy(adr.id)]));
+
       decisions.push({
         id: adr.id,
         title: adr.title,
@@ -133,6 +138,8 @@ export function getGoverningDecisionsForFiles(
         matchingGlob: matched.pattern,
         isDeprecatedOrSuperseded,
         ancestors: getAncestorsCached(adr.id),
+        ...(sup.length > 0 ? { supersedes: sup } : {}),
+        ...(supBy.length > 0 ? { supersededBy: supBy } : {}),
       });
     }
 

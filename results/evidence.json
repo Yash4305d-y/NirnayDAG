@@ -1,21 +1,103 @@
 {
-  "timestamp": "2026-11-26T14:12:22.817Z",
-  "runnerVersion": "1.0.0-phase3",
+  "timestamp": "2026-11-29T11:29:08.921Z",
+  "runnerVersion": "1.0.0-phase6e",
   "lintFindingsByRule": {
     "accepted-depends-on-deprecated": [],
-    "superseded-without-successor": [],
-    "broken-supersedes": [],
-    "orphan": [
+    "superseded-without-successor": [
       {
-        "ruleId": "orphan",
-        "severity": "info",
-        "nodeId": "adrs-adr000",
+        "ruleId": "superseded-without-successor",
+        "severity": "warn",
+        "nodeId": "4153-declarative-validation",
         "files": [
-          "docs/architecture-decisions/adr000-template.md"
+          "keps/sig-api-machinery/4153-declarative-validation/README.md"
         ],
-        "reason": "Decision adrs-adr000 has no incoming or outgoing edges (orphan).",
-        "repo": "backstage/backstage"
+        "reason": "Decision 4153-declarative-validation is marked superseded but no decision declares it superseded-by or supersedes it.",
+        "repo": "kubernetes/enhancements"
       },
+      {
+        "ruleId": "superseded-without-successor",
+        "severity": "warn",
+        "nodeId": "2133-out-of-tree-credential-provider",
+        "files": [
+          "keps/sig-cloud-provider/2133-out-of-tree-credential-provider/README.md"
+        ],
+        "reason": "Decision 2133-out-of-tree-credential-provider is marked superseded but no decision declares it superseded-by or supersedes it.",
+        "repo": "kubernetes/enhancements"
+      },
+      {
+        "ruleId": "superseded-without-successor",
+        "severity": "warn",
+        "nodeId": "1177-kubeadm-with-kustomize",
+        "files": [
+          "keps/sig-cluster-lifecycle/kubeadm/1177-kubeadm-with-kustomize/README.md"
+        ],
+        "reason": "Decision 1177-kubeadm-with-kustomize is marked superseded but no decision declares it superseded-by or supersedes it.",
+        "repo": "kubernetes/enhancements"
+      },
+      {
+        "ruleId": "superseded-without-successor",
+        "severity": "warn",
+        "nodeId": "ADR-0045",
+        "files": [
+          "docs/decisions/0045-use-input-flag-always-for-input-files.md"
+        ],
+        "reason": "Decision ADR-0045 is marked superseded but no decision declares it superseded-by or supersedes it.",
+        "repo": "JabRef/jabref"
+      }
+    ],
+    "broken-supersedes": [
+      {
+        "ruleId": "broken-supersedes",
+        "severity": "warn",
+        "nodeId": "2386-kustomize-subcommand-integration",
+        "files": [
+          "keps/sig-cli/2386-kustomize-subcommand-integration/README.md"
+        ],
+        "reason": "Decision 2386-kustomize-subcommand-integration declares supersedes target \"0008-kustomize.md\" (replaces: 0008-kustomize.md), which does not exist.",
+        "repo": "kubernetes/enhancements"
+      },
+      {
+        "ruleId": "broken-supersedes",
+        "severity": "warn",
+        "nodeId": "2392-cloud-controller-manager",
+        "files": [
+          "keps/sig-cloud-provider/2392-cloud-controller-manager/README.md"
+        ],
+        "reason": "Decision 2392-cloud-controller-manager declares supersedes target \"contributors/design-proposals/cloud-provider/cloud-provider-refactoring.md\" (replaces: contributors/design-proposals/cloud-provider/cloud-provider-refactoring.md), which does not exist.",
+        "repo": "kubernetes/enhancements"
+      },
+      {
+        "ruleId": "broken-supersedes",
+        "severity": "warn",
+        "nodeId": "1739-customization-with-patches",
+        "files": [
+          "keps/sig-cluster-lifecycle/kubeadm/1739-customization-with-patches/README.md"
+        ],
+        "reason": "Decision 1739-customization-with-patches declares supersedes target \"/keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md\" (replaces: /keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md), which does not exist.",
+        "repo": "kubernetes/enhancements"
+      },
+      {
+        "ruleId": "broken-supersedes",
+        "severity": "warn",
+        "nodeId": "536-topology-aware-routing",
+        "files": [
+          "keps/sig-network/536-topology-aware-routing/README.md"
+        ],
+        "reason": "Decision 536-topology-aware-routing declares superseded-by target \"[KEP 2433: Topology Aware\" (replaced by [KEP 2433: Topology Aware), which does not exist.",
+        "repo": "kubernetes/enhancements"
+      },
+      {
+        "ruleId": "broken-supersedes",
+        "severity": "warn",
+        "nodeId": "2133-kubelet-credential-providers",
+        "files": [
+          "keps/sig-node/2133-kubelet-credential-providers/README.md"
+        ],
+        "reason": "Decision 2133-kubelet-credential-providers declares supersedes target \"/keps/sig-cloud-provider/20191004-out-of-tree-credential-providers.md\" (replaces: /keps/sig-cloud-provider/20191004-out-of-tree-credential-providers.md), which does not exist.",
+        "repo": "kubernetes/enhancements"
+      }
+    ],
+    "orphan": [
       {
         "ruleId": "orphan",
         "severity": "info",
@@ -55,6 +137,16 @@
         ],
         "reason": "Decision adrs-adr005 has no incoming or outgoing edges (orphan).",
         "repo": "backstage/backstage"
+      },
+      {
+        "ruleId": "orphan",
+        "severity": "info",
+        "nodeId": "adrs-adr006",
+        "files": [
+          "docs/architecture-decisions/adr006-avoid-react-fc.md"
+        ],
+        "reason": "Decision adrs-adr006 has no incoming or outgoing edges (orphan).",
+        "repo": "backstage/backstage"
       }
     ]
   },
@@ -62,6 +154,36 @@
     {
       "repo": "backstage/backstage",
       "commitSha": "b3ed9690207fe606362f5785b7cbe91ccc8a8542",
+      "excludedFiles": [
+        "docs/architecture-decisions/adr000-template.md",
+        "docs/architecture-decisions/index.md"
+      ],
+      "extractionSamples": [
+        {
+          "file": "docs/architecture-decisions/adr001-add-adr-log.md",
+          "id": "adrs-adr001",
+          "title": "ADR001: Architecture Decision Record (ADR) log",
+          "titleSource": "frontmatter",
+          "status": "accepted",
+          "statusSource": "default"
+        },
+        {
+          "file": "docs/architecture-decisions/adr008-default-catalog-file-name.md",
+          "id": "adrs-adr008",
+          "title": "ADR008: Default Catalog File Name",
+          "titleSource": "frontmatter",
+          "status": "accepted",
+          "statusSource": "default"
+        },
+        {
+          "file": "docs/architecture-decisions/adr015-jsx-loader-structure.md",
+          "id": "adrs-adr015",
+          "title": "ADR015: Types and naming for element and component options",
+          "titleSource": "frontmatter",
+          "status": "accepted",
+          "statusSource": "default"
+        }
+      ],
       "cycles": [],
       "mutualReferences": [
         {
@@ -90,15 +212,6 @@
       "brokenLinks": [],
       "lintFindings": {
         "orphan": [
-          {
-            "ruleId": "orphan",
-            "severity": "info",
-            "nodeId": "adrs-adr000",
-            "files": [
-              "docs/architecture-decisions/adr000-template.md"
-            ],
-            "reason": "Decision adrs-adr000 has no incoming or outgoing edges (orphan)."
-          },
           {
             "ruleId": "orphan",
             "severity": "info",
@@ -134,6 +247,15 @@
               "docs/architecture-decisions/adr005-catalog-core-entities.md"
             ],
             "reason": "Decision adrs-adr005 has no incoming or outgoing edges (orphan)."
+          },
+          {
+            "ruleId": "orphan",
+            "severity": "info",
+            "nodeId": "adrs-adr006",
+            "files": [
+              "docs/architecture-decisions/adr006-avoid-react-fc.md"
+            ],
+            "reason": "Decision adrs-adr006 has no incoming or outgoing edges (orphan)."
           }
         ]
       }
@@ -141,6 +263,36 @@
     {
       "repo": "adr/madr",
       "commitSha": "ba75bb1b20d42af5746b246ad348c202419ae681",
+      "excludedFiles": [
+        "docs/decisions/adr-template.md",
+        "docs/decisions/index.md"
+      ],
+      "extractionSamples": [
+        {
+          "file": "docs/decisions/0000-use-markdown-architectural-decision-records.md",
+          "id": "ADR-0000",
+          "title": "Use Markdown Architectural Decision Records",
+          "titleSource": "heading",
+          "status": "accepted",
+          "statusSource": "default"
+        },
+        {
+          "file": "docs/decisions/0009-support-links-between-adrs-inside-an-adrs.md",
+          "id": "ADR-0009",
+          "title": "Support Links To Other ADRs Inside an ADR",
+          "titleSource": "heading",
+          "status": "accepted",
+          "statusSource": "default"
+        },
+        {
+          "file": "docs/decisions/0018-use-confirmation-as-heading.md",
+          "id": "ADR-0018",
+          "title": "Use \"Confirmation\" as Heading",
+          "titleSource": "heading",
+          "status": "accepted",
+          "statusSource": "default"
+        }
+      ],
       "cycles": [],
       "mutualReferences": [
         {
@@ -220,6 +372,43 @@
     {
       "repo": "rust-lang/rfcs",
       "commitSha": "f43d5789b838fb0d80962e3d4b45fb9ddfcc9a07",
+      "excludedFiles": [
+        "text/3392-leadership-council/Leadership-Council-RFCja.md",
+        "text/3392-leadership-council/Leadership-Council-RFCko.md",
+        "text/3392-leadership-council/Leadership-Council-RFCru-RU.md",
+        "text/3392-leadership-council/Leadership-Council-RFCzh-Hans.md",
+        "text/3392-leadership-council/Leadership-Council-RFCzh-Hant.md",
+        "text/3392-leadership-council/alternatives.md",
+        "text/3392-leadership-council/initial-work-of-the-council.md",
+        "text/3392-leadership-council/motivation.md",
+        "text/3392-leadership-council/non-goals.md"
+      ],
+      "extractionSamples": [
+        {
+          "file": "text/0001-private-fields.md",
+          "id": "ADR-0001",
+          "title": "ADR-0001",
+          "titleSource": "slug",
+          "status": "accepted",
+          "statusSource": "default"
+        },
+        {
+          "file": "text/1940-must-use-functions.md",
+          "id": "ADR-1940",
+          "title": "none?",
+          "titleSource": "metadata-line",
+          "status": "accepted",
+          "statusSource": "default"
+        },
+        {
+          "file": "text/4013-cargo-required-targets.md",
+          "id": "ADR-4013",
+          "title": "Summary",
+          "titleSource": "heading",
+          "status": "accepted",
+          "statusSource": "default"
+        }
+      ],
       "cycles": [],
       "mutualReferences": [],
       "brokenLinks": [
@@ -230,58 +419,40 @@
           "rawLinkText": "(0003-opt-in-builtin-traits.md)"
         },
         {
-          "sourceId": "ADR-0474",
-          "sourceFile": "text/0474-path-reform.md",
-          "missingId": "text/www.boost.org/doc/libs/1_57_0/libs/filesystem/doc/reference.html",
-          "rawLinkText": "(www.boost.org/doc/libs/1_57_0/libs/filesystem/doc/reference.html)"
+          "sourceId": "ADR-1589",
+          "sourceFile": "text/1589-rustc-bug-fix-procedure.md",
+          "missingId": "text/LINK_TO_THIS_RFC",
+          "rawLinkText": "(LINK_TO_THIS_RFC)"
         },
         {
-          "sourceId": "ADR-1558",
-          "sourceFile": "text/1558-closure-to-fn-coercion.md",
-          "missingId": "text/&mut bar",
-          "rawLinkText": "(&mut bar)"
+          "sourceId": "ADR-2797",
+          "sourceFile": "text/2797-project-ffi-unwind.md",
+          "missingId": "text/stabilizing-unspecified-tbd-behavior",
+          "rawLinkText": "(stabilizing-unspecified-tbd-behavior)"
         },
         {
-          "sourceId": "ADR-1946",
-          "sourceFile": "text/1946-intra-rustdoc-links.md",
-          "missingId": "text/URL",
-          "rawLinkText": "(URL)"
+          "sourceId": "ADR-2945",
+          "sourceFile": "text/2945-c-unwind-abi.md",
+          "missingId": "text/forced-unwind",
+          "rawLinkText": "(forced-unwind)"
         },
         {
-          "sourceId": "ADR-1946",
-          "sourceFile": "text/1946-intra-rustdoc-links.md",
-          "missingId": "text/std::iter::Iterator",
-          "rawLinkText": "(std::iter::Iterator)"
+          "sourceId": "ADR-3308",
+          "sourceFile": "text/3308-offset_of.md",
+          "missingId": "text/hhttps:/ziglang.org/documentation/0.9.1",
+          "rawLinkText": "(hhttps://ziglang.org/documentation/0.9.1/#offsetOf)"
         },
         {
-          "sourceId": "ADR-1946",
-          "sourceFile": "text/1946-intra-rustdoc-links.md",
-          "missingId": "text/bars::Bar",
-          "rawLinkText": "(bars::Bar)"
+          "sourceId": "ADR-3764",
+          "sourceFile": "text/3764-Project-Goals-2025h1.md",
+          "missingId": "text/build-std.html",
+          "rawLinkText": "(./build-std.html)"
         },
         {
-          "sourceId": "ADR-1946",
-          "sourceFile": "text/1946-intra-rustdoc-links.md",
-          "missingId": "text/ipsum::Dolor",
-          "rawLinkText": "(ipsum::Dolor)"
-        },
-        {
-          "sourceId": "ADR-1946",
-          "sourceFile": "text/1946-intra-rustdoc-links.md",
-          "missingId": "text/ipsum::sit",
-          "rawLinkText": "(ipsum::sit)"
-        },
-        {
-          "sourceId": "ADR-1946",
-          "sourceFile": "text/1946-intra-rustdoc-links.md",
-          "missingId": "text/super::ipsum",
-          "rawLinkText": "(super::ipsum)"
-        },
-        {
-          "sourceId": "ADR-1946",
-          "sourceFile": "text/1946-intra-rustdoc-links.md",
-          "missingId": "text/storage::Filesystem.size",
-          "rawLinkText": "(storage::Filesystem.size)"
+          "sourceId": "ADR-3923",
+          "sourceFile": "text/3923-cargo-min-publish-age.md",
+          "missingId": "text/config.md",
+          "rawLinkText": "(config.md#registryglobal-min-publish-age)"
         }
       ],
       "lintFindings": {
@@ -337,8 +508,228 @@
     {
       "repo": "kubernetes/enhancements",
       "commitSha": "cac930cb9d7c70192016865425f943c339414011",
+      "excludedFiles": [
+        "keps/NNNN-kep-template/README.md",
+        "keps/README.md",
+        "keps/prod-readiness/README.md",
+        "keps/sig-auth/5681-conditional-authorization/images/authorizer-chain-computation.md",
+        "keps/sig-cli/FAQ.md",
+        "keps/sig-cloud-provider/providers/0000-cloud-provider-template/README.md",
+        "keps/sig-cluster-lifecycle/clusterapi/FAQ.md"
+      ],
+      "extractionSamples": [
+        {
+          "file": "keps/provider-aws/2313-aws-k8s-tester/README.md",
+          "id": "2313-aws-k8s-tester",
+          "title": "aws-k8s-tester",
+          "titleSource": "kep-yaml",
+          "status": "proposed",
+          "statusSource": "kep-yaml",
+          "tags": [
+            "sig-cloud-provider"
+          ]
+        },
+        {
+          "file": "keps/sig-network/2943-networkpolicy-status/README.md",
+          "id": "2943-networkpolicy-status",
+          "title": "Network Policy status subresource",
+          "titleSource": "kep-yaml",
+          "status": "deprecated",
+          "statusSource": "kep-yaml",
+          "tags": [
+            "sig-network"
+          ]
+        },
+        {
+          "file": "keps/sig-windows/689-windows-gmsa/README.md",
+          "id": "689-windows-gmsa",
+          "title": "Windows Group Managed Service Accounts for Container Identity",
+          "titleSource": "kep-yaml",
+          "status": "accepted",
+          "statusSource": "kep-yaml",
+          "tags": [
+            "sig-windows"
+          ]
+        }
+      ],
       "cycles": [],
       "mutualReferences": [
+        {
+          "pair": [
+            "2232-suspend-jobs",
+            "5440-mutable-job-pod-resource-updates"
+          ],
+          "edges": [
+            {
+              "dependentId": "2232-suspend-jobs",
+              "dependentFile": "keps/sig-apps/2232-suspend-jobs/README.md",
+              "dependencyId": "5440-mutable-job-pod-resource-updates",
+              "dependencyFile": "keps/sig-apps/5440-mutable-job-pod-resource-updates/README.md",
+              "rawLinkText": "see-also: /keps/sig-apps/5440-mutable-job-pod-resource-updates"
+            },
+            {
+              "dependentId": "5440-mutable-job-pod-resource-updates",
+              "dependentFile": "keps/sig-apps/5440-mutable-job-pod-resource-updates/README.md",
+              "dependencyId": "2232-suspend-jobs",
+              "dependencyFile": "keps/sig-apps/2232-suspend-jobs/README.md",
+              "rawLinkText": "see-also: /keps/sig-apps/2232-suspend-jobs"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "3329-retriable-and-non-retriable-failures",
+            "3939-allow-replacement-when-fully-terminated"
+          ],
+          "edges": [
+            {
+              "dependentId": "3329-retriable-and-non-retriable-failures",
+              "dependentFile": "keps/sig-apps/3329-retriable-and-non-retriable-failures/README.md",
+              "dependencyId": "3939-allow-replacement-when-fully-terminated",
+              "dependencyFile": "keps/sig-apps/3939-allow-replacement-when-fully-terminated/README.md",
+              "rawLinkText": "see-also: /keps/sig-apps/3939-allow-replacement-when-fully-terminated"
+            },
+            {
+              "dependentId": "3939-allow-replacement-when-fully-terminated",
+              "dependentFile": "keps/sig-apps/3939-allow-replacement-when-fully-terminated/README.md",
+              "dependencyId": "3329-retriable-and-non-retriable-failures",
+              "dependencyFile": "keps/sig-apps/3329-retriable-and-non-retriable-failures/README.md",
+              "rawLinkText": "see-also: /keps/sig-apps/3329-retriable-and-non-retriable-failures"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "3973-consider-terminating-pods-deployment",
+            "5882-deployment-pod-replacement-policy"
+          ],
+          "edges": [
+            {
+              "dependentId": "3973-consider-terminating-pods-deployment",
+              "dependentFile": "keps/sig-apps/3973-consider-terminating-pods-deployment/README.md",
+              "dependencyId": "5882-deployment-pod-replacement-policy",
+              "dependencyFile": "keps/sig-apps/5882-deployment-pod-replacement-policy/README.md",
+              "rawLinkText": "see-also: /keps/sig-apps/5882-deployment-pod-replacement-policy"
+            },
+            {
+              "dependentId": "5882-deployment-pod-replacement-policy",
+              "dependentFile": "keps/sig-apps/5882-deployment-pod-replacement-policy/README.md",
+              "dependencyId": "3973-consider-terminating-pods-deployment",
+              "dependencyFile": "keps/sig-apps/3973-consider-terminating-pods-deployment/README.md",
+              "rawLinkText": "see-also: /keps/sig-apps/3973-consider-terminating-pods-deployment"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "2926-job-mutable-scheduling-directives",
+            "5440-mutable-job-pod-resource-updates"
+          ],
+          "edges": [
+            {
+              "dependentId": "2926-job-mutable-scheduling-directives",
+              "dependentFile": "keps/sig-scheduling/2926-job-mutable-scheduling-directives/README.md",
+              "dependencyId": "5440-mutable-job-pod-resource-updates",
+              "dependencyFile": "keps/sig-apps/5440-mutable-job-pod-resource-updates/README.md",
+              "rawLinkText": "see-also: /keps/sig-apps/5440-mutable-job-pod-resource-updates"
+            },
+            {
+              "dependentId": "5440-mutable-job-pod-resource-updates",
+              "dependentFile": "keps/sig-apps/5440-mutable-job-pod-resource-updates/README.md",
+              "dependencyId": "2926-job-mutable-scheduling-directives",
+              "dependencyFile": "keps/sig-scheduling/2926-job-mutable-scheduling-directives/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/2926-job-mutable-scheduling-directives"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "5547-integrate-workload-with-job",
+            "6089-was-controller-apis"
+          ],
+          "edges": [
+            {
+              "dependentId": "5547-integrate-workload-with-job",
+              "dependentFile": "keps/sig-apps/5547-integrate-workload-with-job/README.md",
+              "dependencyId": "6089-was-controller-apis",
+              "dependencyFile": "keps/sig-scheduling/6089-was-controller-apis/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/6089-was-controller-apis"
+            },
+            {
+              "dependentId": "6089-was-controller-apis",
+              "dependentFile": "keps/sig-scheduling/6089-was-controller-apis/README.md",
+              "dependencyId": "5547-integrate-workload-with-job",
+              "dependencyFile": "keps/sig-apps/5547-integrate-workload-with-job/README.md",
+              "rawLinkText": "see-also: /keps/sig-apps/5547-integrate-workload-with-job"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "6089-was-controller-apis",
+            "6276-integrate-workload-with-deployment"
+          ],
+          "edges": [
+            {
+              "dependentId": "6089-was-controller-apis",
+              "dependentFile": "keps/sig-scheduling/6089-was-controller-apis/README.md",
+              "dependencyId": "6276-integrate-workload-with-deployment",
+              "dependencyFile": "keps/sig-apps/6276-integrate-workload-with-deployment/README.md",
+              "rawLinkText": "see-also: /keps/sig-apps/6276-integrate-workload-with-deployment"
+            },
+            {
+              "dependentId": "6276-integrate-workload-with-deployment",
+              "dependentFile": "keps/sig-apps/6276-integrate-workload-with-deployment/README.md",
+              "dependencyId": "6089-was-controller-apis",
+              "dependencyFile": "keps/sig-scheduling/6089-was-controller-apis/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/6089-was-controller-apis"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "2299-kustomize-plugin-composition",
+            "993-kustomize-generators-transformers"
+          ],
+          "edges": [
+            {
+              "dependentId": "2299-kustomize-plugin-composition",
+              "dependentFile": "keps/sig-cli/2299-kustomize-plugin-composition/README.md",
+              "dependencyId": "993-kustomize-generators-transformers",
+              "dependencyFile": "keps/sig-cli/993-kustomize-generators-transformers/README.md",
+              "rawLinkText": "see-also: /keps/sig-cli/993-kustomize-generators-transformers"
+            },
+            {
+              "dependentId": "993-kustomize-generators-transformers",
+              "dependentFile": "keps/sig-cli/993-kustomize-generators-transformers/README.md",
+              "dependencyId": "2299-kustomize-plugin-composition",
+              "dependencyFile": "keps/sig-cli/2299-kustomize-plugin-composition/README.md",
+              "rawLinkText": "see-also: /keps/sig-cli/2299-kustomize-plugin-composition"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "2384-kustomize-file-processing-integration",
+            "2386-kustomize-subcommand-integration"
+          ],
+          "edges": [
+            {
+              "dependentId": "2384-kustomize-file-processing-integration",
+              "dependentFile": "keps/sig-cli/2384-kustomize-file-processing-integration/README.md",
+              "dependencyId": "2386-kustomize-subcommand-integration",
+              "dependencyFile": "keps/sig-cli/2386-kustomize-subcommand-integration/README.md",
+              "rawLinkText": "see-also: /keps/sig-cli/2386-kustomize-subcommand-integration/"
+            },
+            {
+              "dependentId": "2386-kustomize-subcommand-integration",
+              "dependentFile": "keps/sig-cli/2386-kustomize-subcommand-integration/README.md",
+              "dependencyId": "2384-kustomize-file-processing-integration",
+              "dependencyFile": "keps/sig-cli/2384-kustomize-file-processing-integration/README.md",
+              "rawLinkText": "see-also: /keps/sig-cli/2384-kustomize-file-processing-integration/"
+            }
+          ]
+        },
         {
           "pair": [
             "kubernetes-control-plane-metrics-stability",
@@ -358,6 +749,28 @@
               "dependencyId": "kubernetes-control-plane-metrics-stability",
               "dependencyFile": "keps/sig-instrumentation/1209-metrics-stability/kubernetes-control-plane-metrics-stability.md",
               "rawLinkText": "(./kubernetes-control-plane-metrics-stability.md)"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "1753-logs-sanitization",
+            "1933-secret-logging-static-analysis"
+          ],
+          "edges": [
+            {
+              "dependentId": "1753-logs-sanitization",
+              "dependentFile": "keps/sig-instrumentation/1753-logs-sanitization/README.md",
+              "dependencyId": "1933-secret-logging-static-analysis",
+              "dependencyFile": "keps/sig-security/1933-secret-logging-static-analysis/README.md",
+              "rawLinkText": "(/keps/sig-security/1933-secret-logging-static-analysis/README.md)"
+            },
+            {
+              "dependentId": "1933-secret-logging-static-analysis",
+              "dependentFile": "keps/sig-security/1933-secret-logging-static-analysis/README.md",
+              "dependencyId": "1753-logs-sanitization",
+              "dependencyFile": "keps/sig-instrumentation/1753-logs-sanitization/README.md",
+              "rawLinkText": "see-also: /keps/sig-instrumentation/1753-logs-sanitization"
             }
           ]
         },
@@ -385,6 +798,72 @@
         },
         {
           "pair": [
+            "2625-cpumanager-policies-thread-placement",
+            "2902-cpumanager-distribute-cpus-policy-option"
+          ],
+          "edges": [
+            {
+              "dependentId": "2625-cpumanager-policies-thread-placement",
+              "dependentFile": "keps/sig-node/2625-cpumanager-policies-thread-placement/README.md",
+              "dependencyId": "2902-cpumanager-distribute-cpus-policy-option",
+              "dependencyFile": "keps/sig-node/2902-cpumanager-distribute-cpus-policy-option/README.md",
+              "rawLinkText": "see-also: keps/sig-node/2902-cpumanager-distribute-cpus-policy-option/"
+            },
+            {
+              "dependentId": "2902-cpumanager-distribute-cpus-policy-option",
+              "dependentFile": "keps/sig-node/2902-cpumanager-distribute-cpus-policy-option/README.md",
+              "dependencyId": "2625-cpumanager-policies-thread-placement",
+              "dependencyFile": "keps/sig-node/2625-cpumanager-policies-thread-placement/README.md",
+              "rawLinkText": "see-also: keps/sig-node/2625-cpumanager-policies-thread-placement"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "2625-cpumanager-policies-thread-placement",
+            "4622-topologymanager-max-allowable-numa-nodes"
+          ],
+          "edges": [
+            {
+              "dependentId": "2625-cpumanager-policies-thread-placement",
+              "dependentFile": "keps/sig-node/2625-cpumanager-policies-thread-placement/README.md",
+              "dependencyId": "4622-topologymanager-max-allowable-numa-nodes",
+              "dependencyFile": "keps/sig-node/4622-topologymanager-max-allowable-numa-nodes/README.md",
+              "rawLinkText": "see-also: keps/sig-node/4622-topologymanager-max-allowable-numa-nodes/"
+            },
+            {
+              "dependentId": "4622-topologymanager-max-allowable-numa-nodes",
+              "dependentFile": "keps/sig-node/4622-topologymanager-max-allowable-numa-nodes/README.md",
+              "dependencyId": "2625-cpumanager-policies-thread-placement",
+              "dependencyFile": "keps/sig-node/2625-cpumanager-policies-thread-placement/README.md",
+              "rawLinkText": "see-also: keps/sig-node/2625-cpumanager-policies-thread-placement/"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "2902-cpumanager-distribute-cpus-policy-option",
+            "4622-topologymanager-max-allowable-numa-nodes"
+          ],
+          "edges": [
+            {
+              "dependentId": "2902-cpumanager-distribute-cpus-policy-option",
+              "dependentFile": "keps/sig-node/2902-cpumanager-distribute-cpus-policy-option/README.md",
+              "dependencyId": "4622-topologymanager-max-allowable-numa-nodes",
+              "dependencyFile": "keps/sig-node/4622-topologymanager-max-allowable-numa-nodes/README.md",
+              "rawLinkText": "see-also: keps/sig-node/4622-topologymanager-max-allowable-numa-nodes/"
+            },
+            {
+              "dependentId": "4622-topologymanager-max-allowable-numa-nodes",
+              "dependentFile": "keps/sig-node/4622-topologymanager-max-allowable-numa-nodes/README.md",
+              "dependencyId": "2902-cpumanager-distribute-cpus-policy-option",
+              "dependencyFile": "keps/sig-node/2902-cpumanager-distribute-cpus-policy-option/README.md",
+              "rawLinkText": "see-also: keps/sig-node/2902-cpumanager-distribute-cpus-policy-option/"
+            }
+          ]
+        },
+        {
+          "pair": [
             "3063-dynamic-resource-allocation",
             "4381-dra-structured-parameters"
           ],
@@ -401,84 +880,393 @@
               "dependentFile": "keps/sig-node/4381-dra-structured-parameters/README.md",
               "dependencyId": "3063-dynamic-resource-allocation",
               "dependencyFile": "keps/sig-node/3063-dynamic-resource-allocation/README.md",
-              "rawLinkText": "(../3063-dynamic-resource-allocation/README.md)"
+              "rawLinkText": "see-also: /keps/sig-node/3063-dynamic-resource-allocation"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "4603-tune-crashloopbackoff",
+            "5593-configure-the-max-crashloopbackoff-delay"
+          ],
+          "edges": [
+            {
+              "dependentId": "4603-tune-crashloopbackoff",
+              "dependentFile": "keps/sig-node/4603-tune-crashloopbackoff/README.md",
+              "dependencyId": "5593-configure-the-max-crashloopbackoff-delay",
+              "dependencyFile": "keps/sig-node/5593-configure-the-max-crashloopbackoff-delay/README.md",
+              "rawLinkText": "see-also: /keps/sig-node/5593-configure-the-max-crashloopbackoff-delay"
+            },
+            {
+              "dependentId": "5593-configure-the-max-crashloopbackoff-delay",
+              "dependentFile": "keps/sig-node/5593-configure-the-max-crashloopbackoff-delay/README.md",
+              "dependencyId": "4603-tune-crashloopbackoff",
+              "dependencyFile": "keps/sig-node/4603-tune-crashloopbackoff/README.md",
+              "rawLinkText": "see-also: /keps/sig-node/4603-tune-crashloopbackoff"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "5075-dra-consumable-capacity",
+            "5677-dra-resource-availability-visibility"
+          ],
+          "edges": [
+            {
+              "dependentId": "5075-dra-consumable-capacity",
+              "dependentFile": "keps/sig-scheduling/5075-dra-consumable-capacity/README.md",
+              "dependencyId": "5677-dra-resource-availability-visibility",
+              "dependencyFile": "keps/sig-node/5677-dra-resource-availability-visibility/README.md",
+              "rawLinkText": "see-also: /keps/sig-node/5677-dra-resource-availability-visibility"
+            },
+            {
+              "dependentId": "5677-dra-resource-availability-visibility",
+              "dependentFile": "keps/sig-node/5677-dra-resource-availability-visibility/README.md",
+              "dependencyId": "5075-dra-consumable-capacity",
+              "dependencyFile": "keps/sig-scheduling/5075-dra-consumable-capacity/README.md",
+              "rawLinkText": "(/keps/sig-scheduling/5075-dra-consumable-capacity)"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "5491-dra-list-types-for-attributes",
+            "6072-dra-standard-numanode"
+          ],
+          "edges": [
+            {
+              "dependentId": "5491-dra-list-types-for-attributes",
+              "dependentFile": "keps/sig-scheduling/5491-dra-list-types-for-attributes/README.md",
+              "dependencyId": "6072-dra-standard-numanode",
+              "dependencyFile": "keps/sig-node/6072-dra-standard-numanode/README.md",
+              "rawLinkText": "(/keps/sig-node/6072-dra-standard-numanode)"
+            },
+            {
+              "dependentId": "6072-dra-standard-numanode",
+              "dependentFile": "keps/sig-node/6072-dra-standard-numanode/README.md",
+              "dependencyId": "5491-dra-list-types-for-attributes",
+              "dependencyFile": "keps/sig-scheduling/5491-dra-list-types-for-attributes/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/5491-dra-list-types-for-attributes"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "1451-multi-scheduling-profiles",
+            "785-scheduler-component-config-api"
+          ],
+          "edges": [
+            {
+              "dependentId": "1451-multi-scheduling-profiles",
+              "dependentFile": "keps/sig-scheduling/1451-multi-scheduling-profiles/README.md",
+              "dependencyId": "785-scheduler-component-config-api",
+              "dependencyFile": "keps/sig-scheduling/785-scheduler-component-config-api/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/785-scheduler-component-config-api"
+            },
+            {
+              "dependentId": "785-scheduler-component-config-api",
+              "dependentFile": "keps/sig-scheduling/785-scheduler-component-config-api/README.md",
+              "dependencyId": "1451-multi-scheduling-profiles",
+              "dependencyFile": "keps/sig-scheduling/1451-multi-scheduling-profiles/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/1451-multi-scheduling-profiles"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "4671-gang-scheduling",
+            "5710-workload-aware-preemption"
+          ],
+          "edges": [
+            {
+              "dependentId": "4671-gang-scheduling",
+              "dependentFile": "keps/sig-scheduling/4671-gang-scheduling/README.md",
+              "dependencyId": "5710-workload-aware-preemption",
+              "dependencyFile": "keps/sig-scheduling/5710-workload-aware-preemption/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/5710-workload-aware-preemption"
+            },
+            {
+              "dependentId": "5710-workload-aware-preemption",
+              "dependentFile": "keps/sig-scheduling/5710-workload-aware-preemption/README.md",
+              "dependencyId": "4671-gang-scheduling",
+              "dependencyFile": "keps/sig-scheduling/4671-gang-scheduling/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/4671-gang-scheduling"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "5027-dra-admin-controlled-device-attributes",
+            "5055-dra-device-taints-and-tolerations"
+          ],
+          "edges": [
+            {
+              "dependentId": "5027-dra-admin-controlled-device-attributes",
+              "dependentFile": "keps/sig-scheduling/5027-dra-admin-controlled-device-attributes/README.md",
+              "dependencyId": "5055-dra-device-taints-and-tolerations",
+              "dependencyFile": "keps/sig-scheduling/5055-dra-device-taints-and-tolerations/README.md",
+              "rawLinkText": "(../5055-dra-device-taints-and-tolerations/README.md)"
+            },
+            {
+              "dependentId": "5055-dra-device-taints-and-tolerations",
+              "dependentFile": "keps/sig-scheduling/5055-dra-device-taints-and-tolerations/README.md",
+              "dependencyId": "5027-dra-admin-controlled-device-attributes",
+              "dependencyFile": "keps/sig-scheduling/5027-dra-admin-controlled-device-attributes/README.md",
+              "rawLinkText": "see-also: /keps/sig-node/5027-dra-admin-controlled-device-attributes"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "5491-dra-list-types-for-attributes",
+            "6080-dra-derived-attributes"
+          ],
+          "edges": [
+            {
+              "dependentId": "5491-dra-list-types-for-attributes",
+              "dependentFile": "keps/sig-scheduling/5491-dra-list-types-for-attributes/README.md",
+              "dependencyId": "6080-dra-derived-attributes",
+              "dependencyFile": "keps/sig-scheduling/6080-dra-derived-attributes/README.md",
+              "rawLinkText": "(/keps/sig-scheduling/6080-dra-derived-attributes)"
+            },
+            {
+              "dependentId": "6080-dra-derived-attributes",
+              "dependentFile": "keps/sig-scheduling/6080-dra-derived-attributes/README.md",
+              "dependencyId": "5491-dra-list-types-for-attributes",
+              "dependencyFile": "keps/sig-scheduling/5491-dra-list-types-for-attributes/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/5491-dra-list-types-for-attributes"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "5710-workload-aware-preemption",
+            "5732-topology-aware-workload-scheduling"
+          ],
+          "edges": [
+            {
+              "dependentId": "5710-workload-aware-preemption",
+              "dependentFile": "keps/sig-scheduling/5710-workload-aware-preemption/README.md",
+              "dependencyId": "5732-topology-aware-workload-scheduling",
+              "dependencyFile": "keps/sig-scheduling/5732-topology-aware-workload-scheduling/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/5732-topology-aware-workload-scheduling"
+            },
+            {
+              "dependentId": "5732-topology-aware-workload-scheduling",
+              "dependentFile": "keps/sig-scheduling/5732-topology-aware-workload-scheduling/README.md",
+              "dependencyId": "5710-workload-aware-preemption",
+              "dependencyFile": "keps/sig-scheduling/5710-workload-aware-preemption/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/5710-workload-aware-preemption"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "5710-workload-aware-preemption",
+            "6012-composite-podgroup-api"
+          ],
+          "edges": [
+            {
+              "dependentId": "5710-workload-aware-preemption",
+              "dependentFile": "keps/sig-scheduling/5710-workload-aware-preemption/README.md",
+              "dependencyId": "6012-composite-podgroup-api",
+              "dependencyFile": "keps/sig-scheduling/6012-composite-podgroup-api/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/6012-composite-podgroup-api"
+            },
+            {
+              "dependentId": "6012-composite-podgroup-api",
+              "dependentFile": "keps/sig-scheduling/6012-composite-podgroup-api/README.md",
+              "dependencyId": "5710-workload-aware-preemption",
+              "dependencyFile": "keps/sig-scheduling/5710-workload-aware-preemption/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/5710-workload-aware-preemption"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "5732-topology-aware-workload-scheduling",
+            "6012-composite-podgroup-api"
+          ],
+          "edges": [
+            {
+              "dependentId": "5732-topology-aware-workload-scheduling",
+              "dependentFile": "keps/sig-scheduling/5732-topology-aware-workload-scheduling/README.md",
+              "dependencyId": "6012-composite-podgroup-api",
+              "dependencyFile": "keps/sig-scheduling/6012-composite-podgroup-api/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/6012-composite-podgroup-api"
+            },
+            {
+              "dependentId": "6012-composite-podgroup-api",
+              "dependentFile": "keps/sig-scheduling/6012-composite-podgroup-api/README.md",
+              "dependencyId": "5732-topology-aware-workload-scheduling",
+              "dependencyFile": "keps/sig-scheduling/5732-topology-aware-workload-scheduling/README.md",
+              "rawLinkText": "see-also: /keps/sig-scheduling/5732-topology-aware-workload-scheduling"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "177-volume-snapshot",
+            "1900-volume-snapshot-validation-webhook"
+          ],
+          "edges": [
+            {
+              "dependentId": "177-volume-snapshot",
+              "dependentFile": "keps/sig-storage/177-volume-snapshot/README.md",
+              "dependencyId": "1900-volume-snapshot-validation-webhook",
+              "dependencyFile": "keps/sig-storage/1900-volume-snapshot-validation-webhook/README.md",
+              "rawLinkText": "see-also: keps/sig-storage/1900-volume-snapshot-validation-webhook"
+            },
+            {
+              "dependentId": "1900-volume-snapshot-validation-webhook",
+              "dependentFile": "keps/sig-storage/1900-volume-snapshot-validation-webhook/README.md",
+              "dependencyId": "177-volume-snapshot",
+              "dependencyFile": "keps/sig-storage/177-volume-snapshot/README.md",
+              "rawLinkText": "see-also: keps/sig-storage/177-volume-snapshot"
             }
           ]
         }
       ],
       "brokenLinks": [
         {
-          "sourceId": "1040-priority-and-fairness",
-          "sourceFile": "keps/sig-api-machinery/1040-priority-and-fairness/README.md",
-          "missingId": "keps/sig-api-machinery/1040-priority-and-fairness/%v",
-          "rawLinkText": "(%v)"
+          "sourceId": "1027-api-unions",
+          "sourceFile": "keps/sig-api-machinery/1027-api-unions/README.md",
+          "missingId": "/keps/sig-api-machinery/0006-apply.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/0006-apply.md"
         },
         {
-          "sourceId": "3716-admission-webhook-match-conditions",
-          "sourceFile": "keps/sig-api-machinery/3716-admission-webhook-match-conditions/README.md",
-          "missingId": "pkg/apis/admission/types.go",
-          "rawLinkText": "(/pkg/apis/admission/types.go#AdmissionRequest)"
+          "sourceId": "1101-immutable-fields",
+          "sourceFile": "keps/sig-api-machinery/1101-immutable-fields/README.md",
+          "missingId": "/keps/sig-api-machinery/0006-apply.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/0006-apply.md"
         },
         {
-          "sourceId": "4192-svm-in-tree",
-          "sourceFile": "keps/sig-api-machinery/4192-svm-in-tree/README.md",
-          "missingId": "keps/sig-api-machinery/4192-svm-in-tree/(https:/github.com/kubernetes/enhancements/blob/master/keps/sig-api-machinery/3157-watch-list/README.md",
-          "rawLinkText": "((https://github.com/kubernetes/enhancements/blob/master/keps/sig-api-machinery/3157-watch-list/README.md#motivation)"
+          "sourceId": "1904-efficient-watch-resumption",
+          "sourceFile": "keps/sig-api-machinery/1904-efficient-watch-resumption/README.md",
+          "missingId": "/keps/sig-api-machinery/20191210-consistent-reads-from-cache.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/20191210-consistent-reads-from-cache.md"
         },
         {
-          "sourceId": "4988-snapshottable-api-server-cache",
-          "sourceFile": "keps/sig-api-machinery/4988-snapshottable-api-server-cache/README.md",
-          "missingId": "keps/sig-api-machinery/4988-snapshottable-api-server-cache/[https:/pkg.go.dev/hash/fnv](https:/pkg.go.dev/hash/fnv",
-          "rawLinkText": "([https://pkg.go.dev/hash/fnv](https://pkg.go.dev/hash/fnv)"
+          "sourceId": "1929-built-in-default",
+          "sourceFile": "keps/sig-api-machinery/1929-built-in-default/README.md",
+          "missingId": "/keps/sig-api-machinery/20190426-crd-defaulting.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/20190426-crd-defaulting.md"
         },
         {
-          "sourceId": "5073-declarative-validation-with-validation-gen",
-          "sourceFile": "keps/sig-api-machinery/5073-declarative-validation-with-validation-gen/README.md",
-          "missingId": "keps/sig-api-machinery/5073-declarative-validation-with-validation-gen/v1.Recreate, v1.RollingUpdate",
-          "rawLinkText": "(v1.Recreate, v1.RollingUpdate)"
+          "sourceId": "2155-clientgo-apply",
+          "sourceFile": "keps/sig-api-machinery/2155-clientgo-apply/README.md",
+          "missingId": "/keps/sig-api-machinery/0006-apply.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/0006-apply.md"
         },
         {
-          "sourceId": "575-crd-defaulting",
-          "sourceFile": "keps/sig-api-machinery/575-crd-defaulting/README.md",
-          "missingId": "keps/sig-api-machinery/20190425-structural-openapi.md",
-          "rawLinkText": "(/keps/sig-api-machinery/20190425-structural-openapi.md)"
+          "sourceId": "2330-migrating-api-objects-to-latest-storage-version",
+          "sourceFile": "keps/sig-api-machinery/2330-migrating-api-objects-to-latest-storage-version/README.md",
+          "missingId": "keps/sig-api-machinery/2330-migrating-api-objects-to-latest-storage-version/storage-migration-auto-trigger.md",
+          "rawLinkText": "(storage-migration-auto-trigger.md)"
         },
         {
-          "sourceId": "575-crd-defaulting",
-          "sourceFile": "keps/sig-api-machinery/575-crd-defaulting/README.md",
-          "missingId": "keps/sig-api-machinery/20180731-crd-pruning.md",
-          "rawLinkText": "(/keps/sig-api-machinery/20180731-crd-pruning.md)"
+          "sourceId": "2332-pruning-for-custom-resources",
+          "sourceFile": "keps/sig-api-machinery/2332-pruning-for-custom-resources/README.md",
+          "missingId": "/keps/sig-api-machinery/20180415-crds-to-ga.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/20180415-crds-to-ga.md"
         },
         {
-          "sourceId": "598-crd-conversion-webhook",
-          "sourceFile": "keps/sig-api-machinery/598-crd-conversion-webhook/README.md",
-          "missingId": "contributors/devel/sig-architecture/api_changes.md",
-          "rawLinkText": "(/contributors/devel/sig-architecture/api_changes.md#backward-compatibility-gotchas)"
+          "sourceId": "2333-legacyflags-kflag",
+          "sourceFile": "keps/sig-api-machinery/2333-legacyflags-kflag/README.md",
+          "missingId": "KEP-32",
+          "rawLinkText": "see-also: KEP-32"
         },
         {
-          "sourceId": "2185-random-pod-select-on-replicaset-downscale",
-          "sourceFile": "keps/sig-apps/2185-random-pod-select-on-replicaset-downscale/README.md",
-          "missingId": "keps/sig-apps/2185-random-pod-select-on-replicaset-downscale/git.k8s.io/enhancements/keps/sig-apps/2255-pod-cost",
-          "rawLinkText": "(git.k8s.io/enhancements/keps/sig-apps/2255-pod-cost)"
+          "sourceId": "2335-vanilla-crd-openapi-subset-structural-schemas",
+          "sourceFile": "keps/sig-api-machinery/2335-vanilla-crd-openapi-subset-structural-schemas/README.md",
+          "missingId": "/keps/sig-api-machinery/20180415-crds-to-ga.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/20180415-crds-to-ga.md"
         },
         {
-          "sourceId": "3335-statefulset-slice",
-          "sourceFile": "keps/sig-apps/3335-statefulset-slice/README.md",
-          "missingId": "keps/sig-apps/3335-statefulset-slice/StatefulSet",
-          "rawLinkText": "(StatefulSet)"
+          "sourceId": "2343-automated-storage-version-migration-with-storage-version-hash",
+          "sourceFile": "keps/sig-api-machinery/2343-automated-storage-version-migration-with-storage-version-hash/README.md",
+          "missingId": "keps/sig-api-machinery/2343-automated-storage-version-migration-with-storage-version-hash/storage-migration-triggering-controller",
+          "rawLinkText": "(storage-migration-triggering-controller)"
         }
       ],
       "lintFindings": {
-        "orphan": [
+        "superseded-without-successor": [
           {
-            "ruleId": "orphan",
-            "severity": "info",
-            "nodeId": "prod-readiness",
+            "ruleId": "superseded-without-successor",
+            "severity": "warn",
+            "nodeId": "4153-declarative-validation",
             "files": [
-              "keps/prod-readiness/README.md"
+              "keps/sig-api-machinery/4153-declarative-validation/README.md"
             ],
-            "reason": "Decision prod-readiness has no incoming or outgoing edges (orphan)."
+            "reason": "Decision 4153-declarative-validation is marked superseded but no decision declares it superseded-by or supersedes it."
           },
+          {
+            "ruleId": "superseded-without-successor",
+            "severity": "warn",
+            "nodeId": "2133-out-of-tree-credential-provider",
+            "files": [
+              "keps/sig-cloud-provider/2133-out-of-tree-credential-provider/README.md"
+            ],
+            "reason": "Decision 2133-out-of-tree-credential-provider is marked superseded but no decision declares it superseded-by or supersedes it."
+          },
+          {
+            "ruleId": "superseded-without-successor",
+            "severity": "warn",
+            "nodeId": "1177-kubeadm-with-kustomize",
+            "files": [
+              "keps/sig-cluster-lifecycle/kubeadm/1177-kubeadm-with-kustomize/README.md"
+            ],
+            "reason": "Decision 1177-kubeadm-with-kustomize is marked superseded but no decision declares it superseded-by or supersedes it."
+          }
+        ],
+        "broken-supersedes": [
+          {
+            "ruleId": "broken-supersedes",
+            "severity": "warn",
+            "nodeId": "2386-kustomize-subcommand-integration",
+            "files": [
+              "keps/sig-cli/2386-kustomize-subcommand-integration/README.md"
+            ],
+            "reason": "Decision 2386-kustomize-subcommand-integration declares supersedes target \"0008-kustomize.md\" (replaces: 0008-kustomize.md), which does not exist."
+          },
+          {
+            "ruleId": "broken-supersedes",
+            "severity": "warn",
+            "nodeId": "2392-cloud-controller-manager",
+            "files": [
+              "keps/sig-cloud-provider/2392-cloud-controller-manager/README.md"
+            ],
+            "reason": "Decision 2392-cloud-controller-manager declares supersedes target \"contributors/design-proposals/cloud-provider/cloud-provider-refactoring.md\" (replaces: contributors/design-proposals/cloud-provider/cloud-provider-refactoring.md), which does not exist."
+          },
+          {
+            "ruleId": "broken-supersedes",
+            "severity": "warn",
+            "nodeId": "1739-customization-with-patches",
+            "files": [
+              "keps/sig-cluster-lifecycle/kubeadm/1739-customization-with-patches/README.md"
+            ],
+            "reason": "Decision 1739-customization-with-patches declares supersedes target \"/keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md\" (replaces: /keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md), which does not exist."
+          },
+          {
+            "ruleId": "broken-supersedes",
+            "severity": "warn",
+            "nodeId": "536-topology-aware-routing",
+            "files": [
+              "keps/sig-network/536-topology-aware-routing/README.md"
+            ],
+            "reason": "Decision 536-topology-aware-routing declares superseded-by target \"[KEP 2433: Topology Aware\" (replaced by [KEP 2433: Topology Aware), which does not exist."
+          },
+          {
+            "ruleId": "broken-supersedes",
+            "severity": "warn",
+            "nodeId": "2133-kubelet-credential-providers",
+            "files": [
+              "keps/sig-node/2133-kubelet-credential-providers/README.md"
+            ],
+            "reason": "Decision 2133-kubelet-credential-providers declares supersedes target \"/keps/sig-cloud-provider/20191004-out-of-tree-credential-providers.md\" (replaces: /keps/sig-cloud-provider/20191004-out-of-tree-credential-providers.md), which does not exist."
+          }
+        ],
+        "orphan": [
           {
             "ruleId": "orphan",
             "severity": "info",
@@ -514,6 +1302,15 @@
               "keps/provider-aws/423-network-load-balancer/README.md"
             ],
             "reason": "Decision 423-network-load-balancer has no incoming or outgoing edges (orphan)."
+          },
+          {
+            "ruleId": "orphan",
+            "severity": "info",
+            "nodeId": "629-alb-ingress-controller",
+            "files": [
+              "keps/provider-aws/629-alb-ingress-controller/README.md"
+            ],
+            "reason": "Decision 629-alb-ingress-controller has no incoming or outgoing edges (orphan)."
           }
         ]
       }
@@ -521,30 +1318,39 @@
     {
       "repo": "cosmos/cosmos-sdk",
       "commitSha": "06a015222f13fe7b41bc3969504da7dee875ae5c",
+      "excludedFiles": [
+        "docs/architecture/PROCESS.md",
+        "docs/architecture/README.md",
+        "docs/architecture/adr-template.md"
+      ],
+      "extractionSamples": [
+        {
+          "file": "docs/architecture/adr-002-docs-structure.md",
+          "id": "adr-002-docs-structure",
+          "title": "ADR 002: SDK Documentation Structure",
+          "titleSource": "heading",
+          "status": "accepted",
+          "statusSource": "section"
+        },
+        {
+          "file": "docs/architecture/adr-037-gov-split-vote.md",
+          "id": "adr-037-gov-split-vote",
+          "title": "ADR 037: Governance split votes",
+          "titleSource": "heading",
+          "status": "accepted",
+          "statusSource": "section"
+        },
+        {
+          "file": "docs/architecture/adr-076-tx-malleability.md",
+          "id": "adr-076-tx-malleability",
+          "title": "Cosmos SDK Transaction Malleability Risk Review and Recommendations",
+          "titleSource": "heading",
+          "status": "proposed",
+          "statusSource": "section"
+        }
+      ],
       "cycles": [],
       "mutualReferences": [
-        {
-          "pair": [
-            "PROCESS",
-            "architecture"
-          ],
-          "edges": [
-            {
-              "dependentId": "PROCESS",
-              "dependentFile": "docs/architecture/PROCESS.md",
-              "dependencyId": "architecture",
-              "dependencyFile": "docs/architecture/README.md",
-              "rawLinkText": "(./README.md)"
-            },
-            {
-              "dependentId": "architecture",
-              "dependentFile": "docs/architecture/README.md",
-              "dependencyId": "PROCESS",
-              "dependencyFile": "docs/architecture/PROCESS.md",
-              "rawLinkText": "(./PROCESS.md)"
-            }
-          ]
-        },
         {
           "pair": [
             "adr-007-specialization-groups",
@@ -647,47 +1453,47 @@
           {
             "ruleId": "orphan",
             "severity": "info",
-            "nodeId": "adr-014-proportional-slashing",
+            "nodeId": "adr-002-docs-structure",
             "files": [
-              "docs/architecture/adr-014-proportional-slashing.md"
+              "docs/architecture/adr-002-docs-structure.md"
             ],
-            "reason": "Decision adr-014-proportional-slashing has no incoming or outgoing edges (orphan)."
+            "reason": "Decision adr-002-docs-structure has no incoming or outgoing edges (orphan)."
           },
           {
             "ruleId": "orphan",
             "severity": "info",
-            "nodeId": "adr-036-arbitrary-signature",
+            "nodeId": "adr-003-dynamic-capability-store",
             "files": [
-              "docs/architecture/adr-036-arbitrary-signature.md"
+              "docs/architecture/adr-003-dynamic-capability-store.md"
             ],
-            "reason": "Decision adr-036-arbitrary-signature has no incoming or outgoing edges (orphan)."
+            "reason": "Decision adr-003-dynamic-capability-store has no incoming or outgoing edges (orphan)."
           },
           {
             "ruleId": "orphan",
             "severity": "info",
-            "nodeId": "adr-041-in-place-store-migrations",
+            "nodeId": "adr-004-split-denomination-keys",
             "files": [
-              "docs/architecture/adr-041-in-place-store-migrations.md"
+              "docs/architecture/adr-004-split-denomination-keys.md"
             ],
-            "reason": "Decision adr-041-in-place-store-migrations has no incoming or outgoing edges (orphan)."
+            "reason": "Decision adr-004-split-denomination-keys has no incoming or outgoing edges (orphan)."
           },
           {
             "ruleId": "orphan",
             "severity": "info",
-            "nodeId": "adr-043-nft-module",
+            "nodeId": "adr-006-secret-store-replacement",
             "files": [
-              "docs/architecture/adr-043-nft-module.md"
+              "docs/architecture/adr-006-secret-store-replacement.md"
             ],
-            "reason": "Decision adr-043-nft-module has no incoming or outgoing edges (orphan)."
+            "reason": "Decision adr-006-secret-store-replacement has no incoming or outgoing edges (orphan)."
           },
           {
             "ruleId": "orphan",
             "severity": "info",
-            "nodeId": "adr-048-consensus-fees",
+            "nodeId": "adr-009-evidence-module",
             "files": [
-              "docs/architecture/adr-048-consensus-fees.md"
+              "docs/architecture/adr-009-evidence-module.md"
             ],
-            "reason": "Decision adr-048-consensus-fees has no incoming or outgoing edges (orphan)."
+            "reason": "Decision adr-009-evidence-module has no incoming or outgoing edges (orphan)."
           }
         ]
       }
@@ -695,6 +1501,36 @@
     {
       "repo": "JabRef/jabref",
       "commitSha": "d0584506a13a7fb0dc6f404b89e3e47d6f7d129d",
+      "excludedFiles": [
+        "docs/decisions/adr-template.md",
+        "docs/decisions/index.md"
+      ],
+      "extractionSamples": [
+        {
+          "file": "docs/decisions/0000-use-markdown-architectural-decision-records.md",
+          "id": "ADR-0000",
+          "title": "Use Markdown Architectural Decision Records",
+          "titleSource": "heading",
+          "status": "accepted",
+          "statusSource": "default"
+        },
+        {
+          "file": "docs/decisions/0043-show-merge-dialog-when-importing-a-single-pdf.md",
+          "id": "ADR-0043",
+          "title": "Show merge dialog when importing a single PDF",
+          "titleSource": "heading",
+          "status": "accepted",
+          "statusSource": "default"
+        },
+        {
+          "file": "docs/decisions/0085-bundle-custom-api-keys.md",
+          "id": "ADR-0085",
+          "title": "Store custom API keys in one keyring item",
+          "titleSource": "heading",
+          "status": "accepted",
+          "statusSource": "default"
+        }
+      ],
       "cycles": [],
       "mutualReferences": [
         {
@@ -788,6 +1624,17 @@
       ],
       "brokenLinks": [],
       "lintFindings": {
+        "superseded-without-successor": [
+          {
+            "ruleId": "superseded-without-successor",
+            "severity": "warn",
+            "nodeId": "ADR-0045",
+            "files": [
+              "docs/decisions/0045-use-input-flag-always-for-input-files.md"
+            ],
+            "reason": "Decision ADR-0045 is marked superseded but no decision declares it superseded-by or supersedes it."
+          }
+        ],
         "orphan": [
           {
             "ruleId": "orphan",
@@ -840,20 +1687,52 @@
     {
       "repo": "alphagov/govuk-design-system-architecture",
       "commitSha": "89854bdaa299203bccae8b64bcfb690d4d8c5824",
+      "excludedFiles": [
+        "decision-records/000-template.md",
+        "decision-records/README.md"
+      ],
+      "extractionSamples": [
+        {
+          "file": "decision-records/001-javascript-for-less-capable-browsers.md",
+          "id": "ADR-001",
+          "title": "JavaScript for less-capable browsers",
+          "titleSource": "heading",
+          "status": "superseded",
+          "statusSource": "line"
+        },
+        {
+          "file": "decision-records/006-javascript-compatibility.md",
+          "id": "ADR-006",
+          "title": "JavaScript browser compatibility",
+          "titleSource": "heading",
+          "status": "accepted",
+          "statusSource": "line"
+        },
+        {
+          "file": "decision-records/010-remove-init-method.md",
+          "id": "ADR-010",
+          "title": "Remove `init()` method from JavaScript components",
+          "titleSource": "heading",
+          "status": "accepted",
+          "statusSource": "line"
+        }
+      ],
       "cycles": [],
       "mutualReferences": [],
       "brokenLinks": [],
       "lintFindings": {
-        "orphan": [
+        "broken-supersedes": [
           {
-            "ruleId": "orphan",
-            "severity": "info",
-            "nodeId": "ADR-000",
+            "ruleId": "broken-supersedes",
+            "severity": "warn",
+            "nodeId": "ADR-001",
             "files": [
-              "decision-records/000-template.md"
+              "decision-records/001-javascript-for-less-capable-browsers.md"
             ],
-            "reason": "Decision ADR-000 has no incoming or outgoing edges (orphan)."
-          },
+            "reason": "Decision ADR-001 declares superseded-by target \"006 - JavaScript browser compatibility\" (Superseded by [006 - JavaScript browser compatibility](https://github.com/alphagov/govuk-design-system-architecture/blob/main/decision-records/006-javascript-compatibility.md)), which does not exist."
+          }
+        ],
+        "orphan": [
           {
             "ruleId": "orphan",
             "severity": "info",

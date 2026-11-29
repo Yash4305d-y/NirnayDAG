@@ -5,9 +5,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
 import chalk from 'chalk';
-import glob from 'fast-glob';
 import Table from 'cli-table3';
 import { parseBatchADRs } from '../core/adrParser.js';
+import { loadDecisionFileInputs } from '../core/decisionLoader.js';
 import { validateAndComputeDAG } from '../core/dagEngine.js';
 import { calculateGraphRisk } from '../core/risk.js';
 import { detectRepoRoot, lintArchitecture, loadNirnayConfig } from '../core/linter.js';
@@ -47,18 +47,11 @@ async function loadAndValidate(dir: string) {
     console.error(chalk.red(`Directory not found: ${fullPath}`));
     process.exit(1);
   }
-  const files = await glob('**/*.{md,mdx}', { cwd: fullPath, absolute: true });
-  if (files.length === 0) {
+  const { files: fileData } = await loadDecisionFileInputs(fullPath);
+  if (fileData.length === 0) {
     console.error(chalk.yellow(`No ADR files found in ${fullPath}`));
     process.exit(0);
   }
-  const fileData = await Promise.all(
-    files.map(async (file) => ({
-      name: path.basename(file),
-      filePath: path.relative(fullPath, file).replace(/\\/g, '/'),
-      content: await fs.readFile(file, 'utf-8'),
-    }))
-  );
   const parsedADRs = parseBatchADRs(fileData, { baseDir: fullPath });
   const dag = validateAndComputeDAG(parsedADRs);
   return { parsedADRs, ...dag };
@@ -151,6 +144,8 @@ program
     const downstreamIds = engine.getBlastRadius(adrId, queryOpts);
     const direct = engine.getDirectDependents(adrId, queryOpts);
     const alsoReferencedBy = includeSoft ? [] : engine.getSoftDependents(adrId);
+    const supersedes = engine.getSupersedes(adrId);
+    const supersededBy = engine.getSupersededBy(adrId);
     const depth = engine.getDepth(adrId, queryOpts);
     const risk = calculateGraphRisk(engine, adrId);
     const affectedSystems = engine.getAffectedSystems(adrId, queryOpts);
@@ -162,6 +157,8 @@ program
         directDependents: direct.length,
         cascadeCount: downstreamIds.length,
         alsoReferencedBy,
+        supersedes,
+        supersededBy,
         depth,
         affectedSystems,
         affectedSystemsCount: Object.keys(affectedSystems).length,
@@ -177,6 +174,8 @@ program
     table.push(['ADR ID', adrId]);
     table.push(['Direct Dependents', direct.length]);
     table.push(['Also Referenced By (soft)', alsoReferencedBy.length]);
+    table.push(['Supersedes', supersedes.length > 0 ? supersedes.join(', ') : 'None']);
+    table.push(['Superseded By', supersededBy.length > 0 ? supersededBy.join(', ') : 'None']);
     table.push(['Cascade Count', downstreamIds.length]);
     table.push(['Max Depth', depth]);
     table.push(['Affected Systems', affectedSystemsSummary]);
@@ -406,6 +405,12 @@ program
             .map((a) => `${a.id} (${a.status})`)
             .join(', ');
           console.log(chalk.gray(`    Upstream constraints: ${ancestorStr}`));
+        }
+        if (dec.supersedes && dec.supersedes.length > 0) {
+          console.log(chalk.gray(`    Supersedes: ${dec.supersedes.join(', ')}`));
+        }
+        if (dec.supersededBy && dec.supersededBy.length > 0) {
+          console.log(chalk.gray(`    Superseded by: ${dec.supersededBy.join(', ')}`));
         }
       }
     }

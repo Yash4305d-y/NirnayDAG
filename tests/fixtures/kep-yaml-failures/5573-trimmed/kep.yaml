@@ -1,0 +1,7 @@
+title: Remove cgroup v1 support
+kep-number: 5573
+owning-sig: sig-node
+status: implementable
+see-also: [
+  "keps/sig-node/4569-cgroup-v1-maintenance-mode/README.md",
+]

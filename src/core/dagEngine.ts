@@ -29,6 +29,8 @@ export class DAGEngine {
   private duplicateIds: DuplicateIdError[];
   private adjacencyList: Map<string, string[]>; // hard dependency -> dependents (forward)
   private reverseAdjacencyList: Map<string, string[]>; // hard dependent -> dependencies (backward)
+  private successionAdjacencyList: Map<string, string[]>; // predecessor -> successors (old -> new)
+  private successionReverseAdjacencyList: Map<string, string[]>; // successor -> predecessors (new -> old)
   private softAdjacencyList: Map<string, string[]>; // soft target -> referencing nodes (forward)
   private softReverseAdjacencyList: Map<string, string[]>; // referencing node -> soft targets (backward)
 
@@ -53,6 +55,8 @@ export class DAGEngine {
 
     this.adjacencyList = new Map();
     this.reverseAdjacencyList = new Map();
+    this.successionAdjacencyList = new Map();
+    this.successionReverseAdjacencyList = new Map();
     this.softAdjacencyList = new Map();
     this.softReverseAdjacencyList = new Map();
 
@@ -63,9 +67,19 @@ export class DAGEngine {
     this.adrs.forEach((_, id) => {
       this.adjacencyList.set(id, []);
       this.reverseAdjacencyList.set(id, []);
+      this.successionAdjacencyList.set(id, []);
+      this.successionReverseAdjacencyList.set(id, []);
       this.softAdjacencyList.set(id, []);
       this.softReverseAdjacencyList.set(id, []);
     });
+
+    const addSuccessionEdge = (oldId: string, newId: string) => {
+      if (!this.adrs.has(oldId) || !this.adrs.has(newId)) return;
+      const forward = this.successionAdjacencyList.get(oldId)!;
+      if (!forward.includes(newId)) forward.push(newId);
+      const backward = this.successionReverseAdjacencyList.get(newId)!;
+      if (!backward.includes(oldId)) backward.push(oldId);
+    };
 
     this.adrs.forEach((adr) => {
       const hardSet = new Set(adr.dependencies);
@@ -77,6 +91,19 @@ export class DAGEngine {
           this.reverseAdjacencyList.get(adr.id)!.push(depId);
         }
       });
+
+      const supersedesTargets =
+        adr.supersedesList && adr.supersedesList.length > 0
+          ? adr.supersedesList
+          : adr.supersedes
+          ? [adr.supersedes]
+          : [];
+      for (const oldId of supersedesTargets) {
+        addSuccessionEdge(oldId, adr.id);
+      }
+      for (const newId of adr.supersededBy || []) {
+        addSuccessionEdge(adr.id, newId);
+      }
 
       (adr.softDependencies || []).forEach((softId) => {
         if (hardSet.has(softId)) return;
@@ -136,11 +163,18 @@ export class DAGEngine {
       });
     }
 
-    const hasCycle = topologicalOrder.length !== this.adrs.size;
+    const hasDependencyCycle = topologicalOrder.length !== this.adrs.size;
     let cyclePath: string[] | undefined;
 
-    if (hasCycle) {
-      cyclePath = this.detectCyclePath();
+    if (hasDependencyCycle) {
+      cyclePath = this.detectCyclePath(this.adjacencyList);
+    }
+
+    const successionCyclePath = this.detectCyclePath(this.successionAdjacencyList);
+    const hasSuccessionCycle = successionCyclePath.length > 0;
+    const hasCycle = hasDependencyCycle || hasSuccessionCycle;
+    if (!cyclePath && hasSuccessionCycle) {
+      cyclePath = successionCyclePath;
     }
 
     // Collect missing soft references (informational only)
@@ -186,7 +220,7 @@ export class DAGEngine {
   /**
    * DFS-based cycle path extractor for human-readable error reporting
    */
-  private detectCyclePath(): string[] {
+  private detectCyclePath(adj: Map<string, string[]> = this.adjacencyList): string[] {
     const visited = new Set<string>();
     const recursionStack = new Set<string>();
     const path: string[] = [];
@@ -196,7 +230,7 @@ export class DAGEngine {
       recursionStack.add(node);
       path.push(node);
 
-      const neighbors = this.adjacencyList.get(node) || [];
+      const neighbors = adj.get(node) || [];
       for (const neighbor of neighbors) {
         if (!visited.has(neighbor)) {
           if (dfs(neighbor)) return true;
@@ -282,6 +316,31 @@ export class DAGEngine {
     if (!options?.includeSoft) return [...hard];
     const soft = this.softReverseAdjacencyList.get(id) || [];
     return Array.from(new Set([...hard, ...soft]));
+  }
+
+  /**
+   * Returns IDs that this decision supersedes/replaces (active + incoming).
+   */
+  public getSupersedes(id: string): string[] {
+    return [...(this.successionReverseAdjacencyList.get(id) || [])];
+  }
+
+  /**
+   * Returns IDs of decisions that supersede/replace this decision.
+   */
+  public getSupersededBy(id: string): string[] {
+    return [...(this.successionAdjacencyList.get(id) || [])];
+  }
+
+  /**
+   * Returns total active succession edges in the graph.
+   */
+  public getSuccessionEdgeCount(): number {
+    let edges = 0;
+    this.successionAdjacencyList.forEach((targets) => {
+      edges += targets.length;
+    });
+    return edges;
   }
 
   /**
@@ -394,6 +453,9 @@ export class DAGEngine {
 // (ParsedADR imported at top if needed or directly)
 
 export function mapParsedToNirnay(parsed: ParsedADR): NirnayADR {
+  const dependencies = Array.from(
+    new Set(parsed.frontmatter.depends_on || [])
+  );
   const softDependencies = (parsed.edges || [])
     .filter((e) => e.kind === 'soft')
     .map((e) => e.targetId);
@@ -403,7 +465,7 @@ export function mapParsedToNirnay(parsed: ParsedADR): NirnayADR {
     title: parsed.frontmatter.title,
     category: 'Infrastructure', // fallback
     status: parsed.frontmatter.status as any,
-    statusSource: parsed.frontmatter.statusSource,
+    statusSource: parsed.statusSource ?? parsed.frontmatter.statusSource,
     timestamp: parsed.frontmatter.date,
     context: parsed.context,
     decision: parsed.decision,
@@ -411,7 +473,7 @@ export function mapParsedToNirnay(parsed: ParsedADR): NirnayADR {
       pros: parsed.consequences.positive,
       cons: parsed.consequences.negative,
     },
-    dependencies: parsed.frontmatter.depends_on || [],
+    dependencies,
     softDependencies,
     edgeRefs: parsed.edges,
     supersedes: parsed.frontmatter.supersedes?.[0],
@@ -421,6 +483,7 @@ export function mapParsedToNirnay(parsed: ParsedADR): NirnayADR {
     affects: parsed.frontmatter.affects,
     warnings: parsed.warnings,
     filePath: parsed.filePath,
+    kepYamlParseFailure: parsed.kepYamlParseFailure,
   };
 }
 
