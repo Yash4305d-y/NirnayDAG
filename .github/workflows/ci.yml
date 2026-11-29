@@ -67,8 +67,24 @@ jobs:
           TMP_DIR=$(mktemp -d)
           trap 'rm -rf "$TMP_DIR" "$TARBALL_PATH"' EXIT
 
-          mkdir -p "$TMP_DIR/fixture-repo/fixtures" "$TMP_DIR/fixture-repo/src/core"
+          mkdir -p "$TMP_DIR/fixture-repo/fixtures/keps/0010-old-kep" \
+            "$TMP_DIR/fixture-repo/fixtures/keps/0011-new-kep" \
+            "$TMP_DIR/fixture-repo/fixtures/keps/0012-flow-kep" \
+            "$TMP_DIR/fixture-repo/src/core"
           echo "export const engine = true;" > "$TMP_DIR/fixture-repo/src/core/engine.ts"
+          cat <<'EOF' > "$TMP_DIR/fixture-repo/fixtures/.nirnayrc.json"
+          {
+            "exclude": ["**/ignored-*.md"]
+          }
+          EOF
+          cat <<'EOF' > "$TMP_DIR/fixture-repo/fixtures/ignored-draft.md"
+          ---
+          id: ADR-9999
+          title: Ignored Draft
+          status: proposed
+          ---
+          # Ignored Draft
+          EOF
           cat <<'EOF' > "$TMP_DIR/fixture-repo/fixtures/0001-base.md"
           ---
           id: ADR-0001
@@ -89,6 +105,46 @@ jobs:
           ---
           # API Layer
           EOF
+          cat <<'EOF' > "$TMP_DIR/fixture-repo/fixtures/0003-nygard.md"
+          # 3. Use SQLite
+
+          ## Status
+
+          Superseded by [ADR-0001](0001-base.md)
+
+          ## Context
+
+          Legacy embedded store.
+          EOF
+          cat <<'EOF' > "$TMP_DIR/fixture-repo/fixtures/keps/0010-old-kep/kep.yaml"
+          title: Old KEP
+          kep-number: "0010"
+          status: replaced
+          EOF
+          cat <<'EOF' > "$TMP_DIR/fixture-repo/fixtures/keps/0010-old-kep/README.md"
+          # KEP-0010: Old KEP
+          EOF
+          cat <<'EOF' > "$TMP_DIR/fixture-repo/fixtures/keps/0011-new-kep/kep.yaml"
+          title: New KEP
+          kep-number: "0011"
+          status: implementable
+          replaces:
+            - "0010-old-kep"
+          EOF
+          cat <<'EOF' > "$TMP_DIR/fixture-repo/fixtures/keps/0011-new-kep/README.md"
+          # KEP-0011: New KEP
+          EOF
+          cat <<'EOF' > "$TMP_DIR/fixture-repo/fixtures/keps/0012-flow-kep/kep.yaml"
+          title: Flow KEP
+          kep-number: "0012"
+          status: implementable
+          see-also: [
+            "0011-new-kep"
+          ]
+          EOF
+          cat <<'EOF' > "$TMP_DIR/fixture-repo/fixtures/keps/0012-flow-kep/README.md"
+          # KEP-0012: Flow KEP
+          EOF
 
           git -C "$TMP_DIR/fixture-repo" init
           git -C "$TMP_DIR/fixture-repo" add src/core/engine.ts
@@ -103,7 +159,41 @@ jobs:
           test "$ACTUAL_VER" = "$EXPECTED_VER"
 
           ./node_modules/.bin/ndag --help
-          ./node_modules/.bin/ndag validate ./fixture-repo/fixtures
-          ./node_modules/.bin/ndag lint ./fixture-repo/fixtures
+          VALIDATE_OUT=$(./node_modules/.bin/ndag validate ./fixture-repo/fixtures)
+          echo "$VALIDATE_OUT"
+          echo "$VALIDATE_OUT" | grep -q "Total ADRs: 6"
+
+          BLAST_BASE=$(./node_modules/.bin/ndag blast ADR-0001 ./fixture-repo/fixtures --json)
+          node -e '
+            const b = JSON.parse(process.argv[1]);
+            if (b.directDependents !== 1 || b.cascadeCount !== 1) throw new Error("unexpected base blast");
+          ' "$BLAST_BASE"
+
+          BLAST_OLD_KEP=$(./node_modules/.bin/ndag blast 0010-old-kep ./fixture-repo/fixtures --json)
+          node -e '
+            const b = JSON.parse(process.argv[1]);
+            if (!b.supersededBy.includes("0011-new-kep")) throw new Error("missing KEP supersededBy");
+          ' "$BLAST_OLD_KEP"
+
+          BLAST_NEW_KEP=$(./node_modules/.bin/ndag blast 0011-new-kep ./fixture-repo/fixtures --json)
+          node -e '
+            const b = JSON.parse(process.argv[1]);
+            if (!b.supersedes.includes("0010-old-kep")) throw new Error("missing KEP supersedes");
+            if (!b.alsoReferencedBy.includes("0012-flow-kep")) throw new Error("missing flow-kep see-also");
+          ' "$BLAST_NEW_KEP"
+
+          BLAST_NYGARD=$(./node_modules/.bin/ndag blast ADR-0003 ./fixture-repo/fixtures --json)
+          node -e '
+            const b = JSON.parse(process.argv[1]);
+            if (!b.supersededBy.includes("ADR-0001")) throw new Error("missing Nygard ## Status supersededBy");
+          ' "$BLAST_NYGARD"
+
+          LINT_OUT=$(cd /tmp && "$TMP_DIR/node_modules/.bin/ndag" lint "$TMP_DIR/fixture-repo/fixtures" --json)
+          node -e '
+            const l = JSON.parse(process.argv[1]);
+            if (l.hasErrors) throw new Error("unexpected lint errors");
+            if (l.findings.some((f) => f.nodeId === "ADR-9999")) throw new Error("excluded ADR-9999 was linted");
+            if (typeof l.kepYamlParseFailures !== "number") throw new Error("missing kepYamlParseFailures");
+          ' "$LINT_OUT"
+
           ./node_modules/.bin/ndag why "$TMP_DIR/fixture-repo/src/core/engine.ts" ./fixture-repo/fixtures
-          ./node_modules/.bin/ndag blast ADR-0001 ./fixture-repo/fixtures --json

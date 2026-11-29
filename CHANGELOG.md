@@ -2,6 +2,32 @@
 
 All notable changes to NirnayDAG are documented in this file based on the project's git history.
 
+## [3.0.0] - YYYY-MM-DD
+
+### Breaking Changes
+- **Lint exit codes (`broken-supersedes` default severity)**: `DEFAULT_LINT_RULES['broken-supersedes'].severity` changed from `'error'` to `'warn'`, so `ndag lint` exits `0` instead of `1` when `broken-supersedes` is the only finding. *Migration:* Set `"rules": { "broken-supersedes": { "enabled": true, "severity": "error" } }` in `.nirnayrc.json` to restore failing exit codes.
+- **Succession edges excluded from blast radius and risk**: `supersedes` and `superseded-by` are now tracked as `succession` edges rather than `hard` dependencies, so `getBlastRadius()`, `getDirectDependents()`, and risk scores no longer traverse them (exposed instead via `supersedes` / `supersededBy` fields and `getSupersedes()` / `getSupersededBy()`). *Migration:* Read `supersedes` / `supersededBy` for succession links, or use `depends_on` for hard dependencies.
+- **`EdgeKind` and `StatusSource` type widening**: `EdgeKind` is now `'hard' | 'succession' | 'soft'` (was `'hard' | 'soft'`), and `StatusSource` is now `'frontmatter' | 'section' | 'line' | 'kep-yaml' | 'explicit' | 'default'` (was `'explicit' | 'default'`). *Migration:* Update exhaustive TypeScript switches/checks on `EdgeKind` and `StatusSource` to handle the new variants.
+- **Default template exclusions**: `loadDecisionFileInputs` (used across CLI, MCP, `report`, and `serve`) now excludes `**/template*`, `**/_template*`, and `**/*.template.md` by default. *Migration:* Specify `"include"` globs in `.nirnayrc.json` to re-include template files if needed.
+- **`orphan` lint rule**: Decisions connected only by `succession` edges (`supersedes` / `supersededBy`) are no longer flagged as `orphan`. *Migration:* No action needed unless you relied on succession-only nodes appearing in `orphan` findings.
+
+### Added
+- **Decision discovery & `.nirnayrc.json` globs**: Added `include` and `exclude` glob support in `.nirnayrc.json` with default template exclusions (`**/template*`, `**/_template*`, `**/*.template.md`), unified across CLI, MCP server, PR reports, and `ndag serve`; exported `decisionLoader` helpers and types from `src/index.ts`.
+- **KEP `kep.yaml` support**: Parsed sibling `kep.yaml` metadata (`title`, `status`, `replaces`, `superseded-by`, `see-also`) alongside KEP `README.md` files, with flow-collection normalization / line fallback for `deficient indentation` (counted in `LintResult.kepYamlParseFailures`) and separate `non-kep-value` classification.
+- **Multi-format title & status extraction**: Extracted `status` from YAML frontmatter, `## Status` sections, metadata lines, and `kep.yaml`, and `title` with precedence plus `titleSource` / `statusSource` tracking; parsed prose succession (`Superseded by`, `Supersedes`, `Replaced by`).
+- **Succession edges & output fields**: Added `getSupersedes()`, `getSupersededBy()`, and `getSuccessionEdgeCount()` to `DAGEngine`, and surfaced `supersedes` / `supersededBy` in `ndag blast` (human & `--json`), `ndag why`, `query_blast_radius` MCP tool, `LintFinding`, `GoverningDecision`, and PR reports.
+- **Granular link classifications**: Added `not-a-file-link`, `unresolvable-prose`, and `non-kep-value` to `LinkClassification` and excluded them from unresolved link and `broken-supersedes` counts.
+
+### Changed
+- **EdgeKind & succession semantics (breaking)**: `EdgeKind` is now `'hard' | 'succession' | 'soft'` (previously `'hard' | 'soft'`). `supersedes` and `superseded-by` are tracked as `succession` edges rather than `hard` dependency edges; `getBlastRadius()` and `getDirectDependents()` traverse `depends_on` (and optional `soft`) edges only, while succession cycles still fail `ndag validate`.
+- **`broken-supersedes` default severity (breaking)**: Changed `DEFAULT_LINT_RULES['broken-supersedes'].severity` from `'error'` to `'warn'`, so `ndag lint` exits `0` instead of `1` when `broken-supersedes` is the only finding (unless overridden in `.nirnayrc.json`).
+- **`marked` lexer link extraction**: Replaced regex-based body link extraction with `marked.lexer()`, skipping code blocks, inline code, and HTML while resolving reference-style Markdown links.
+- **`orphan` rule**: Decisions connected by `succession` edges (`supersedes` / `supersededBy`) are no longer reported as orphans.
+
+### Fixed
+- Sanitized `kep.yaml` placeholders and wrapped URLs, resolved alias-token body links and double-paren URLs, and recovered from `kep.yaml` flow-collection parse errors with single-line warnings.
+- Updated corpus benchmark runner, `docs/FINDINGS.md`, `results/corpus-results.json`, `results/evidence.json`, and `README.md`.
+
 ## [2.0.1] - 2026-11-28
 
 ### Fixed
