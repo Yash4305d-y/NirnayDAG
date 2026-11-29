@@ -114,14 +114,14 @@ Exits with code `1` when any rule has severity `error`. Built-in rules: `accepte
       "command": "npx",
       "args": ["-y", "nirnay-dag", "mcp"],
       "env": {
-        "ADR_DIR": "./docs/adr"
+        "ADR_DIR": "/abs/path/to/your-repo/docs/adr"
       }
     }
   }
 }
 ```
 
-Reads `ADR_DIR` (falling back to CLI arg or `./docs/adr`) and exposes 6 stdio tools: `list_adrs`, `get_adr_context`, `query_blast_radius`, `validate_architecture`, `lint_architecture`, and `get_adrs_for_files`. See [docs/ANTIGRAVITY_SETUP.md](docs/ANTIGRAVITY_SETUP.md).
+Use an absolute path for `ADR_DIR`—relative paths resolve against the MCP client's working directory and are unreliable. Exposes 6 stdio tools: `list_adrs`, `get_adr_context`, `query_blast_radius`, `validate_architecture`, `lint_architecture`, and `get_adrs_for_files`. See [docs/ANTIGRAVITY_SETUP.md](docs/ANTIGRAVITY_SETUP.md).
 
 ## Use It in CI
 
