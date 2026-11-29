@@ -131,9 +131,47 @@ export function generateFindingsMarkdown(report: CorpusBenchmarkReport): string 
 ### Hand-Verified Examples by Finding Class
 
 1. **\`superseded-without-successor\`**: \`kubernetes/enhancements\` — \`keps/sig-api-machinery/4153-declarative-validation/kep.yaml\` line 7: \`status: superseded\` (no \`superseded-by\` field and no other KEP declares \`replaces: 4153-declarative-validation\`).
-2. **\`broken-supersedes\`**: \`kubernetes/enhancements\` — \`keps/sig-cli/2377-Kustomize/kep.yaml\` line 20: \`- kinflate # Old name for kustomize\` under \`replaces:\` (no KEP node named \`kinflate\` exists in the repository).
-3. **\`orphan\`**: \`cosmos/cosmos-sdk\` — \`docs/architecture/adr-002-docs-structure.md\` lines 1–86 (no \`depends_on\`, \`supersedes\`, \`superseded-by\`, or ADR-to-ADR body links).
-4. **Broken link**: \`rust-lang/rfcs\` — \`text/0019-opt-in-builtin-traits.md\` line 263: \`specification from [the original opt-in RFC](0003-opt-in-builtin-traits.md).\` (\`text/0003-opt-in-builtin-traits.md\` does not exist at that commit).`
+2. **\`broken-supersedes\`**: \`kubernetes/enhancements\` — \`keps/sig-cli/2386-kustomize-subcommand-integration/kep.yaml\`: \`replaces: 0008-kustomize.md\` (KEP path not found at the pinned commit; history unavailable in the shallow clone).
+3. **\`non-kep-value\` (excluded from \`broken-supersedes\`)**: \`kubernetes/enhancements\` — \`keps/sig-cli/2377-Kustomize/kep.yaml\` line 20: \`- kinflate # Old name for kustomize\` under \`replaces:\` (historical project name, not a KEP ID or path).
+4. **\`orphan\`**: \`cosmos/cosmos-sdk\` — \`docs/architecture/adr-002-docs-structure.md\` lines 1–86 (no \`depends_on\`, \`supersedes\`, \`superseded-by\`, or ADR-to-ADR body links).
+5. **Broken link**: \`rust-lang/rfcs\` — \`text/0019-opt-in-builtin-traits.md\` line 263: \`specification from [the original opt-in RFC](0003-opt-in-builtin-traits.md).\` (\`text/0003-opt-in-builtin-traits.md\` does not exist at that commit).
+
+### Reading These Numbers
+
+#### What Each Metric Means
+- **Parsed OK**: The file is non-empty and \`parseADRContent()\` returned a \`ParsedADR\` with a non-empty ID. It measures parser survival, not metadata completeness.
+- **Edges (Dependency / Succession / Soft)**: Intra-repo edges only. *Dependency* = \`depends_on\` (hard); *Succession* = \`supersedes\` / \`superseded-by\` / KEP \`replaces\` / status prose; *Soft* = Markdown body links, bare \`[ADR-XXX]\` tokens, and KEP \`see-also\`.
+- **Truly Broken Links**: Relative Markdown links and bare IDs that do not resolve to any decision node or any file in \`git ls-files\` at the pinned commit (external \`http(s)\` links, \`not-a-file-link\`, \`unresolvable-prose\`, and \`non-kep-value\` are excluded).
+- **Orphans**: Decision nodes with zero incoming and zero outgoing edges (hard, succession, or soft) within the analyzed decision set.
+- **Non-KEP Values**: \`kep.yaml\` \`replaces\` / \`superseded-by\` entries that are neither a KEP path/ID nor a URL (e.g., \`kinflate\`), reported separately and excluded from \`broken-supersedes\`.
+- **\`kep.yaml\` Parse Failures**: Files where \`js-yaml\` 5 threw an error (e.g., \`deficient indentation\` on a column-0 closing \`]\`); fields are recovered via flow-collection normalization / line fallback and counted explicitly.
+
+#### Tool Limitations vs. Repository Findings
+- **Tool limitations**:
+  - **Shallow clones (no git history)**: Unresolved KEP paths are labeled **KEP path not found at the pinned commit (history unavailable in the shallow clone)**—we do not claim whether a file was renamed or deleted.
+  - **Status prose truncation**: In \`alphagov\` \`ADR-001\` (\`Superseded by [006 - JavaScript browser compatibility](https://.../006-javascript-compatibility.md)\`) and \`kubernetes/enhancements\` KEP \`536-topology-aware-routing\` (\`replaced by [KEP 2433: Topology Aware\`), the status-line extractor captured the Markdown link text instead of resolving the target slug, producing 1 false-positive \`broken-supersedes\` in each repo.
+  - **Cross-repo / archive references**: \`kep.yaml\` entries pointing to \`kubernetes/community\` or \`kubernetes/design-proposals-archive\` cannot resolve inside \`kubernetes/enhancements\`.
+- **Verified repository findings** (backed by hand-verified examples above):
+  - None of the 7 benchmarked repos declare machine-readable \`depends_on\` edges (0 hard dependency edges).
+  - Real \`superseded-without-successor\` gaps exist (e.g., KEP \`4153-declarative-validation\`).
+  - Real broken relative links exist at pinned commits (e.g., \`rust-lang/rfcs\` \`0019-opt-in-builtin-traits.md\` → \`0003-opt-in-builtin-traits.md\`).
+
+#### Explaining PR #14 & Phase 6e Deltas
+1. **\`kubernetes/enhancements\` orphans (\`357 → 375\` in PR #14, now \`372\` in Phase 6e)**: In PR #14, sanitizing \`kep.yaml\` placeholders (\`NA\`, \`none\`, etc., commit \`44083cf\`) and excluding \`unresolvable-prose\` from edges (\`85987ec\`, \`373 → 375\`) removed fake outgoing edges to non-existent placeholder/prose targets, exposing nodes that had no real edges. In Phase 6e, \`marked\`'s lexer resolved additional reference-style body links, reducing orphans from \`375 → 372\`.
+2. **\`alphagov\` \`broken-supersedes\` (\`0 → 1\` in PR #14)**: Commit \`6957b50\` added \`parseStatusSuccession\` for \`## Status\` prose. \`ADR-001\` has \`Superseded by [006 - JavaScript browser compatibility](https://github.com/alphagov/govuk-design-system-architecture/blob/main/decision-records/006-javascript-compatibility.md)\`; the extractor captured \`"006 - JavaScript browser compatibility"\` instead of \`006-javascript-compatibility\`, turning a previously ignored line into 1 \`broken-supersedes\` finding.
+3. **All 12 baseline \`broken-supersedes\` in \`kubernetes/enhancements\`** (now 11 after reclassifying \`kinflate\`):
+   - \`2377-Kustomize\` (\`kinflate\`): **Non-KEP value** (historical project name; excluded from \`broken-supersedes\` in Phase 6e).
+   - \`2386-kustomize-subcommand-integration\` (\`0008-kustomize.md\`): **KEP path not found at the pinned commit (history unavailable in the shallow clone)**.
+   - \`1739-customization-with-patches\` (\`/keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md\`): **KEP path not found at the pinned commit (history unavailable in the shallow clone)**.
+   - \`2133-kubelet-credential-providers\` (\`/keps/sig-cloud-provider/20191004-out-of-tree-credential-providers.md\`): **KEP path not found at the pinned commit (history unavailable in the shallow clone)**.
+   - \`3570-cpumanager\` (\`kubernetes/enhancements/keps/sig-node/375-cpumanager/README.md\`): **KEP path not found at the pinned commit (history unavailable in the shallow clone)**.
+   - \`6035-exec-session-identity\` (\`6090\`): **KEP path not found at the pinned commit (history unavailable in the shallow clone)**.
+   - \`1495-volume-populators\` (\`/keps/sig-storage/20200120-generic-data-populators.md\`): **KEP path not found at the pinned commit (history unavailable in the shallow clone)**.
+   - \`2392-cloud-controller-manager\` (\`contributors/design-proposals/cloud-provider/cloud-provider-refactoring.md\`): **Cross-repo / design-proposal path** (outside \`kubernetes/enhancements\`).
+   - \`3570-cpumanager\` (\`kubernetes/community/contributors/design-proposals/node/cpu-manager.md\`): **Cross-repo / design-proposal path** (outside \`kubernetes/enhancements\`).
+   - \`3573-device-plugin\` (\`kubernetes/design-proposals-archive/blob/main/resource-management/device-plugin.md\`): **Cross-repo / design-proposal path** (outside \`kubernetes/enhancements\`).
+   - \`5365-ImageVolume-with-image-digest\` (\`/keps/sig-ccc/3456-replaced-kep\`): **Template placeholder** copied from \`NNNN-kep-template/kep.yaml\`.
+   - \`536-topology-aware-routing\` (\`[KEP 2433: Topology Aware\`): **Tool limitation** (status prose link truncation).`
     : '';
 
   return `# NirnayDAG Corpus Benchmark Findings (Phase 2A.2 + 2B)
@@ -153,7 +191,8 @@ NirnayDAG's parser and DAG engine were run against **${summary.totalReposAnalyze
 - **Total Graph Nodes:** ${summary.totalNodes} (${summary.totalUniqueIds} unique IDs; ${summary.totalDuplicateIds} files with initial ID collisions before disambiguation)
 - **Total Active Graph Edges:** ${summary.totalEdges} (${summary.totalHardEdges} dependency, ${summary.totalSuccessionEdges ?? 0} succession, ${summary.totalSoftEdges} soft)${summary.totalHardEdges === 0 ? ' — **no repository in the corpus declares machine-readable `depends_on` dependencies**' : ''}
 - **Total Isolated Nodes:** ${totalIsolated}
-- **Unresolved References (Broken Links):** ${summary.totalBrokenLinks} (unvalidated)${summary.totalUnresolvableProseLinks ? ` · **Unresolvable Prose References:** ${summary.totalUnresolvableProseLinks} (reported separately, excluded from broken links)` : ''}
+- **Unresolved References (Broken Links):** ${summary.totalBrokenLinks} (unvalidated)${summary.totalUnresolvableProseLinks ? ` · **Unresolvable Prose References:** ${summary.totalUnresolvableProseLinks}` : ''}${summary.totalNonKepValues ? ` · **Non-KEP \`replaces\`/\`superseded-by\` Values:** ${summary.totalNonKepValues}` : ''} (excluded from broken links / \`broken-supersedes\`)
+- **\`kep.yaml\` Parse Failures:** ${summary.totalKepYamlParseFailures ?? 0} (fields recovered via fallback)
 - **Repositories with Hard Cycles:** ${summary.totalCyclesDetected}
 - **Soft Mutual References:** ${summary.totalMutualReferences} pair(s) (informational, non-failing)
 
@@ -216,7 +255,11 @@ ${lintTotalRow}
 
 ## 3. Observed Metrics
 
-${topFailureSections.length > 0 ? `### Parse Failures Observed\n\n${topFailureSections}\n` : '### Parse Failures Observed\n\nNo unhandled parse failures were recorded across the analyzed files.\n'}
+${topFailureSections.length > 0 ? `### Parse Failures Observed\n\n${topFailureSections}\n` : '### Parse Failures Observed\n\nNo unhandled Markdown parse failures were recorded across the analyzed files.\n'}${
+  (summary.totalKepYamlParseFailures ?? 0) > 0
+    ? `\n- **\`kep.yaml\` Parse Failures:** ${summary.totalKepYamlParseFailures} file(s) failed strict \`js-yaml\` parsing (e.g., \`deficient indentation\` on column-0 closing \`]\`) and were recovered via flow-collection normalization / line fallback.\n`
+    : ''
+}
 
 ### Graph Connectivity & Isolated Nodes
 - Across the ${summary.totalReposAnalyzed} repositories, measured edge density ranges from **${minDensity}** to **${maxDensity}** edges per node, with **${totalIsolated}** of **${summary.totalNodes}** nodes having zero incoming and zero outgoing edges.

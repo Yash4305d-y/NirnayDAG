@@ -296,6 +296,8 @@ export function analyzeDecisionFiles(
       externalLinks: 0,
       notAFileLinks: 0,
       unresolvableProseLinks: 0,
+      nonKepValuesCount: 0,
+      kepYamlParseFailures: 0,
       brokenLinks: 0,
       missingDependencies: [],
       lintSummary: {
@@ -329,6 +331,8 @@ export function analyzeDecisionFiles(
   let externalLinks = 0;
   let notAFileLinks = 0;
   let unresolvableProseLinks = 0;
+  let nonKepValuesCount = 0;
+  const kepYamlParseFailures = parsedADRs.filter((a) => Boolean(a.kepYamlParseFailure)).length;
   const adrById = new Map<string, ParsedADR>();
 
   for (const adr of parsedADRs) {
@@ -345,6 +349,7 @@ export function analyzeDecisionFiles(
       else if (link.classification === 'external') externalLinks++;
       else if (link.classification === 'not-a-file-link') notAFileLinks++;
       else if (link.classification === 'unresolvable-prose') unresolvableProseLinks++;
+      else if (link.classification === 'non-kep-value') nonKepValuesCount++;
     }
   }
 
@@ -531,6 +536,8 @@ export function analyzeDecisionFiles(
     externalLinks,
     notAFileLinks,
     unresolvableProseLinks,
+    nonKepValuesCount,
+    kepYamlParseFailures,
     brokenLinks,
     missingDependencies: allMissing,
     lintSummary: lintResult.summary,

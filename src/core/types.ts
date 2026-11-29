@@ -44,6 +44,7 @@ export interface NirnayADR extends Record<string, unknown> {
   affects?: string[];
   warnings?: string[];
   filePath?: string;
+  kepYamlParseFailure?: KepYamlParseFailure;
 }
 
 export interface NirnayEdge {
@@ -102,6 +103,7 @@ export type LinkClassification =
   | 'external'
   | 'not-a-file-link'
   | 'unresolvable-prose'
+  | 'non-kep-value'
   | 'broken';
 
 export interface ClassifiedLink {
@@ -109,6 +111,11 @@ export interface ClassifiedLink {
   targetPath: string;
   classification: LinkClassification;
   resolvedId?: string;
+}
+
+export interface KepYamlParseFailure {
+  path: string;
+  reason: string;
 }
 
 export interface ParsedADR {
@@ -124,6 +131,7 @@ export interface ParsedADR {
   edges?: ADREdgeRef[];
   links?: ClassifiedLink[];
   warnings?: string[];
+  kepYamlParseFailure?: KepYamlParseFailure;
 }
 
 export type BlastRadiusMap = Record<string, {

@@ -1,4 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import fs from 'fs';
+import path from 'path';
 import {
   parseADRMarkdown,
   parseADRContent,
@@ -708,5 +710,100 @@ superseded-by:
     const proseLinks = (testKep.links || []).filter((l) => l.classification === 'unresolvable-prose');
     expect(proseLinks.map((l) => l.targetPath)).toEqual(['KEP 0008', 'see earlier design notes']);
     expect((testKep.links || []).filter((l) => l.classification === 'broken')).toEqual([]);
+  });
+
+  it('classifies non-KEP replaces/superseded-by values (e.g. kinflate) as non-kep-value and excludes them from broken-supersedes (Phase 6e)', () => {
+    const parsed = parseBatchADRs([
+      {
+        name: 'README.md',
+        filePath: 'keps/sig-cli/2377-Kustomize/README.md',
+        content: '# Kustomize\n',
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'keps/sig-cli/2377-Kustomize/kep.yaml',
+        content: [
+          'title: Kustomize',
+          'kep-number: "2377"',
+          'status: implemented',
+          'replaces:',
+          '  - "kinflate" # Old name for kustomize',
+          '  - "0008-kustomize.md"',
+          'superseded-by:',
+          '  - "future-cli-tool"',
+        ].join('\n'),
+      },
+    ]);
+
+    const kustomize = parsed.find((p) => p.frontmatter.id === '2377-Kustomize')!;
+    expect(kustomize.frontmatter.supersedes).toEqual(['0008-kustomize.md']);
+    expect(kustomize.frontmatter.superseded_by ?? []).toEqual([]);
+
+    const nonKep = (kustomize.links || []).filter((l) => l.classification === 'non-kep-value');
+    expect(nonKep.map((l) => l.targetPath)).toEqual(['kinflate', 'future-cli-tool']);
+    expect(kustomize.edges?.some((e) => e.targetId === 'kinflate' || e.targetId === 'future-cli-tool')).toBe(false);
+  });
+
+  it('recovers fields from kep.yaml with column-0 flow-sequence closing bracket and logs one-line warning without buffer/stack (Phase 6e)', () => {
+    const fixture5419 = fs.readFileSync(
+      path.resolve(process.cwd(), 'tests/fixtures/kep-yaml-failures/5419-trimmed/kep.yaml'),
+      'utf-8'
+    );
+    const fixture5573 = fs.readFileSync(
+      path.resolve(process.cwd(), 'tests/fixtures/kep-yaml-failures/5573-trimmed/kep.yaml'),
+      'utf-8'
+    );
+
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const parsed = parseBatchADRs([
+        {
+          name: 'README.md',
+          filePath: 'keps/sig-node/5419-pod-level-resources-in-place-resize/README.md',
+          content: '# Resize\n',
+          kepYamlContent: fixture5419,
+        },
+        {
+          name: 'README.md',
+          filePath: 'keps/sig-node/5573-remove-cgroup-v1/README.md',
+          content: '# Remove cgroup v1\n',
+          kepYamlContent: fixture5573,
+        },
+      ]);
+
+      expect(warnSpy).toHaveBeenCalledTimes(2);
+      for (const call of warnSpy.mock.calls) {
+        const msg = String(call[0]);
+        expect(msg).not.toContain('\n');
+        expect(msg).not.toContain('YAMLException');
+        expect(msg).not.toContain('title:');
+        expect(msg).toContain('kep.yaml');
+        expect(msg).toContain('deficient indentation');
+      }
+
+      const kep5419 = parsed.find((p) => p.frontmatter.id === '5419-pod-level-resources-in-place-resize')!;
+      expect(kep5419.frontmatter.title).toBe('In-Place Pod-Level Resources Resize');
+      expect(kep5419.frontmatter.status).toBe('proposed');
+      expect(kep5419.kepNumber).toBe(5419);
+      expect(kep5419.frontmatter.tags).toContain('sig-node');
+      expect(kep5419.edges?.map((e) => e.targetId)).toEqual([
+        'keps/sig-node/2837-pod-level-resource-spec/README.md',
+        'keps/sig-node/1287-in-place-update-pod-resources/README.md',
+      ]);
+      expect(kep5419.kepYamlParseFailure).toEqual({
+        path: 'keps/sig-node/5419-pod-level-resources-in-place-resize/kep.yaml',
+        reason: 'deficient indentation',
+      });
+
+      const kep5573 = parsed.find((p) => p.frontmatter.id === '5573-remove-cgroup-v1')!;
+      expect(kep5573.frontmatter.title).toBe('Remove cgroup v1 support');
+      expect(kep5573.kepNumber).toBe(5573);
+      expect(kep5573.kepYamlParseFailure).toEqual({
+        path: 'keps/sig-node/5573-remove-cgroup-v1/kep.yaml',
+        reason: 'deficient indentation',
+      });
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 });

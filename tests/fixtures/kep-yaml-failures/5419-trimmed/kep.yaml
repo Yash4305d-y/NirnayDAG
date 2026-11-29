@@ -1,0 +1,9 @@
+title: In-Place Pod-Level Resources Resize
+kep-number: 5419
+owning-sig: sig-node
+status: implementable
+see-also: [
+  "keps/sig-node/2837-pod-level-resource-spec/README.md",
+  "keps/sig-node/1287-in-place-update-pod-resources/README.md",
+]
+replaces: []
