@@ -123,6 +123,19 @@ export function generateFindingsMarkdown(report: CorpusBenchmarkReport): string 
 
   const formatList = Array.from(new Set(results.map((r) => `\`${r.format}\``))).join(', ');
 
+  const hasOfficialCorpus = results.some((r) => r.repo === 'kubernetes/enhancements');
+  const handVerifiedSection = hasOfficialCorpus
+    ? `
+- **Cosmos orphan jump (7 → 29):** Before Phase 6c, \`docs/architecture/README.md\` was parsed as a decision node; its \`## ADR Table of Contents\` (lines 41–45+) linked to 49 ADRs, giving 22 otherwise-unconnected ADRs an incoming soft edge. Excluding \`README.md\`, \`PROCESS.md\`, and \`adr-template.md\` as non-decision files (nodes 65 → 62, resolved links 137 → 88, edges 88 → 41) exposed the true ADR-to-ADR orphan count of 29.
+
+### Hand-Verified Examples by Finding Class
+
+1. **\`superseded-without-successor\`**: \`kubernetes/enhancements\` — \`keps/sig-api-machinery/4153-declarative-validation/kep.yaml\` line 7: \`status: superseded\` (no \`superseded-by\` field and no other KEP declares \`replaces: 4153-declarative-validation\`).
+2. **\`broken-supersedes\`**: \`kubernetes/enhancements\` — \`keps/sig-cli/2377-Kustomize/kep.yaml\` line 20: \`- kinflate # Old name for kustomize\` under \`replaces:\` (no KEP node named \`kinflate\` exists in the repository).
+3. **\`orphan\`**: \`cosmos/cosmos-sdk\` — \`docs/architecture/adr-002-docs-structure.md\` lines 1–86 (no \`depends_on\`, \`supersedes\`, \`superseded-by\`, or ADR-to-ADR body links).
+4. **Broken link**: \`rust-lang/rfcs\` — \`text/0019-opt-in-builtin-traits.md\` line 263: \`specification from [the original opt-in RFC](0003-opt-in-builtin-traits.md).\` (\`text/0003-opt-in-builtin-traits.md\` does not exist at that commit).`
+    : '';
+
   return `# NirnayDAG Corpus Benchmark Findings (Phase 2A.2 + 2B)
 
 > Benchmark Executed: ${timestamp}  
@@ -197,15 +210,7 @@ ${lintTotalRow}
 
 *Notes:*
 - Status-dependent rules (\`accepted-depends-on-deprecated\`, \`superseded-without-successor\`) skip nodes whose status is defaulted (no explicit \`status\`, \`stage\`, or \`state\` in frontmatter).
-- Up to 5 concrete findings per rule (with file paths and reasons) are recorded in \`results/evidence.json\`.
-- **Cosmos orphan jump (7 → 29):** Before Phase 6c, \`docs/architecture/README.md\` was parsed as a decision node; its \`## ADR Table of Contents\` (lines 41–45+) linked to 49 ADRs, giving 22 otherwise-unconnected ADRs an incoming soft edge. Excluding \`README.md\`, \`PROCESS.md\`, and \`adr-template.md\` as non-decision files (nodes 65 → 62, resolved links 137 → 88, edges 88 → 41) exposed the true ADR-to-ADR orphan count of 29.
-
-### Hand-Verified Examples by Finding Class
-
-1. **\`superseded-without-successor\`**: \`kubernetes/enhancements\` — \`keps/sig-api-machinery/4153-declarative-validation/kep.yaml\` line 7: \`status: superseded\` (no \`superseded-by\` field and no other KEP declares \`replaces: 4153-declarative-validation\`).
-2. **\`broken-supersedes\`**: \`kubernetes/enhancements\` — \`keps/sig-cli/2377-Kustomize/kep.yaml\` line 20: \`- kinflate # Old name for kustomize\` under \`replaces:\` (no KEP node named \`kinflate\` exists in the repository).
-3. **\`orphan\`**: \`cosmos/cosmos-sdk\` — \`docs/architecture/adr-002-docs-structure.md\` lines 1–86 (no \`depends_on\`, \`supersedes\`, \`superseded-by\`, or ADR-to-ADR body links).
-4. **Broken link**: \`rust-lang/rfcs\` — \`text/0019-opt-in-builtin-traits.md\` line 263: \`specification from [the original opt-in RFC](0003-opt-in-builtin-traits.md).\` (\`text/0003-opt-in-builtin-traits.md\` does not exist at that commit).
+- Up to 5 concrete findings per rule (with file paths and reasons) are recorded in \`results/evidence.json\`.${handVerifiedSection}
 
 ---
 
