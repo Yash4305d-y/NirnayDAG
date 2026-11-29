@@ -483,6 +483,7 @@ export function mapParsedToNirnay(parsed: ParsedADR): NirnayADR {
     affects: parsed.frontmatter.affects,
     warnings: parsed.warnings,
     filePath: parsed.filePath,
+    kepYamlParseFailure: parsed.kepYamlParseFailure,
   };
 }
 

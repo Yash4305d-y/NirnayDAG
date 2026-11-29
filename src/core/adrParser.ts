@@ -761,10 +761,99 @@ function isKepPathOrId(value: string): boolean {
   return false;
 }
 
+function normalizeFlowCollectionIndentation(content: string): string {
+  const lines = content.split(/\r?\n/);
+  let inFlowSeq = false;
+  return lines
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!inFlowSeq) {
+        if (/^[a-z0-9_-]+\s*:\s*\[(?![^\]]*\]).*$/i.test(trimmed)) {
+          inFlowSeq = true;
+        }
+        return line;
+      }
+      if (/^\]/.test(line)) {
+        inFlowSeq = false;
+        return `  ${line}`;
+      }
+      if (trimmed.endsWith(']')) {
+        inFlowSeq = false;
+      }
+      return line;
+    })
+    .join('\n');
+}
+
+function extractKepFieldsFallback(content: string): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const lines = content.split(/\r?\n/);
+  const listFields = new Set(['replaces', 'superseded-by', 'see-also']);
+  const scalarFields = new Set(['title', 'status', 'kep-number', 'owning-sig']);
+  let currentList: string[] | null = null;
+  let inFlow = false;
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+
+    if (inFlow && currentList) {
+      if (trimmed.startsWith(']')) {
+        inFlow = false;
+        currentList = null;
+        continue;
+      }
+      const cleaned = trimmed.replace(/,$/, '').replace(/^["']|["']$/g, '').trim();
+      if (cleaned) currentList.push(cleaned);
+      if (trimmed.endsWith(']')) {
+        inFlow = false;
+        currentList = null;
+      }
+      continue;
+    }
+
+    const kv = rawLine.match(/^([a-z0-9_-]+)\s*:\s*(.*)$/i);
+    if (kv && !rawLine.startsWith(' ') && !rawLine.startsWith('\t')) {
+      currentList = null;
+      const key = kv[1].toLowerCase();
+      const val = kv[2].replace(/\s+#.*$/, '').trim();
+      if (scalarFields.has(key) && val) {
+        const unquoted = val.replace(/^["']|["']$/g, '');
+        out[key] = key === 'kep-number' && /^\d+$/.test(unquoted) ? Number(unquoted) : unquoted;
+      } else if (listFields.has(key)) {
+        const arr: string[] = [];
+        out[key] = arr;
+        if (val.startsWith('[') && val.endsWith(']')) {
+          const inner = val.slice(1, -1).trim();
+          if (inner) {
+            for (const part of inner.split(',')) {
+              const item = part.trim().replace(/^["']|["']$/g, '');
+              if (item) arr.push(item);
+            }
+          }
+        } else if (val === '[') {
+          inFlow = true;
+          currentList = arr;
+        } else if (!val) {
+          currentList = arr;
+        }
+      }
+    } else if (currentList && trimmed.startsWith('-')) {
+      const item = trimmed.slice(1).replace(/\s+#.*$/, '').trim().replace(/^["']|["']$/g, '');
+      if (item) currentList.push(item);
+    }
+  }
+  return out;
+}
+
 /**
  * Applies metadata from a sibling `kep.yaml` file onto a parsed KEP README.
  */
-export function applyKepMetadata(parsed: ParsedADR, kepYamlContent: string): void {
+export function applyKepMetadata(
+  parsed: ParsedADR,
+  kepYamlContent: string,
+  kepYamlPath?: string
+): void {
   let kepData: Record<string, unknown> | null = null;
   try {
     const loaded = yaml.load(kepYamlContent);
@@ -772,8 +861,24 @@ export function applyKepMetadata(parsed: ParsedADR, kepYamlContent: string): voi
       kepData = loaded as Record<string, unknown>;
     }
   } catch (e) {
-    console.warn('Failed to parse kep.yaml:', e);
-    return;
+    const targetPath =
+      kepYamlPath ||
+      (parsed.filePath ? parsed.filePath.replace(/\\/g, '/').replace(/[^/]+$/, 'kep.yaml') : 'kep.yaml');
+    const rawReason =
+      (e as { reason?: string })?.reason ||
+      (e instanceof Error ? e.message.split('\n')[0] : String(e));
+    const reason = rawReason.replace(/\s+/g, ' ').trim() || 'YAML parse error';
+    console.warn(`Warning: failed to parse ${targetPath}: ${reason}`);
+    parsed.kepYamlParseFailure = { path: targetPath, reason };
+
+    try {
+      const normalized = yaml.load(normalizeFlowCollectionIndentation(kepYamlContent));
+      if (typeof normalized === 'object' && normalized !== null) {
+        kepData = normalized as Record<string, unknown>;
+      }
+    } catch {
+      kepData = extractKepFieldsFallback(kepYamlContent);
+    }
   }
   if (!kepData) return;
 
@@ -1216,14 +1321,14 @@ export function parseBatchADRs(
   options?: LinkResolutionOptions
 ): ParsedADR[] {
   const parsedADRs: ParsedADR[] = [];
-  const kepYamlByDir = new Map<string, string>();
+  const kepYamlByDir = new Map<string, { path: string; content: string }>();
 
   for (const file of files) {
     const targetPath = (file.filePath ?? file.name).replace(/\\/g, '/');
     const baseName = targetPath.split('/').pop()?.toLowerCase() ?? '';
     if (baseName === 'kep.yaml' || baseName === 'kep.yml') {
       const dir = targetPath.includes('/') ? targetPath.slice(0, targetPath.lastIndexOf('/')) : '';
-      kepYamlByDir.set(dir, file.content);
+      kepYamlByDir.set(dir, { path: targetPath, content: file.content });
     }
   }
 
@@ -1242,9 +1347,12 @@ export function parseBatchADRs(
       const normPath = targetPath.replace(/\\/g, '/');
       const baseName = normPath.split('/').pop()?.toLowerCase() ?? '';
       const dir = normPath.includes('/') ? normPath.slice(0, normPath.lastIndexOf('/')) : '';
-      const siblingKepYaml = file.kepYamlContent ?? (baseName === 'readme.md' ? kepYamlByDir.get(dir) : undefined);
+      const kepEntry = baseName === 'readme.md' ? kepYamlByDir.get(dir) : undefined;
+      const siblingKepYaml = file.kepYamlContent ?? kepEntry?.content;
+      const siblingKepPath =
+        kepEntry?.path ?? (dir ? `${dir}/kep.yaml` : 'kep.yaml');
       if (siblingKepYaml) {
-        applyKepMetadata(parsed, siblingKepYaml);
+        applyKepMetadata(parsed, siblingKepYaml, siblingKepPath);
       }
 
       parsedADRs.push(parsed);

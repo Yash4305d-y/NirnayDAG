@@ -359,5 +359,20 @@ describe('ADR Lint Rules Engine', () => {
     ]);
     const depWithSup = res5.findings.find((f) => f.ruleId === 'accepted-depends-on-deprecated');
     expect(depWithSup?.supersedes).toEqual(['ADR-0001']);
+    expect(res5.kepYamlParseFailures).toBe(0);
+  });
+
+  it('reports kepYamlParseFailures count in lint result (Phase 6e)', () => {
+    const res = buildAndLint([
+      {
+        name: 'keps/sig-node/5573-remove-cgroup-v1/README.md',
+        content: '# Remove cgroup v1\n',
+      },
+      {
+        name: 'keps/sig-node/5573-remove-cgroup-v1/kep.yaml',
+        content: `title: Remove cgroup v1\nkep-number: 5573\nstatus: implementable\nsee-also: [\n  "keps/sig-node/4569-cgroup-v1-maintenance-mode/README.md",\n]\n`,
+      },
+    ]);
+    expect(res.kepYamlParseFailures).toBe(1);
   });
 });

@@ -53,6 +53,7 @@ export interface LintResult {
   hasErrors: boolean;
   summary: LintSummary;
   appliedConfig: Record<LintRuleId, { enabled: boolean; severity: LintSeverity }>;
+  kepYamlParseFailures: number;
 }
 
 export const DEFAULT_LINT_RULES: Record<LintRuleId, { enabled: boolean; severity: LintSeverity }> = {
@@ -433,6 +434,8 @@ export function lintArchitecture(
     else infos++;
   }
 
+  const kepYamlParseFailures = adrs.filter((a) => Boolean(a.kepYamlParseFailure)).length;
+
   return {
     findings,
     hasErrors: errors > 0,
@@ -444,5 +447,6 @@ export function lintArchitecture(
       byRule,
     },
     appliedConfig: rules,
+    kepYamlParseFailures,
   };
 }
