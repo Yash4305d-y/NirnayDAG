@@ -166,6 +166,8 @@ export interface RepoBenchmarkResult {
   externalLinks?: number;
   notAFileLinks?: number;
   unresolvableProseLinks?: number;
+  nonKepValuesCount?: number;
+  kepYamlParseFailures?: number;
   brokenLinks: number;
   before?: {
     nodes?: number;
@@ -208,6 +210,8 @@ export interface CorpusBenchmarkReport {
     totalExternalLinks?: number;
     totalNotAFileLinks?: number;
     totalUnresolvableProseLinks?: number;
+    totalNonKepValues?: number;
+    totalKepYamlParseFailures?: number;
     totalBrokenLinks: number;
     totalCyclesDetected: number;
     totalMutualReferences: number;

@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-11-29T09:48:18.639Z",
-  "runnerVersion": "1.0.0-phase6c",
+  "timestamp": "2026-11-29T11:29:08.921Z",
+  "runnerVersion": "1.0.0-phase6e",
   "licenseNotice": "All repositories listed are publicly hosted open-source projects analyzed under their respective open-source licenses for evaluation and research purposes. NirnayDAG benchmarks local clones and does not redistribute repository contents.",
   "summary": {
     "totalReposAnalyzed": 7,
@@ -9,27 +9,29 @@
     "totalFilesParsedOK": 1538,
     "averageParseRatePercent": 100,
     "totalNodes": 1538,
-    "totalEdges": 435,
+    "totalEdges": 450,
     "totalDuplicateIds": 2,
     "totalUniqueIds": 1538,
     "totalHardEdges": 0,
     "totalSuccessionEdges": 12,
-    "totalSoftEdges": 423,
-    "totalResolvedLinks": 255,
-    "totalNonDecisionLinks": 323,
-    "totalOutsideScopeLinks": 16,
+    "totalSoftEdges": 438,
+    "totalResolvedLinks": 297,
+    "totalNonDecisionLinks": 14,
+    "totalOutsideScopeLinks": 17,
     "totalAmbiguousLinks": 0,
-    "totalExternalLinks": 13158,
-    "totalNotAFileLinks": 25342,
+    "totalExternalLinks": 20656,
+    "totalNotAFileLinks": 26236,
     "totalUnresolvableProseLinks": 2,
-    "totalBrokenLinks": 97,
+    "totalNonKepValues": 1,
+    "totalKepYamlParseFailures": 2,
+    "totalBrokenLinks": 98,
     "totalCyclesDetected": 0,
-    "totalMutualReferences": 35,
+    "totalMutualReferences": 36,
     "totalLintByRule": {
       "accepted-depends-on-deprecated": 0,
       "superseded-without-successor": 4,
-      "broken-supersedes": 13,
-      "orphan": 1120
+      "broken-supersedes": 12,
+      "orphan": 1104
     }
   },
   "results": [
@@ -88,11 +90,13 @@
       ],
       "resolvedLinks": 4,
       "nonDecisionLinks": 0,
-      "outsideScopeLinks": 1,
+      "outsideScopeLinks": 0,
       "ambiguousLinks": 0,
-      "externalLinks": 26,
+      "externalLinks": 28,
       "notAFileLinks": 0,
       "unresolvableProseLinks": 0,
+      "nonKepValuesCount": 0,
+      "kepYamlParseFailures": 0,
       "brokenLinks": 0,
       "missingDependencies": [],
       "lintSummary": {
@@ -119,9 +123,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 67,
-        "analysisMs": 123,
-        "totalMs": 190
+        "cloneMs": 58,
+        "analysisMs": 136,
+        "totalMs": 194
       }
     },
     {
@@ -161,12 +165,12 @@
       "duplicateIdsCount": 0,
       "uniqueIdsCount": 19,
       "nodes": 19,
-      "edges": 3,
+      "edges": 2,
       "hardEdges": 0,
       "successionEdges": 0,
-      "softEdges": 3,
-      "edgeDensity": 0.158,
-      "isolatedNodes": 16,
+      "softEdges": 2,
+      "edgeDensity": 0.105,
+      "isolatedNodes": 17,
       "cyclesFound": false,
       "mutualReferencesCount": 1,
       "mutualReferences": [
@@ -177,25 +181,27 @@
           ]
         }
       ],
-      "resolvedLinks": 3,
-      "nonDecisionLinks": 4,
+      "resolvedLinks": 2,
+      "nonDecisionLinks": 0,
       "outsideScopeLinks": 0,
       "ambiguousLinks": 0,
-      "externalLinks": 33,
+      "externalLinks": 42,
       "notAFileLinks": 0,
       "unresolvableProseLinks": 0,
+      "nonKepValuesCount": 0,
+      "kepYamlParseFailures": 0,
       "brokenLinks": 0,
       "missingDependencies": [],
       "lintSummary": {
-        "total": 16,
+        "total": 17,
         "errors": 0,
         "warnings": 0,
-        "infos": 16,
+        "infos": 17,
         "byRule": {
           "accepted-depends-on-deprecated": 0,
           "superseded-without-successor": 0,
           "broken-supersedes": 0,
-          "orphan": 16,
+          "orphan": 17,
           "affects-no-match": 0,
           "deprecated-governs-code": 0
         }
@@ -210,9 +216,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 65,
-        "analysisMs": 93,
-        "totalMs": 158
+        "cloneMs": 51,
+        "analysisMs": 79,
+        "totalMs": 130
       }
     },
     {
@@ -252,67 +258,65 @@
       "duplicateIdsCount": 2,
       "uniqueIdsCount": 645,
       "nodes": 645,
-      "edges": 8,
+      "edges": 20,
       "hardEdges": 0,
       "successionEdges": 0,
-      "softEdges": 8,
-      "edgeDensity": 0.012,
-      "isolatedNodes": 624,
+      "softEdges": 20,
+      "edgeDensity": 0.031,
+      "isolatedNodes": 610,
       "cyclesFound": false,
       "mutualReferencesCount": 0,
       "mutualReferences": [],
-      "resolvedLinks": 9,
-      "nonDecisionLinks": 5,
-      "outsideScopeLinks": 0,
+      "resolvedLinks": 24,
+      "nonDecisionLinks": 4,
+      "outsideScopeLinks": 2,
       "ambiguousLinks": 0,
-      "externalLinks": 5209,
-      "notAFileLinks": 415,
+      "externalLinks": 9140,
+      "notAFileLinks": 1163,
       "unresolvableProseLinks": 0,
-      "brokenLinks": 8,
+      "nonKepValuesCount": 0,
+      "kepYamlParseFailures": 0,
+      "brokenLinks": 7,
       "missingDependencies": [
         {
           "adrId": "ADR-0019",
           "missingId": "text/0003-opt-in-builtin-traits.md"
         },
         {
-          "adrId": "ADR-1558",
-          "missingId": "text/&mut bar"
+          "adrId": "ADR-1589",
+          "missingId": "text/LINK_TO_THIS_RFC"
         },
         {
-          "adrId": "ADR-1946",
-          "missingId": "text/URL"
-        },
-        {
-          "adrId": "ADR-2314",
-          "missingId": "text/link needed"
+          "adrId": "ADR-2797",
+          "missingId": "text/stabilizing-unspecified-tbd-behavior"
         },
         {
           "adrId": "ADR-2945",
           "missingId": "text/forced-unwind"
         },
         {
-          "adrId": "ADR-3637",
-          "missingId": "text/<https:/en.wikipedia.org/wiki/E_(programming_language"
-        },
-        {
-          "adrId": "ADR-3642",
-          "missingId": "text/add_spawn_hook"
+          "adrId": "ADR-3308",
+          "missingId": "text/hhttps:/ziglang.org/documentation/0.9.1"
         },
         {
           "adrId": "ADR-3764",
           "missingId": "text/build-std.html"
+        },
+        {
+          "adrId": "ADR-3923",
+          "missingId": "text/config.md"
         }
       ],
       "lintSummary": {
-        "total": 624,
+        "total": 610,
         "errors": 0,
         "warnings": 0,
-        "infos": 624,
+        "infos": 610,
         "byRule": {
           "accepted-depends-on-deprecated": 0,
           "superseded-without-successor": 0,
           "broken-supersedes": 0,
-          "orphan": 624,
+          "orphan": 610,
           "affects-no-match": 0,
           "deprecated-governs-code": 0
         }
@@ -327,9 +331,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 59,
-        "analysisMs": 588,
-        "totalMs": 647
+        "cloneMs": 51,
+        "analysisMs": 985,
+        "totalMs": 1036
       }
     },
     {
@@ -347,16 +351,16 @@
       "extractionQuality": {
         "realTitleCount": 692,
         "realTitlePercent": 98.7,
-        "statusFoundCount": 680,
-        "statusFoundPercent": 97,
+        "statusFoundCount": 682,
+        "statusFoundPercent": 97.3,
         "statusFromFrontmatterPercent": 0,
         "statusFromSectionPercent": 0,
         "statusFromLinePercent": 0,
-        "statusFromKepYamlPercent": 97,
+        "statusFromKepYamlPercent": 97.3,
         "titleFromFrontmatterPercent": 0,
-        "titleFromHeadingPercent": 1.3,
+        "titleFromHeadingPercent": 1,
         "titleFromMetadataLinePercent": 0,
-        "titleFromKepYamlPercent": 97.4,
+        "titleFromKepYamlPercent": 97.7,
         "titleFromSlugPercent": 1.3,
         "idFromFrontmatterCount": 0,
         "idFromFrontmatterPercent": 0,
@@ -369,14 +373,14 @@
       "duplicateIdsCount": 0,
       "uniqueIdsCount": 701,
       "nodes": 701,
-      "edges": 355,
+      "edges": 359,
       "hardEdges": 0,
       "successionEdges": 10,
-      "softEdges": 345,
-      "edgeDensity": 0.506,
-      "isolatedNodes": 375,
+      "softEdges": 349,
+      "edgeDensity": 0.512,
+      "isolatedNodes": 372,
       "cyclesFound": false,
-      "mutualReferencesCount": 25,
+      "mutualReferencesCount": 26,
       "mutualReferences": [
         {
           "pair": [
@@ -430,6 +434,12 @@
           "pair": [
             "kubernetes-control-plane-metrics-stability",
             "metrics-validation-and-verification"
+          ]
+        },
+        {
+          "pair": [
+            "1753-logs-sanitization",
+            "1933-secret-logging-static-analysis"
           ]
         },
         {
@@ -529,22 +539,20 @@
           ]
         }
       ],
-      "resolvedLinks": 112,
-      "nonDecisionLinks": 308,
+      "resolvedLinks": 140,
+      "nonDecisionLinks": 10,
       "outsideScopeLinks": 0,
       "ambiguousLinks": 0,
-      "externalLinks": 7285,
-      "notAFileLinks": 24909,
+      "externalLinks": 10624,
+      "notAFileLinks": 25055,
       "unresolvableProseLinks": 2,
-      "brokenLinks": 88,
+      "nonKepValuesCount": 1,
+      "kepYamlParseFailures": 2,
+      "brokenLinks": 90,
       "missingDependencies": [
         {
           "adrId": "1027-api-unions",
           "missingId": "/keps/sig-api-machinery/0006-apply.md"
-        },
-        {
-          "adrId": "1040-priority-and-fairness",
-          "missingId": "keps/sig-api-machinery/1040-priority-and-fairness/%v"
         },
         {
           "adrId": "1101-immutable-fields",
@@ -563,6 +571,10 @@
           "missingId": "/keps/sig-api-machinery/0006-apply.md"
         },
         {
+          "adrId": "2330-migrating-api-objects-to-latest-storage-version",
+          "missingId": "keps/sig-api-machinery/2330-migrating-api-objects-to-latest-storage-version/storage-migration-auto-trigger.md"
+        },
+        {
           "adrId": "2332-pruning-for-custom-resources",
           "missingId": "/keps/sig-api-machinery/20180415-crds-to-ga.md"
         },
@@ -575,16 +587,12 @@
           "missingId": "/keps/sig-api-machinery/20180415-crds-to-ga.md"
         },
         {
-          "adrId": "3716-admission-webhook-match-conditions",
-          "missingId": "pkg/apis/admission/types.go"
+          "adrId": "2343-automated-storage-version-migration-with-storage-version-hash",
+          "missingId": "keps/sig-api-machinery/2343-automated-storage-version-migration-with-storage-version-hash/storage-migration-triggering-controller"
         },
         {
           "adrId": "4988-snapshottable-api-server-cache",
-          "missingId": "keps/sig-api-machinery/4988-snapshottable-api-server-cache/[https:/pkg.go.dev/hash/fnv](https:/pkg.go.dev/hash/fnv"
-        },
-        {
-          "adrId": "5073-declarative-validation-with-validation-gen",
-          "missingId": "keps/sig-api-machinery/5073-declarative-validation-with-validation-gen/v1.Recreate, v1.RollingUpdate"
+          "missingId": "keps/sig-api-machinery/4988-snapshottable-api-server-cache/[https:/pkg.go.dev/hash/fnv](https:/pkg.go.dev/hash/fnv)"
         },
         {
           "adrId": "575-crd-defaulting",
@@ -645,10 +653,6 @@
         {
           "adrId": "1441-kubectl-debug",
           "missingId": "/keps/sig-node/20190212-ephemeral-containers.md"
-        },
-        {
-          "adrId": "2299-kustomize-plugin-composition",
-          "missingId": "keps/sig-cli/2299-kustomize-plugin-composition/[-a-z0-9]*[a-z0-9]"
         },
         {
           "adrId": "2906-kustomize-function-catalog",
@@ -739,6 +743,10 @@
           "missingId": "KEP-0015"
         },
         {
+          "adrId": "378-bootstrap-checkpointing",
+          "missingId": "contributors/design-proposals/cluster-lifecycle/self-hosted-kubernetes.md"
+        },
+        {
           "adrId": "970-kubeadm-config",
           "missingId": "keps/sig-cluster-lifecycle/kubeadm/970-kubeadm-config/20190122-Certificates-copy-for-kubeadm-join--control-plane.md"
         },
@@ -767,6 +775,10 @@
           "missingId": "/keps/sig-network/0030-nodelocal-dns-cache.md"
         },
         {
+          "adrId": "1453-ingress-api",
+          "missingId": "keps/sig-network/1453-ingress-api/TODO"
+        },
+        {
           "adrId": "1672-tracking-terminating-endpoints",
           "missingId": "keps/sig-network/20190603-endpointslices/README.md"
         },
@@ -787,8 +799,12 @@
           "missingId": "keps/sig-network/3668-reserved-service-nodeport-range/p[kg/registry/core/rest/storage_core.go](https:/github.com/kubernetes/kubernetes/blob/2ac6a4121f5b2a94acc88d62c07d8ed1cd34ed63/pkg/registry/core/rest/storage_core.go"
         },
         {
-          "adrId": "4427-relaxed-dns-search-validation",
-          "missingId": "keps/sig-network/4427-relaxed-dns-search-validation/[-a-z0-9]*[a-z0-9]"
+          "adrId": "5707-deprecate-service-externalips",
+          "missingId": "keps/sig-network/5707-deprecate-service-externalips/[CVE-2020-8554](https:/nvd.nist.gov/vuln/detail/cve-2020-8554)"
+        },
+        {
+          "adrId": "758-ingress-api-group",
+          "missingId": "keps/sig-network/758-ingress-api-group/TODO"
         },
         {
           "adrId": "1547-building-kubelet-without-docker",
@@ -808,7 +824,11 @@
         },
         {
           "adrId": "2837-pod-level-resource-spec",
-          "missingId": "keps/sig-node/2837-pod-level-resource-spec/KEP"
+          "missingId": "keps/sig-node/2837-pod-level-resource-spec/KEP)[https:/github.com/kubernetes/enhancements/blob/master/keps/sig-node/753-sidecar-containers/README.md"
+        },
+        {
+          "adrId": "3570-cpumanager",
+          "missingId": "contributors/design-proposals/node/resource-qos.md"
         },
         {
           "adrId": "3573-device-plugin",
@@ -819,12 +839,12 @@
           "missingId": "keps/sig-node/2625-cpumanager-policies-thread-placement\""
         },
         {
-          "adrId": "5526-pod-level-resource-managers",
-          "missingId": "keps/sig-node/5526-pod-level-resource-managers/not the initial KEP PR"
-        },
-        {
           "adrId": "5554-in-place-update-pod-resources-alongside-static-cpu-manager-policy",
           "missingId": "keps/sig-node/3570-cpu-manager"
+        },
+        {
+          "adrId": "585-runtime-class",
+          "missingId": "keps/sig-windows/20190103-windows-node-support.md"
         },
         {
           "adrId": "585-runtime-class",
@@ -855,10 +875,6 @@
           "missingId": "/keps/sig-scheduling/20190226-default-even-pod-spreading.md"
         },
         {
-          "adrId": "5491-dra-list-types-for-attributes",
-          "missingId": "keps/sig-scheduling/5491-dra-list-types-for-attributes/list"
-        },
-        {
           "adrId": "6089-was-controller-apis",
           "missingId": "/keps/sig-apps/6277-integrate-workload-with-statefulset"
         },
@@ -879,6 +895,10 @@
           "missingId": "/keps/sig-windows/20190424-windows-cri-containerd.md"
         },
         {
+          "adrId": "1301-windows-runtime-class",
+          "missingId": "keps/sig-windows/20190424-windows-cri-containerd.md"
+        },
+        {
           "adrId": "4885-windows-cpu-and-memory-affinity",
           "missingId": "keps/sig-node/3570-cpu-manager"
         },
@@ -892,15 +912,15 @@
         }
       ],
       "lintSummary": {
-        "total": 390,
+        "total": 386,
         "errors": 0,
-        "warnings": 15,
-        "infos": 375,
+        "warnings": 14,
+        "infos": 372,
         "byRule": {
           "accepted-depends-on-deprecated": 0,
           "superseded-without-successor": 3,
-          "broken-supersedes": 12,
-          "orphan": 375,
+          "broken-supersedes": 11,
+          "orphan": 372,
           "affects-no-match": 0,
           "deprecated-governs-code": 0
         }
@@ -915,9 +935,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 75,
-        "analysisMs": 1453,
-        "totalMs": 1528
+        "cloneMs": 54,
+        "analysisMs": 2268,
+        "totalMs": 2322
       }
     },
     {
@@ -995,9 +1015,11 @@
       "nonDecisionLinks": 0,
       "outsideScopeLinks": 5,
       "ambiguousLinks": 0,
-      "externalLinks": 302,
+      "externalLinks": 427,
       "notAFileLinks": 8,
       "unresolvableProseLinks": 0,
+      "nonKepValuesCount": 0,
+      "kepYamlParseFailures": 0,
       "brokenLinks": 1,
       "missingDependencies": [
         {
@@ -1029,9 +1051,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 64,
-        "analysisMs": 156,
-        "totalMs": 220
+        "cloneMs": 57,
+        "analysisMs": 133,
+        "totalMs": 190
       }
     },
     {
@@ -1106,12 +1128,14 @@
         }
       ],
       "resolvedLinks": 34,
-      "nonDecisionLinks": 6,
+      "nonDecisionLinks": 0,
       "outsideScopeLinks": 10,
       "ambiguousLinks": 0,
-      "externalLinks": 258,
+      "externalLinks": 325,
       "notAFileLinks": 1,
       "unresolvableProseLinks": 0,
+      "nonKepValuesCount": 0,
+      "kepYamlParseFailures": 0,
       "brokenLinks": 0,
       "missingDependencies": [],
       "lintSummary": {
@@ -1138,9 +1162,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 61,
-        "analysisMs": 228,
-        "totalMs": 289
+        "cloneMs": 52,
+        "analysisMs": 137,
+        "totalMs": 189
       }
     },
     {
@@ -1193,9 +1217,11 @@
       "nonDecisionLinks": 0,
       "outsideScopeLinks": 0,
       "ambiguousLinks": 0,
-      "externalLinks": 45,
+      "externalLinks": 70,
       "notAFileLinks": 9,
       "unresolvableProseLinks": 0,
+      "nonKepValuesCount": 0,
+      "kepYamlParseFailures": 0,
       "brokenLinks": 0,
       "missingDependencies": [],
       "lintSummary": {
@@ -1222,9 +1248,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 78,
-        "analysisMs": 84,
-        "totalMs": 162
+        "cloneMs": 53,
+        "analysisMs": 65,
+        "totalMs": 118
       }
     }
   ],

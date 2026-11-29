@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-11-29T09:48:18.639Z",
-  "runnerVersion": "1.0.0-phase6c",
+  "timestamp": "2026-11-29T11:29:08.921Z",
+  "runnerVersion": "1.0.0-phase6e",
   "lintFindingsByRule": {
     "accepted-depends-on-deprecated": [],
     "superseded-without-successor": [
@@ -49,16 +49,6 @@
       {
         "ruleId": "broken-supersedes",
         "severity": "warn",
-        "nodeId": "2377-Kustomize",
-        "files": [
-          "keps/sig-cli/2377-Kustomize/README.md"
-        ],
-        "reason": "Decision 2377-Kustomize declares supersedes target \"kinflate\" (replaces: kinflate), which does not exist.",
-        "repo": "kubernetes/enhancements"
-      },
-      {
-        "ruleId": "broken-supersedes",
-        "severity": "warn",
         "nodeId": "2386-kustomize-subcommand-integration",
         "files": [
           "keps/sig-cli/2386-kustomize-subcommand-integration/README.md"
@@ -94,6 +84,16 @@
           "keps/sig-network/536-topology-aware-routing/README.md"
         ],
         "reason": "Decision 536-topology-aware-routing declares superseded-by target \"[KEP 2433: Topology Aware\" (replaced by [KEP 2433: Topology Aware), which does not exist.",
+        "repo": "kubernetes/enhancements"
+      },
+      {
+        "ruleId": "broken-supersedes",
+        "severity": "warn",
+        "nodeId": "2133-kubelet-credential-providers",
+        "files": [
+          "keps/sig-node/2133-kubelet-credential-providers/README.md"
+        ],
+        "reason": "Decision 2133-kubelet-credential-providers declares supersedes target \"/keps/sig-cloud-provider/20191004-out-of-tree-credential-providers.md\" (replaces: /keps/sig-cloud-provider/20191004-out-of-tree-credential-providers.md), which does not exist.",
         "repo": "kubernetes/enhancements"
       }
     ],
@@ -419,22 +419,16 @@
           "rawLinkText": "(0003-opt-in-builtin-traits.md)"
         },
         {
-          "sourceId": "ADR-1558",
-          "sourceFile": "text/1558-closure-to-fn-coercion.md",
-          "missingId": "text/&mut bar",
-          "rawLinkText": "(&mut bar)"
+          "sourceId": "ADR-1589",
+          "sourceFile": "text/1589-rustc-bug-fix-procedure.md",
+          "missingId": "text/LINK_TO_THIS_RFC",
+          "rawLinkText": "(LINK_TO_THIS_RFC)"
         },
         {
-          "sourceId": "ADR-1946",
-          "sourceFile": "text/1946-intra-rustdoc-links.md",
-          "missingId": "text/URL",
-          "rawLinkText": "(URL)"
-        },
-        {
-          "sourceId": "ADR-2314",
-          "sourceFile": "text/2314-roadmap-2018.md",
-          "missingId": "text/link needed",
-          "rawLinkText": "(link needed)"
+          "sourceId": "ADR-2797",
+          "sourceFile": "text/2797-project-ffi-unwind.md",
+          "missingId": "text/stabilizing-unspecified-tbd-behavior",
+          "rawLinkText": "(stabilizing-unspecified-tbd-behavior)"
         },
         {
           "sourceId": "ADR-2945",
@@ -443,22 +437,22 @@
           "rawLinkText": "(forced-unwind)"
         },
         {
-          "sourceId": "ADR-3637",
-          "sourceFile": "text/3637-guard-patterns.md",
-          "missingId": "text/<https:/en.wikipedia.org/wiki/E_(programming_language",
-          "rawLinkText": "(<https://en.wikipedia.org/wiki/E_(programming_language)"
-        },
-        {
-          "sourceId": "ADR-3642",
-          "sourceFile": "text/3642-thread-spawn-hook.md",
-          "missingId": "text/add_spawn_hook",
-          "rawLinkText": "(add_spawn_hook)"
+          "sourceId": "ADR-3308",
+          "sourceFile": "text/3308-offset_of.md",
+          "missingId": "text/hhttps:/ziglang.org/documentation/0.9.1",
+          "rawLinkText": "(hhttps://ziglang.org/documentation/0.9.1/#offsetOf)"
         },
         {
           "sourceId": "ADR-3764",
           "sourceFile": "text/3764-Project-Goals-2025h1.md",
           "missingId": "text/build-std.html",
           "rawLinkText": "(./build-std.html)"
+        },
+        {
+          "sourceId": "ADR-3923",
+          "sourceFile": "text/3923-cargo-min-publish-age.md",
+          "missingId": "text/config.md",
+          "rawLinkText": "(config.md#registryglobal-min-publish-age)"
         }
       ],
       "lintFindings": {
@@ -755,6 +749,28 @@
               "dependencyId": "kubernetes-control-plane-metrics-stability",
               "dependencyFile": "keps/sig-instrumentation/1209-metrics-stability/kubernetes-control-plane-metrics-stability.md",
               "rawLinkText": "(./kubernetes-control-plane-metrics-stability.md)"
+            }
+          ]
+        },
+        {
+          "pair": [
+            "1753-logs-sanitization",
+            "1933-secret-logging-static-analysis"
+          ],
+          "edges": [
+            {
+              "dependentId": "1753-logs-sanitization",
+              "dependentFile": "keps/sig-instrumentation/1753-logs-sanitization/README.md",
+              "dependencyId": "1933-secret-logging-static-analysis",
+              "dependencyFile": "keps/sig-security/1933-secret-logging-static-analysis/README.md",
+              "rawLinkText": "(/keps/sig-security/1933-secret-logging-static-analysis/README.md)"
+            },
+            {
+              "dependentId": "1933-secret-logging-static-analysis",
+              "dependentFile": "keps/sig-security/1933-secret-logging-static-analysis/README.md",
+              "dependencyId": "1753-logs-sanitization",
+              "dependencyFile": "keps/sig-instrumentation/1753-logs-sanitization/README.md",
+              "rawLinkText": "see-also: /keps/sig-instrumentation/1753-logs-sanitization"
             }
           ]
         },
@@ -1119,12 +1135,6 @@
           "rawLinkText": "see-also: /keps/sig-api-machinery/0006-apply.md"
         },
         {
-          "sourceId": "1040-priority-and-fairness",
-          "sourceFile": "keps/sig-api-machinery/1040-priority-and-fairness/README.md",
-          "missingId": "keps/sig-api-machinery/1040-priority-and-fairness/%v",
-          "rawLinkText": "(%v)"
-        },
-        {
           "sourceId": "1101-immutable-fields",
           "sourceFile": "keps/sig-api-machinery/1101-immutable-fields/README.md",
           "missingId": "/keps/sig-api-machinery/0006-apply.md",
@@ -1149,6 +1159,12 @@
           "rawLinkText": "see-also: /keps/sig-api-machinery/0006-apply.md"
         },
         {
+          "sourceId": "2330-migrating-api-objects-to-latest-storage-version",
+          "sourceFile": "keps/sig-api-machinery/2330-migrating-api-objects-to-latest-storage-version/README.md",
+          "missingId": "keps/sig-api-machinery/2330-migrating-api-objects-to-latest-storage-version/storage-migration-auto-trigger.md",
+          "rawLinkText": "(storage-migration-auto-trigger.md)"
+        },
+        {
           "sourceId": "2332-pruning-for-custom-resources",
           "sourceFile": "keps/sig-api-machinery/2332-pruning-for-custom-resources/README.md",
           "missingId": "/keps/sig-api-machinery/20180415-crds-to-ga.md",
@@ -1167,10 +1183,10 @@
           "rawLinkText": "see-also: /keps/sig-api-machinery/20180415-crds-to-ga.md"
         },
         {
-          "sourceId": "3716-admission-webhook-match-conditions",
-          "sourceFile": "keps/sig-api-machinery/3716-admission-webhook-match-conditions/README.md",
-          "missingId": "pkg/apis/admission/types.go",
-          "rawLinkText": "(/pkg/apis/admission/types.go#AdmissionRequest)"
+          "sourceId": "2343-automated-storage-version-migration-with-storage-version-hash",
+          "sourceFile": "keps/sig-api-machinery/2343-automated-storage-version-migration-with-storage-version-hash/README.md",
+          "missingId": "keps/sig-api-machinery/2343-automated-storage-version-migration-with-storage-version-hash/storage-migration-triggering-controller",
+          "rawLinkText": "(storage-migration-triggering-controller)"
         }
       ],
       "lintFindings": {
@@ -1207,15 +1223,6 @@
           {
             "ruleId": "broken-supersedes",
             "severity": "warn",
-            "nodeId": "2377-Kustomize",
-            "files": [
-              "keps/sig-cli/2377-Kustomize/README.md"
-            ],
-            "reason": "Decision 2377-Kustomize declares supersedes target \"kinflate\" (replaces: kinflate), which does not exist."
-          },
-          {
-            "ruleId": "broken-supersedes",
-            "severity": "warn",
             "nodeId": "2386-kustomize-subcommand-integration",
             "files": [
               "keps/sig-cli/2386-kustomize-subcommand-integration/README.md"
@@ -1248,6 +1255,15 @@
               "keps/sig-network/536-topology-aware-routing/README.md"
             ],
             "reason": "Decision 536-topology-aware-routing declares superseded-by target \"[KEP 2433: Topology Aware\" (replaced by [KEP 2433: Topology Aware), which does not exist."
+          },
+          {
+            "ruleId": "broken-supersedes",
+            "severity": "warn",
+            "nodeId": "2133-kubelet-credential-providers",
+            "files": [
+              "keps/sig-node/2133-kubelet-credential-providers/README.md"
+            ],
+            "reason": "Decision 2133-kubelet-credential-providers declares supersedes target \"/keps/sig-cloud-provider/20191004-out-of-tree-credential-providers.md\" (replaces: /keps/sig-cloud-provider/20191004-out-of-tree-credential-providers.md), which does not exist."
           }
         ],
         "orphan": [

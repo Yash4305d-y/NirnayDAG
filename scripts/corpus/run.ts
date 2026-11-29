@@ -358,6 +358,8 @@ export async function runCorpusBenchmark(): Promise<CorpusBenchmarkReport> {
   const totalExternalLinks = results.reduce((acc, r) => acc + (r.externalLinks ?? 0), 0);
   const totalNotAFileLinks = results.reduce((acc, r) => acc + (r.notAFileLinks ?? 0), 0);
   const totalUnresolvableProseLinks = results.reduce((acc, r) => acc + (r.unresolvableProseLinks ?? 0), 0);
+  const totalNonKepValues = results.reduce((acc, r) => acc + (r.nonKepValuesCount ?? 0), 0);
+  const totalKepYamlParseFailures = results.reduce((acc, r) => acc + (r.kepYamlParseFailures ?? 0), 0);
   const totalBrokenLinks = results.reduce((acc, r) => acc + r.brokenLinks, 0);
   const totalCyclesDetected = results.filter((r) => r.cyclesFound).length;
   const totalMutualReferences = results.reduce((acc, r) => acc + r.mutualReferencesCount, 0);
@@ -401,7 +403,7 @@ export async function runCorpusBenchmark(): Promise<CorpusBenchmarkReport> {
     : 0;
 
   const timestamp = new Date().toISOString();
-  const runnerVersion = '1.0.0-phase6c';
+  const runnerVersion = '1.0.0-phase6e';
 
   const report: CorpusBenchmarkReport = {
     timestamp,
@@ -427,6 +429,8 @@ export async function runCorpusBenchmark(): Promise<CorpusBenchmarkReport> {
       totalExternalLinks,
       totalNotAFileLinks,
       totalUnresolvableProseLinks,
+      totalNonKepValues,
+      totalKepYamlParseFailures,
       totalBrokenLinks,
       totalCyclesDetected,
       totalMutualReferences,
