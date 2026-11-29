@@ -1,31 +1,8 @@
 {
-  "timestamp": "2026-11-28T14:56:54.302Z",
+  "timestamp": "2026-11-29T09:37:52.446Z",
   "runnerVersion": "1.0.0-phase6c",
   "lintFindingsByRule": {
-    "accepted-depends-on-deprecated": [
-      {
-        "ruleId": "accepted-depends-on-deprecated",
-        "severity": "error",
-        "nodeId": "1205-bound-service-account-tokens",
-        "files": [
-          "keps/sig-auth/1205-bound-service-account-tokens/README.md",
-          "keps/sig-storage/2451-service-account-token-volumes/README.md"
-        ],
-        "reason": "Accepted decision 1205-bound-service-account-tokens has a hard dependency on superseded decision 2451-service-account-token-volumes.",
-        "repo": "kubernetes/enhancements"
-      },
-      {
-        "ruleId": "accepted-depends-on-deprecated",
-        "severity": "error",
-        "nodeId": "3299-kms-v2-improvements",
-        "files": [
-          "keps/sig-auth/3299-kms-v2-improvements/README.md",
-          "keps/sig-auth/3130-kms-observability/README.md"
-        ],
-        "reason": "Accepted decision 3299-kms-v2-improvements has a hard dependency on superseded decision 3130-kms-observability.",
-        "repo": "kubernetes/enhancements"
-      }
-    ],
+    "accepted-depends-on-deprecated": [],
     "superseded-without-successor": [
       {
         "ruleId": "superseded-without-successor",
@@ -60,73 +37,63 @@
       {
         "ruleId": "superseded-without-successor",
         "severity": "warn",
-        "nodeId": "5339-clusterprofile-plugin-credentials",
+        "nodeId": "ADR-0045",
         "files": [
-          "keps/sig-multicluster/5339-clusterprofile-plugin-credentials/README.md"
+          "docs/decisions/0045-use-input-flag-always-for-input-files.md"
         ],
-        "reason": "Decision 5339-clusterprofile-plugin-credentials is marked superseded but no decision declares it superseded-by or supersedes it.",
-        "repo": "kubernetes/enhancements"
-      },
-      {
-        "ruleId": "superseded-without-successor",
-        "severity": "warn",
-        "nodeId": "adr-010-modular-antehandler",
-        "files": [
-          "docs/architecture/adr-010-modular-antehandler.md"
-        ],
-        "reason": "Decision adr-010-modular-antehandler is marked superseded but no decision declares it superseded-by or supersedes it.",
-        "repo": "cosmos/cosmos-sdk"
+        "reason": "Decision ADR-0045 is marked superseded but no decision declares it superseded-by or supersedes it.",
+        "repo": "JabRef/jabref"
       }
     ],
     "broken-supersedes": [
       {
         "ruleId": "broken-supersedes",
-        "severity": "error",
-        "nodeId": "1152-less-object-serializations",
+        "severity": "warn",
+        "nodeId": "2377-Kustomize",
         "files": [
-          "keps/sig-api-machinery/1152-less-object-serializations/README.md"
+          "keps/sig-cli/2377-Kustomize/README.md"
         ],
-        "reason": "Decision 1152-less-object-serializations declares supersedes target \"n/a\", which does not exist.",
+        "reason": "Decision 2377-Kustomize declares supersedes target \"kinflate\" (replaces: kinflate), which does not exist.",
         "repo": "kubernetes/enhancements"
       },
       {
         "ruleId": "broken-supersedes",
-        "severity": "error",
-        "nodeId": "4020-unknown-version-interoperability-proxy",
+        "severity": "warn",
+        "nodeId": "2386-kustomize-subcommand-integration",
         "files": [
-          "keps/sig-api-machinery/4020-unknown-version-interoperability-proxy/README.md"
+          "keps/sig-cli/2386-kustomize-subcommand-integration/README.md"
         ],
-        "reason": "Decision 4020-unknown-version-interoperability-proxy declares supersedes target \"none\", which does not exist.",
+        "reason": "Decision 2386-kustomize-subcommand-integration declares supersedes target \"0008-kustomize.md\" (replaces: 0008-kustomize.md), which does not exist.",
         "repo": "kubernetes/enhancements"
       },
       {
         "ruleId": "broken-supersedes",
-        "severity": "error",
-        "nodeId": "555-server-side-apply",
+        "severity": "warn",
+        "nodeId": "2392-cloud-controller-manager",
         "files": [
-          "keps/sig-api-machinery/555-server-side-apply/README.md"
+          "keps/sig-cloud-provider/2392-cloud-controller-manager/README.md"
         ],
-        "reason": "Decision 555-server-side-apply declares supersedes target \"n/a\", which does not exist.",
+        "reason": "Decision 2392-cloud-controller-manager declares supersedes target \"contributors/design-proposals/cloud-provider/cloud-provider-refactoring.md\" (replaces: contributors/design-proposals/cloud-provider/cloud-provider-refactoring.md), which does not exist.",
         "repo": "kubernetes/enhancements"
       },
       {
         "ruleId": "broken-supersedes",
-        "severity": "error",
-        "nodeId": "598-crd-conversion-webhook",
+        "severity": "warn",
+        "nodeId": "1739-customization-with-patches",
         "files": [
-          "keps/sig-api-machinery/598-crd-conversion-webhook/README.md"
+          "keps/sig-cluster-lifecycle/kubeadm/1739-customization-with-patches/README.md"
         ],
-        "reason": "Decision 598-crd-conversion-webhook declares supersedes target \"(https://github.com/kubernetes/design-proposals-archive/blob/master/api-machinery/customresource-conversion-webhook.md)\", which does not exist.",
+        "reason": "Decision 1739-customization-with-patches declares supersedes target \"/keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md\" (replaces: /keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md), which does not exist.",
         "repo": "kubernetes/enhancements"
       },
       {
         "ruleId": "broken-supersedes",
-        "severity": "error",
-        "nodeId": "956-watch-bookmark",
+        "severity": "warn",
+        "nodeId": "536-topology-aware-routing",
         "files": [
-          "keps/sig-api-machinery/956-watch-bookmark/README.md"
+          "keps/sig-network/536-topology-aware-routing/README.md"
         ],
-        "reason": "Decision 956-watch-bookmark declares supersedes target \"n/a\", which does not exist.",
+        "reason": "Decision 536-topology-aware-routing declares superseded-by target \"[KEP 2433: Topology Aware\" (replaced by [KEP 2433: Topology Aware), which does not exist.",
         "repo": "kubernetes/enhancements"
       }
     ],
@@ -1146,89 +1113,67 @@
       ],
       "brokenLinks": [
         {
+          "sourceId": "1027-api-unions",
+          "sourceFile": "keps/sig-api-machinery/1027-api-unions/README.md",
+          "missingId": "/keps/sig-api-machinery/0006-apply.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/0006-apply.md"
+        },
+        {
+          "sourceId": "1040-priority-and-fairness",
+          "sourceFile": "keps/sig-api-machinery/1040-priority-and-fairness/README.md",
+          "missingId": "keps/sig-api-machinery/1040-priority-and-fairness/%v",
+          "rawLinkText": "(%v)"
+        },
+        {
+          "sourceId": "1101-immutable-fields",
+          "sourceFile": "keps/sig-api-machinery/1101-immutable-fields/README.md",
+          "missingId": "/keps/sig-api-machinery/0006-apply.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/0006-apply.md"
+        },
+        {
           "sourceId": "1152-less-object-serializations",
           "sourceFile": "keps/sig-api-machinery/1152-less-object-serializations/README.md",
-          "missingId": "n/a",
-          "rawLinkText": "replaces: n/a"
+          "missingId": "TODO",
+          "rawLinkText": "see-also: TODO"
         },
         {
-          "sourceId": "4020-unknown-version-interoperability-proxy",
-          "sourceFile": "keps/sig-api-machinery/4020-unknown-version-interoperability-proxy/README.md",
-          "missingId": "none",
-          "rawLinkText": "replaces: none"
+          "sourceId": "1904-efficient-watch-resumption",
+          "sourceFile": "keps/sig-api-machinery/1904-efficient-watch-resumption/README.md",
+          "missingId": "/keps/sig-api-machinery/20191210-consistent-reads-from-cache.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/20191210-consistent-reads-from-cache.md"
         },
         {
-          "sourceId": "555-server-side-apply",
-          "sourceFile": "keps/sig-api-machinery/555-server-side-apply/README.md",
-          "missingId": "n/a",
-          "rawLinkText": "replaces: n/a"
+          "sourceId": "1929-built-in-default",
+          "sourceFile": "keps/sig-api-machinery/1929-built-in-default/README.md",
+          "missingId": "/keps/sig-api-machinery/20190426-crd-defaulting.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/20190426-crd-defaulting.md"
         },
         {
-          "sourceId": "598-crd-conversion-webhook",
-          "sourceFile": "keps/sig-api-machinery/598-crd-conversion-webhook/README.md",
-          "missingId": "(https://github.com/kubernetes/design-proposals-archive/blob/master/api-machinery/customresource-conversion-webhook.md)",
-          "rawLinkText": "replaces: (https://github.com/kubernetes/design-proposals-archive/blob/master/api-machinery/customresource-conversion-webhook.md)"
+          "sourceId": "2155-clientgo-apply",
+          "sourceFile": "keps/sig-api-machinery/2155-clientgo-apply/README.md",
+          "missingId": "/keps/sig-api-machinery/0006-apply.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/0006-apply.md"
         },
         {
-          "sourceId": "956-watch-bookmark",
-          "sourceFile": "keps/sig-api-machinery/956-watch-bookmark/README.md",
-          "missingId": "n/a",
-          "rawLinkText": "replaces: n/a"
+          "sourceId": "2332-pruning-for-custom-resources",
+          "sourceFile": "keps/sig-api-machinery/2332-pruning-for-custom-resources/README.md",
+          "missingId": "/keps/sig-api-machinery/20180415-crds-to-ga.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/20180415-crds-to-ga.md"
         },
         {
-          "sourceId": "592-ttl-after-finish",
-          "sourceFile": "keps/sig-apps/592-ttl-after-finish/README.md",
-          "missingId": "n/a",
-          "rawLinkText": "replaces: n/a"
+          "sourceId": "2333-legacyflags-kflag",
+          "sourceFile": "keps/sig-api-machinery/2333-legacyflags-kflag/README.md",
+          "missingId": "KEP-32",
+          "rawLinkText": "see-also: KEP-32"
         },
         {
-          "sourceId": "2377-Kustomize",
-          "sourceFile": "keps/sig-cli/2377-Kustomize/README.md",
-          "missingId": "kinflate",
-          "rawLinkText": "replaces: kinflate"
-        },
-        {
-          "sourceId": "2379-kubectl-plugins",
-          "sourceFile": "keps/sig-cli/2379-kubectl-plugins/README.md",
-          "missingId": "n/a",
-          "rawLinkText": "superseded-by: n/a"
-        },
-        {
-          "sourceId": "2384-kustomize-file-processing-integration",
-          "sourceFile": "keps/sig-cli/2384-kustomize-file-processing-integration/README.md",
-          "missingId": "n/a",
-          "rawLinkText": "superseded-by: n/a"
-        },
-        {
-          "sourceId": "2386-kustomize-subcommand-integration",
-          "sourceFile": "keps/sig-cli/2386-kustomize-subcommand-integration/README.md",
-          "missingId": "0008-kustomize.md",
-          "rawLinkText": "replaces: 0008-kustomize.md"
+          "sourceId": "2335-vanilla-crd-openapi-subset-structural-schemas",
+          "sourceFile": "keps/sig-api-machinery/2335-vanilla-crd-openapi-subset-structural-schemas/README.md",
+          "missingId": "/keps/sig-api-machinery/20180415-crds-to-ga.md",
+          "rawLinkText": "see-also: /keps/sig-api-machinery/20180415-crds-to-ga.md"
         }
       ],
       "lintFindings": {
-        "accepted-depends-on-deprecated": [
-          {
-            "ruleId": "accepted-depends-on-deprecated",
-            "severity": "error",
-            "nodeId": "1205-bound-service-account-tokens",
-            "files": [
-              "keps/sig-auth/1205-bound-service-account-tokens/README.md",
-              "keps/sig-storage/2451-service-account-token-volumes/README.md"
-            ],
-            "reason": "Accepted decision 1205-bound-service-account-tokens has a hard dependency on superseded decision 2451-service-account-token-volumes."
-          },
-          {
-            "ruleId": "accepted-depends-on-deprecated",
-            "severity": "error",
-            "nodeId": "3299-kms-v2-improvements",
-            "files": [
-              "keps/sig-auth/3299-kms-v2-improvements/README.md",
-              "keps/sig-auth/3130-kms-observability/README.md"
-            ],
-            "reason": "Accepted decision 3299-kms-v2-improvements has a hard dependency on superseded decision 3130-kms-observability."
-          }
-        ],
         "superseded-without-successor": [
           {
             "ruleId": "superseded-without-successor",
@@ -1256,62 +1201,53 @@
               "keps/sig-cluster-lifecycle/kubeadm/1177-kubeadm-with-kustomize/README.md"
             ],
             "reason": "Decision 1177-kubeadm-with-kustomize is marked superseded but no decision declares it superseded-by or supersedes it."
-          },
-          {
-            "ruleId": "superseded-without-successor",
-            "severity": "warn",
-            "nodeId": "5339-clusterprofile-plugin-credentials",
-            "files": [
-              "keps/sig-multicluster/5339-clusterprofile-plugin-credentials/README.md"
-            ],
-            "reason": "Decision 5339-clusterprofile-plugin-credentials is marked superseded but no decision declares it superseded-by or supersedes it."
           }
         ],
         "broken-supersedes": [
           {
             "ruleId": "broken-supersedes",
-            "severity": "error",
-            "nodeId": "1152-less-object-serializations",
+            "severity": "warn",
+            "nodeId": "2377-Kustomize",
             "files": [
-              "keps/sig-api-machinery/1152-less-object-serializations/README.md"
+              "keps/sig-cli/2377-Kustomize/README.md"
             ],
-            "reason": "Decision 1152-less-object-serializations declares supersedes target \"n/a\", which does not exist."
+            "reason": "Decision 2377-Kustomize declares supersedes target \"kinflate\" (replaces: kinflate), which does not exist."
           },
           {
             "ruleId": "broken-supersedes",
-            "severity": "error",
-            "nodeId": "4020-unknown-version-interoperability-proxy",
+            "severity": "warn",
+            "nodeId": "2386-kustomize-subcommand-integration",
             "files": [
-              "keps/sig-api-machinery/4020-unknown-version-interoperability-proxy/README.md"
+              "keps/sig-cli/2386-kustomize-subcommand-integration/README.md"
             ],
-            "reason": "Decision 4020-unknown-version-interoperability-proxy declares supersedes target \"none\", which does not exist."
+            "reason": "Decision 2386-kustomize-subcommand-integration declares supersedes target \"0008-kustomize.md\" (replaces: 0008-kustomize.md), which does not exist."
           },
           {
             "ruleId": "broken-supersedes",
-            "severity": "error",
-            "nodeId": "555-server-side-apply",
+            "severity": "warn",
+            "nodeId": "2392-cloud-controller-manager",
             "files": [
-              "keps/sig-api-machinery/555-server-side-apply/README.md"
+              "keps/sig-cloud-provider/2392-cloud-controller-manager/README.md"
             ],
-            "reason": "Decision 555-server-side-apply declares supersedes target \"n/a\", which does not exist."
+            "reason": "Decision 2392-cloud-controller-manager declares supersedes target \"contributors/design-proposals/cloud-provider/cloud-provider-refactoring.md\" (replaces: contributors/design-proposals/cloud-provider/cloud-provider-refactoring.md), which does not exist."
           },
           {
             "ruleId": "broken-supersedes",
-            "severity": "error",
-            "nodeId": "598-crd-conversion-webhook",
+            "severity": "warn",
+            "nodeId": "1739-customization-with-patches",
             "files": [
-              "keps/sig-api-machinery/598-crd-conversion-webhook/README.md"
+              "keps/sig-cluster-lifecycle/kubeadm/1739-customization-with-patches/README.md"
             ],
-            "reason": "Decision 598-crd-conversion-webhook declares supersedes target \"(https://github.com/kubernetes/design-proposals-archive/blob/master/api-machinery/customresource-conversion-webhook.md)\", which does not exist."
+            "reason": "Decision 1739-customization-with-patches declares supersedes target \"/keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md\" (replaces: /keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md), which does not exist."
           },
           {
             "ruleId": "broken-supersedes",
-            "severity": "error",
-            "nodeId": "956-watch-bookmark",
+            "severity": "warn",
+            "nodeId": "536-topology-aware-routing",
             "files": [
-              "keps/sig-api-machinery/956-watch-bookmark/README.md"
+              "keps/sig-network/536-topology-aware-routing/README.md"
             ],
-            "reason": "Decision 956-watch-bookmark declares supersedes target \"n/a\", which does not exist."
+            "reason": "Decision 536-topology-aware-routing declares superseded-by target \"[KEP 2433: Topology Aware\" (replaced by [KEP 2433: Topology Aware), which does not exist."
           }
         ],
         "orphan": [
@@ -1497,26 +1433,6 @@
         }
       ],
       "lintFindings": {
-        "superseded-without-successor": [
-          {
-            "ruleId": "superseded-without-successor",
-            "severity": "warn",
-            "nodeId": "adr-010-modular-antehandler",
-            "files": [
-              "docs/architecture/adr-010-modular-antehandler.md"
-            ],
-            "reason": "Decision adr-010-modular-antehandler is marked superseded but no decision declares it superseded-by or supersedes it."
-          },
-          {
-            "ruleId": "superseded-without-successor",
-            "severity": "warn",
-            "nodeId": "adr-022-custom-panic-handling",
-            "files": [
-              "docs/architecture/adr-022-custom-panic-handling.md"
-            ],
-            "reason": "Decision adr-022-custom-panic-handling is marked superseded but no decision declares it superseded-by or supersedes it."
-          }
-        ],
         "orphan": [
           {
             "ruleId": "orphan",
@@ -1789,15 +1705,15 @@
       "mutualReferences": [],
       "brokenLinks": [],
       "lintFindings": {
-        "superseded-without-successor": [
+        "broken-supersedes": [
           {
-            "ruleId": "superseded-without-successor",
+            "ruleId": "broken-supersedes",
             "severity": "warn",
             "nodeId": "ADR-001",
             "files": [
               "decision-records/001-javascript-for-less-capable-browsers.md"
             ],
-            "reason": "Decision ADR-001 is marked superseded but no decision declares it superseded-by or supersedes it."
+            "reason": "Decision ADR-001 declares superseded-by target \"006 - JavaScript browser compatibility\" (Superseded by [006 - JavaScript browser compatibility](https://github.com/alphagov/govuk-design-system-architecture/blob/main/decision-records/006-javascript-compatibility.md)), which does not exist."
           }
         ],
         "orphan": [

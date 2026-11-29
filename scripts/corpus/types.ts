@@ -151,6 +151,7 @@ export interface RepoBenchmarkResult {
   nodes: number;
   edges: number;
   hardEdges: number;
+  successionEdges?: number;
   softEdges: number;
   edgeDensity: number;
   isolatedNodes: number;
@@ -197,6 +198,7 @@ export interface CorpusBenchmarkReport {
     totalDuplicateIds: number;
     totalUniqueIds: number;
     totalHardEdges: number;
+    totalSuccessionEdges?: number;
     totalSoftEdges: number;
     totalResolvedLinks?: number;
     totalNonDecisionLinks?: number;
