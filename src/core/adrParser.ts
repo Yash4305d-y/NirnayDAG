@@ -247,14 +247,82 @@ export function parseADRContent(content: string, fallbackId?: string): ParsedADR
     hardTargets.add(supId);
     edges.push({
       targetId: supId,
-      kind: 'hard',
+      kind: 'succession',
       source: 'frontmatter:supersedes',
       rawText: `supersedes: ${supId}`,
     });
   }
 
-  // Explicit "Supersedes ADR-XXXX" status line in body (Hard edge)
+  for (const supById of supersededBy) {
+    hardTargets.add(supById);
+    edges.push({
+      targetId: supById,
+      kind: 'succession',
+      source: 'frontmatter:superseded-by',
+      rawText: `superseded-by: ${supById}`,
+    });
+  }
+
+  // Explicit prose succession in Status section or Status line (Succession edges)
   if (bodyContent) {
+    const extractProseTarget = (rawTail: string): string => {
+      const trimmed = rawTail.trim().replace(/[.,;]+$/, '').trim();
+      const mdLink = trimmed.match(/^\[([^\]]+)\]\(([^)\r\n]+)\)/);
+      if (mdLink) {
+        const href = mdLink[2].trim();
+        if (!/^(?:https?:|mailto:|tel:|ftp:|\/\/|#)/i.test(href)) {
+          return href;
+        }
+        return mdLink[1].trim();
+      }
+      const bracketId = trimmed.match(/^\[([^\]]+)\]/);
+      if (bracketId) {
+        return bracketId[1].trim();
+      }
+      const idToken = trimmed.match(/^((?:ADR|KEP)[-\s]?\d[\w-]*)/i);
+      if (idToken) {
+        return idToken[1].replace(/\s+/g, '-');
+      }
+      return trimmed;
+    };
+
+    const statusSectionText = extractSection(bodyContent, ['Status']);
+    const statusLineMatch = bodyContent.match(/^[ \t]*(?:[-*]\s*)?(?:\*\*)?Status(?:\*\*)?\s*:\s*(.+)$/im);
+    const statusCandidates = [statusSectionText, statusLineMatch?.[1] ?? ''].filter(Boolean).join('\n');
+
+    if (statusCandidates) {
+      const supByRegex = /(?:^|\s)((?:Superseded|Replaced)\s+by\s+([^\r\n]+))/gim;
+      let m: RegExpExecArray | null;
+      while ((m = supByRegex.exec(statusCandidates)) !== null) {
+        const targetId = extractProseTarget(m[2]);
+        if (targetId && !supersededBy.includes(targetId)) {
+          supersededBy.push(targetId);
+          hardTargets.add(targetId);
+          edges.push({
+            targetId,
+            kind: 'succession',
+            source: 'status:superseded-by',
+            rawText: m[1].trim(),
+          });
+        }
+      }
+
+      const supRegex = /(?:^|\s)(Supersedes\s+([^\r\n]+))/gim;
+      while ((m = supRegex.exec(statusCandidates)) !== null) {
+        const targetId = extractProseTarget(m[2]);
+        if (targetId && !supersedesSet.has(targetId)) {
+          supersedesSet.add(targetId);
+          hardTargets.add(targetId);
+          edges.push({
+            targetId,
+            kind: 'succession',
+            source: 'status:supersedes',
+            rawText: m[1].trim(),
+          });
+        }
+      }
+    }
+
     const statusSupersedesRegex = /^\s*(?:[-*]\s*)?(Supersedes\s+(ADR-[\w-]+))\b/gim;
     let supMatch: RegExpExecArray | null;
     while ((supMatch = statusSupersedesRegex.exec(bodyContent)) !== null) {
@@ -264,7 +332,7 @@ export function parseADRContent(content: string, fallbackId?: string): ParsedADR
         hardTargets.add(targetId);
         edges.push({
           targetId,
-          kind: 'hard',
+          kind: 'succession',
           source: 'status:supersedes',
           rawText: supMatch[1].trim(),
         });
@@ -515,6 +583,9 @@ function stripBodyFrontmatter(rawContent: string): string {
 
 function parseLinkTarget(rawInner: string): string {
   let inner = rawInner.trim();
+  while (inner.startsWith('(')) {
+    inner = inner.slice(1).trim();
+  }
   if (inner.startsWith('<')) {
     const closeIdx = inner.indexOf('>');
     if (closeIdx > 0) {
@@ -564,13 +635,13 @@ function resolveAliasToken(
   token: string,
   aliasToAdrs: Map<string, Set<ParsedADR>>
 ): { status: 'resolved'; resolvedId: string } | { status: 'ambiguous' } | { status: 'broken' } {
-  const lower = token.trim().toLowerCase();
+  const lower = token.trim().toLowerCase().replace(/^(adr|kep)\s+(\d+)$/i, '$1-$2');
   let matches = aliasToAdrs.get(lower);
 
   if (!matches) {
-    const numMatch = lower.match(/^adr[-_]?(\d+)$/i);
+    const numMatch = lower.match(/^(adr|kep)[-_]?(\d+)$/i);
     if (numMatch) {
-      const unpadded = `adr-${parseInt(numMatch[1], 10)}`;
+      const unpadded = `${numMatch[1].toLowerCase()}-${parseInt(numMatch[2], 10)}`;
       matches = aliasToAdrs.get(unpadded);
     }
   }
@@ -617,10 +688,66 @@ function isNotAFileLink(target: string): boolean {
  * parsed ADRs, classifying each as `resolved`, `non-decision`, `outside-scope`,
  * `ambiguous`, `external`, `not-a-file-link`, or `broken`.
  */
+const KEP_PLACEHOLDER_VALUES = new Set([
+  'todo',
+  'tbd',
+  'n/a',
+  'na',
+  'none',
+  'null',
+  'nil',
+  'unknown',
+  '-',
+  '\u2014',
+  '?',
+  'to be determined',
+]);
+
+function sanitizeKepListValue(raw: unknown): string | null {
+  if (raw === undefined || raw === null) return null;
+  let val = String(raw).trim();
+  let prev: string;
+  do {
+    prev = val;
+    val = val.trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"') && val.length >= 2) ||
+      (val.startsWith("'") && val.endsWith("'") && val.length >= 2) ||
+      (val.startsWith('`') && val.endsWith('`') && val.length >= 2) ||
+      (val.startsWith('(') && val.endsWith(')') && val.length >= 2)
+    ) {
+      val = val.slice(1, -1).trim();
+    }
+  } while (val !== prev);
+
+  const mdLink = val.match(/^\[[^\]]*\]\(([^)\r\n]+)\)$/);
+  if (mdLink) {
+    val = mdLink[1].trim();
+  } else if (val.startsWith('[') && val.endsWith(']') && !val.includes('](')) {
+    val = val.slice(1, -1).trim();
+  }
+  if (!val || KEP_PLACEHOLDER_VALUES.has(val.toLowerCase())) {
+    return null;
+  }
+  return val;
+}
+
+function isProseReference(target: string): boolean {
+  const trimmed = target.trim();
+  if (!trimmed) return false;
+  // Contains whitespace and does not look like a relative file path with extension
+  if (/\s/.test(trimmed) && !/\.(?:md|mdx|markdown|yaml|yml|go|ts|js|py|rs|proto)$/i.test(trimmed)) {
+    return true;
+  }
+  return false;
+}
+
 function toStringArray(val: unknown): string[] {
   if (val === undefined || val === null) return [];
   const arr = Array.isArray(val) ? val : [val];
-  return arr.map((item) => String(item).trim()).filter(Boolean);
+  return arr
+    .map((item) => sanitizeKepListValue(item))
+    .filter((item): item is string => item !== null);
 }
 
 /**
@@ -672,12 +799,12 @@ export function applyKepMetadata(parsed: ParsedADR, kepYamlContent: string): voi
 
   const addKepEdges = (
     rawList: unknown,
-    kind: 'hard' | 'soft',
+    kind: 'succession' | 'soft',
     source: 'kep:replaces' | 'kep:superseded-by' | 'kep:see-also',
     fieldName: string
   ) => {
     for (const target of toStringArray(rawList)) {
-      if (/^(?:https?:|mailto:|tel:|ftp:|\/\/|#)/i.test(target)) {
+      if (/^(?:https?:|mailto:|tel:|ftp:|\/\/|#)/i.test(target) || isNotAFileLink(target)) {
         continue;
       }
       if (!existingTargets.has(`${source}:${target}`)) {
@@ -689,14 +816,19 @@ export function applyKepMetadata(parsed: ParsedADR, kepYamlContent: string): voi
           rawText: `${fieldName}: ${target}`,
         });
       }
-      if (kind === 'hard') {
+      if (source === 'kep:replaces') {
         supersedesSet.add(target);
+      } else if (source === 'kep:superseded-by') {
+        if (!parsed.frontmatter.superseded_by) parsed.frontmatter.superseded_by = [];
+        if (!parsed.frontmatter.superseded_by.includes(target)) {
+          parsed.frontmatter.superseded_by.push(target);
+        }
       }
     }
   };
 
-  addKepEdges(kepData.replaces, 'hard', 'kep:replaces', 'replaces');
-  addKepEdges(kepData['superseded-by'], 'hard', 'kep:superseded-by', 'superseded-by');
+  addKepEdges(kepData.replaces, 'succession', 'kep:replaces', 'replaces');
+  addKepEdges(kepData['superseded-by'], 'succession', 'kep:superseded-by', 'superseded-by');
   addKepEdges(kepData['see-also'], 'soft', 'kep:see-also', 'see-also');
 
   parsed.edges = edges;
@@ -763,27 +895,74 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
     const nonLinkEdges = (adr.edges || []).filter(
       (e) => e.source !== 'body:link' && e.source !== 'body:id'
     );
+    const keptNonLinkEdges: ADREdgeRef[] = [];
+    const classifiedLinks: ClassifiedLink[] = [];
     const resolvedSupersedes = new Set<string>();
+    const resolvedSupersededBy = new Set<string>();
+    const sourcePathForSuccession = adr.filePath || '';
     for (const edge of nonLinkEdges) {
       if (edge.source.startsWith('kep:')) {
         const resolved = resolveKepTarget(edge.targetId, pathToId, aliasToAdrs);
         if (resolved && resolved !== adr.frontmatter.id) {
           edge.targetId = resolved;
+        } else if (edge.source === 'kep:see-also' && isProseReference(edge.targetId)) {
+          classifiedLinks.push({
+            rawLinkText: edge.rawText || edge.targetId,
+            targetPath: edge.targetId,
+            classification: 'unresolvable-prose',
+          });
+          continue;
         }
-        if (edge.kind === 'hard') {
+        if (edge.source === 'kep:replaces') {
           resolvedSupersedes.add(edge.targetId);
+        } else if (edge.source === 'kep:superseded-by') {
+          resolvedSupersededBy.add(edge.targetId);
         }
+        keptNonLinkEdges.push(edge);
+      } else if (edge.source === 'status:supersedes' || edge.source === 'status:superseded-by') {
+        let resolved = resolveKepTarget(edge.targetId, pathToId, aliasToAdrs);
+        if (!resolved && sourcePathForSuccession) {
+          const rel = resolveRelativePosixPath(sourcePathForSuccession, edge.targetId).toLowerCase();
+          resolved = pathToId.get(rel) ?? pathToId.get(`${rel}.md`) ?? null;
+        }
+        const prevTarget = edge.targetId;
+        if (resolved && resolved !== adr.frontmatter.id) {
+          edge.targetId = resolved;
+        }
+        if (edge.source === 'status:supersedes') {
+          if (resolved && adr.frontmatter.supersedes) {
+            adr.frontmatter.supersedes = adr.frontmatter.supersedes.map((s) =>
+              s === prevTarget ? resolved! : s
+            );
+          }
+          resolvedSupersedes.add(edge.targetId);
+        } else {
+          if (resolved && adr.frontmatter.superseded_by) {
+            adr.frontmatter.superseded_by = adr.frontmatter.superseded_by.map((s) =>
+              s === prevTarget ? resolved! : s
+            );
+          }
+          resolvedSupersededBy.add(edge.targetId);
+        }
+        keptNonLinkEdges.push(edge);
+      } else {
+        keptNonLinkEdges.push(edge);
       }
     }
     if (resolvedSupersedes.size > 0) {
       const existingHardNonKep = (adr.frontmatter.supersedes || []).filter(
-        (s) => !nonLinkEdges.some((e) => e.source.startsWith('kep:') && e.rawText?.endsWith(`: ${s}`))
+        (s) => !nonLinkEdges.some((e) => e.source === 'kep:replaces' && e.rawText?.endsWith(`: ${s}`))
       );
       adr.frontmatter.supersedes = Array.from(new Set([...existingHardNonKep, ...resolvedSupersedes]));
     }
-    const seenTargets = new Set<string>(nonLinkEdges.map((e) => e.targetId));
-    const resolvedEdges: ADREdgeRef[] = [...nonLinkEdges];
-    const classifiedLinks: ClassifiedLink[] = [];
+    if (resolvedSupersededBy.size > 0) {
+      const existingNonKep = (adr.frontmatter.superseded_by || []).filter(
+        (s) => !nonLinkEdges.some((e) => e.source === 'kep:superseded-by' && e.rawText?.endsWith(`: ${s}`))
+      );
+      adr.frontmatter.superseded_by = Array.from(new Set([...existingNonKep, ...resolvedSupersededBy]));
+    }
+    const seenTargets = new Set<string>(keptNonLinkEdges.map((e) => e.targetId));
+    const resolvedEdges: ADREdgeRef[] = [...keptNonLinkEdges];
 
     const body = stripBodyFrontmatter(adr.rawContent || '');
     const sourcePath = adr.filePath || '';
@@ -833,7 +1012,15 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
         pathToId.get(`${lower}.mdx`) ??
         pathToId.get(`${lower}.markdown`) ??
         pathToId.get(`${trimmedDir}/readme.md`) ??
-        pathToId.get(`${trimmedDir}/index.md`);
+        pathToId.get(`${trimmedDir}/index.md`) ??
+        (!cleanTarget.includes('/')
+          ? (() => {
+              const aliasRes = resolveAliasToken(cleanTarget, aliasToAdrs);
+              return aliasRes.status === 'resolved' ? aliasRes.resolvedId : undefined;
+            })()
+          : /^\/?keps\//i.test(cleanTarget)
+            ? (resolveKepTarget(cleanTarget, pathToId, aliasToAdrs) ?? undefined)
+            : undefined);
 
       if (resolvedId) {
         classifiedLinks.push({

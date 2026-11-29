@@ -182,6 +182,7 @@ export async function benchmarkSingleRepo(
         nodes: 0,
         edges: 0,
         hardEdges: 0,
+        successionEdges: 0,
         softEdges: 0,
         edgeDensity: 0,
         isolatedNodes: 0,
@@ -319,6 +320,7 @@ export async function runCorpusBenchmark(): Promise<CorpusBenchmarkReport> {
         nodes: 0,
         edges: 0,
         hardEdges: 0,
+        successionEdges: 0,
         softEdges: 0,
         edgeDensity: 0,
         isolatedNodes: 0,
@@ -347,6 +349,7 @@ export async function runCorpusBenchmark(): Promise<CorpusBenchmarkReport> {
   const totalDuplicateIds = results.reduce((acc, r) => acc + r.duplicateIdsCount, 0);
   const totalUniqueIds = results.reduce((acc, r) => acc + r.uniqueIdsCount, 0);
   const totalHardEdges = results.reduce((acc, r) => acc + r.hardEdges, 0);
+  const totalSuccessionEdges = results.reduce((acc, r) => acc + (r.successionEdges ?? 0), 0);
   const totalSoftEdges = results.reduce((acc, r) => acc + r.softEdges, 0);
   const totalResolvedLinks = results.reduce((acc, r) => acc + (r.resolvedLinks ?? 0), 0);
   const totalNonDecisionLinks = results.reduce((acc, r) => acc + (r.nonDecisionLinks ?? 0), 0);
@@ -354,6 +357,7 @@ export async function runCorpusBenchmark(): Promise<CorpusBenchmarkReport> {
   const totalAmbiguousLinks = results.reduce((acc, r) => acc + (r.ambiguousLinks ?? 0), 0);
   const totalExternalLinks = results.reduce((acc, r) => acc + (r.externalLinks ?? 0), 0);
   const totalNotAFileLinks = results.reduce((acc, r) => acc + (r.notAFileLinks ?? 0), 0);
+  const totalUnresolvableProseLinks = results.reduce((acc, r) => acc + (r.unresolvableProseLinks ?? 0), 0);
   const totalBrokenLinks = results.reduce((acc, r) => acc + r.brokenLinks, 0);
   const totalCyclesDetected = results.filter((r) => r.cyclesFound).length;
   const totalMutualReferences = results.reduce((acc, r) => acc + r.mutualReferencesCount, 0);
@@ -414,6 +418,7 @@ export async function runCorpusBenchmark(): Promise<CorpusBenchmarkReport> {
       totalDuplicateIds,
       totalUniqueIds,
       totalHardEdges,
+      totalSuccessionEdges,
       totalSoftEdges,
       totalResolvedLinks,
       totalNonDecisionLinks,
@@ -421,6 +426,7 @@ export async function runCorpusBenchmark(): Promise<CorpusBenchmarkReport> {
       totalAmbiguousLinks,
       totalExternalLinks,
       totalNotAFileLinks,
+      totalUnresolvableProseLinks,
       totalBrokenLinks,
       totalCyclesDetected,
       totalMutualReferences,

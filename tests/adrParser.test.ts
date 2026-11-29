@@ -113,7 +113,7 @@ Pure frontmatter dependencies.
     expect(parsed.frontmatter.supersedes).toEqual(['ADR-0000']);
     expect(parsed.edges).toEqual([
       { targetId: 'ADR-0001', kind: 'hard', source: 'frontmatter:depends_on', rawText: 'depends_on: ADR-0001' },
-      { targetId: 'ADR-0000', kind: 'hard', source: 'frontmatter:supersedes', rawText: 'supersedes: ADR-0000' },
+      { targetId: 'ADR-0000', kind: 'succession', source: 'frontmatter:supersedes', rawText: 'supersedes: ADR-0000' },
     ]);
   });
 
@@ -132,7 +132,7 @@ Replaces old auth.
     const parsed = parseADRContent(markdown);
     expect(parsed.frontmatter.supersedes).toContain('ADR-0003');
     expect(parsed.edges).toEqual([
-      { targetId: 'ADR-0003', kind: 'hard', source: 'status:supersedes', rawText: 'Supersedes ADR-0003' },
+      { targetId: 'ADR-0003', kind: 'succession', source: 'status:supersedes', rawText: 'Supersedes ADR-0003' },
     ]);
   });
 
@@ -498,11 +498,12 @@ superseded-by:
 
     const replacement = parsed.find((p) => p.frontmatter.id === '200-replacement')!;
     expect(replacement.frontmatter.status).toBe('proposed');
-    expect(replacement.frontmatter.supersedes).toEqual(expect.arrayContaining(['100-base', '150-related']));
+    expect(replacement.frontmatter.supersedes).toEqual(['100-base']);
+    expect(replacement.frontmatter.superseded_by).toEqual(['150-related']);
     expect(replacement.edges).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ targetId: '100-base', kind: 'hard', source: 'kep:replaces' }),
-        expect.objectContaining({ targetId: '150-related', kind: 'hard', source: 'kep:superseded-by' }),
+        expect.objectContaining({ targetId: '100-base', kind: 'succession', source: 'kep:replaces' }),
+        expect.objectContaining({ targetId: '150-related', kind: 'succession', source: 'kep:superseded-by' }),
       ])
     );
     // External URL should not become a broken internal edge
@@ -535,5 +536,177 @@ superseded-by:
 
     const parsed = parseBatchADRs(files);
     expect(parsed.map((p) => p.frontmatter.status)).toEqual(statuses.map(([, expected]) => expected));
+  });
+
+  it('ignores placeholder values, strips wrapping parentheses, and treats wrapped URLs as external in kep.yaml lists', () => {
+    const parsed = parseBatchADRs([
+      {
+        name: 'README.md',
+        filePath: 'sig-api/001-old/README.md',
+        content: '# Old KEP\n',
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'sig-api/001-old/kep.yaml',
+        content: 'title: Old KEP\nkep-number: "001"\nstatus: replaced\n',
+      },
+      {
+        name: 'README.md',
+        filePath: 'sig-api/002-new/README.md',
+        content: '# New KEP\n',
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'sig-api/002-new/kep.yaml',
+        content: [
+          'title: New KEP',
+          'kep-number: "002"',
+          'status: implemented',
+          'replaces:',
+          '  - "N/A"',
+          '  - "none"',
+          '  - "NULL"',
+          '  - "tbd"',
+          '  - "-"',
+          '  - ""',
+          '  - "  "',
+          '  - "(001-old)"',
+          'superseded-by:',
+          '  - "n/a"',
+          '  - "(https://github.com/kubernetes/enhancements/issues/123)"',
+          'see-also:',
+          '  - "None"',
+          '  - "(http://example.com/doc)"',
+        ].join('\n'),
+      },
+    ]);
+
+    const newer = parsed.find((p) => p.frontmatter.id === '002-new')!;
+    expect(newer.frontmatter.supersedes).toEqual(['001-old']);
+    expect(newer.frontmatter.superseded_by).toEqual([]);
+    expect(newer.edges).toEqual([
+      {
+        targetId: '001-old',
+        kind: 'succession',
+        source: 'kep:replaces',
+        rawText: 'replaces: 001-old',
+      },
+    ]);
+  });
+
+  it('parses prose succession (Superseded by, Supersedes, Replaced by) in status section/line and resolves via alias table', () => {
+    const parsed = parseBatchADRs([
+      {
+        name: 'adr-010-modular-antehandler.md',
+        filePath: 'docs/architecture/adr-010-modular-antehandler.md',
+        content: `# ADR 010: Modular AnteHandler\n\n## Status\n\nSUPERSEDED by ADR-045\n\n## Context\nOld.\n`,
+      },
+      {
+        name: 'adr-045-new.md',
+        filePath: 'docs/architecture/adr-045-new.md',
+        content: `# ADR 045: New\n\n## Status\n\nAccepted\n`,
+      },
+      {
+        name: 'adr-020-replaced.md',
+        filePath: 'docs/architecture/adr-020-replaced.md',
+        content: `# ADR 020: Replaced\n\nStatus: Replaced by ADR-045\n`,
+      },
+      {
+        name: 'adr-050-unresolvable.md',
+        filePath: 'docs/architecture/adr-050-unresolvable.md',
+        content: `# ADR 050: Unresolvable\n\n## Status\n\nSuperseded by ADR-999\n`,
+      },
+    ]);
+
+    const adr010 = parsed.find((p) => p.frontmatter.id === 'adr-010-modular-antehandler')!;
+    expect(adr010.frontmatter.status).toBe('superseded');
+    expect(adr010.frontmatter.superseded_by).toEqual(['adr-045-new']);
+    expect(adr010.edges).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          targetId: 'adr-045-new',
+          kind: 'succession',
+          source: 'status:superseded-by',
+          rawText: 'SUPERSEDED by ADR-045',
+        }),
+      ])
+    );
+
+    const adr020 = parsed.find((p) => p.frontmatter.id === 'adr-020-replaced')!;
+    expect(adr020.frontmatter.superseded_by).toEqual(['adr-045-new']);
+
+    const adr050 = parsed.find((p) => p.frontmatter.id === 'adr-050-unresolvable')!;
+    expect(adr050.frontmatter.superseded_by).toEqual(['ADR-999']);
+    expect(adr050.edges).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          targetId: 'ADR-999',
+          kind: 'succession',
+          source: 'status:superseded-by',
+          rawText: 'Superseded by ADR-999',
+        }),
+      ])
+    );
+  });
+
+  it('ignores extended placeholder set (with quotes/backticks/em-dash) and classifies prose values as unresolvable-prose', () => {
+    const parsed = parseBatchADRs([
+      {
+        name: 'README.md',
+        filePath: 'sig-api/100-target/README.md',
+        content: '# Target KEP\n',
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'sig-api/100-target/kep.yaml',
+        content: 'title: Target KEP\nkep-number: "100"\nstatus: implemented\n',
+      },
+      {
+        name: 'README.md',
+        filePath: 'sig-api/200-test/README.md',
+        content: '# Test KEP\n',
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'sig-api/200-test/kep.yaml',
+        content: [
+          'title: Test KEP',
+          'kep-number: "200"',
+          'status: implementable',
+          'replaces:',
+          '  - "TODO"',
+          '  - "`tbd`"',
+          '  - "\'N/A\'"',
+          '  - "na"',
+          '  - "None"',
+          '  - "NULL"',
+          '  - "nil"',
+          '  - "Unknown"',
+          '  - "-"',
+          '  - "\u2014"',
+          '  - "?"',
+          '  - "To Be Determined"',
+          'see-also:',
+          '  - "`todo`"',
+          '  - "KEP 0008"',
+          '  - "see earlier design notes"',
+          '  - "100-target"',
+        ].join('\n'),
+      },
+    ]);
+
+    const testKep = parsed.find((p) => p.frontmatter.id === '200-test')!;
+    expect(testKep.frontmatter.supersedes).toEqual([]);
+    expect(testKep.edges).toEqual([
+      {
+        targetId: '100-target',
+        kind: 'soft',
+        source: 'kep:see-also',
+        rawText: 'see-also: 100-target',
+      },
+    ]);
+    const proseLinks = (testKep.links || []).filter((l) => l.classification === 'unresolvable-prose');
+    expect(proseLinks.map((l) => l.targetPath)).toEqual(['KEP 0008', 'see earlier design notes']);
+    expect((testKep.links || []).filter((l) => l.classification === 'broken')).toEqual([]);
   });
 });

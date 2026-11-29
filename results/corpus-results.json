@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-28T14:56:54.302Z",
+  "timestamp": "2026-11-29T09:48:18.639Z",
   "runnerVersion": "1.0.0-phase6c",
   "licenseNotice": "All repositories listed are publicly hosted open-source projects analyzed under their respective open-source licenses for evaluation and research purposes. NirnayDAG benchmarks local clones and does not redistribute repository contents.",
   "summary": {
@@ -9,25 +9,27 @@
     "totalFilesParsedOK": 1538,
     "averageParseRatePercent": 100,
     "totalNodes": 1538,
-    "totalEdges": 426,
+    "totalEdges": 435,
     "totalDuplicateIds": 2,
     "totalUniqueIds": 1538,
-    "totalHardEdges": 9,
-    "totalSoftEdges": 417,
-    "totalResolvedLinks": 249,
+    "totalHardEdges": 0,
+    "totalSuccessionEdges": 12,
+    "totalSoftEdges": 423,
+    "totalResolvedLinks": 255,
     "totalNonDecisionLinks": 323,
     "totalOutsideScopeLinks": 16,
     "totalAmbiguousLinks": 0,
-    "totalExternalLinks": 13156,
-    "totalNotAFileLinks": 25341,
-    "totalBrokenLinks": 161,
+    "totalExternalLinks": 13158,
+    "totalNotAFileLinks": 25342,
+    "totalUnresolvableProseLinks": 2,
+    "totalBrokenLinks": 97,
     "totalCyclesDetected": 0,
     "totalMutualReferences": 35,
     "totalLintByRule": {
-      "accepted-depends-on-deprecated": 2,
-      "superseded-without-successor": 8,
-      "broken-supersedes": 29,
-      "orphan": 1102
+      "accepted-depends-on-deprecated": 0,
+      "superseded-without-successor": 4,
+      "broken-supersedes": 13,
+      "orphan": 1120
     }
   },
   "results": [
@@ -70,6 +72,7 @@
       "nodes": 15,
       "edges": 4,
       "hardEdges": 0,
+      "successionEdges": 0,
       "softEdges": 4,
       "edgeDensity": 0.267,
       "isolatedNodes": 10,
@@ -89,6 +92,7 @@
       "ambiguousLinks": 0,
       "externalLinks": 26,
       "notAFileLinks": 0,
+      "unresolvableProseLinks": 0,
       "brokenLinks": 0,
       "missingDependencies": [],
       "lintSummary": {
@@ -115,9 +119,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 84,
-        "analysisMs": 120,
-        "totalMs": 204
+        "cloneMs": 67,
+        "analysisMs": 123,
+        "totalMs": 190
       }
     },
     {
@@ -159,6 +163,7 @@
       "nodes": 19,
       "edges": 3,
       "hardEdges": 0,
+      "successionEdges": 0,
       "softEdges": 3,
       "edgeDensity": 0.158,
       "isolatedNodes": 16,
@@ -178,6 +183,7 @@
       "ambiguousLinks": 0,
       "externalLinks": 33,
       "notAFileLinks": 0,
+      "unresolvableProseLinks": 0,
       "brokenLinks": 0,
       "missingDependencies": [],
       "lintSummary": {
@@ -204,9 +210,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 76,
-        "analysisMs": 83,
-        "totalMs": 159
+        "cloneMs": 65,
+        "analysisMs": 93,
+        "totalMs": 158
       }
     },
     {
@@ -248,6 +254,7 @@
       "nodes": 645,
       "edges": 8,
       "hardEdges": 0,
+      "successionEdges": 0,
       "softEdges": 8,
       "edgeDensity": 0.012,
       "isolatedNodes": 624,
@@ -260,6 +267,7 @@
       "ambiguousLinks": 0,
       "externalLinks": 5209,
       "notAFileLinks": 415,
+      "unresolvableProseLinks": 0,
       "brokenLinks": 8,
       "missingDependencies": [
         {
@@ -319,9 +327,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 71,
-        "analysisMs": 621,
-        "totalMs": 692
+        "cloneMs": 59,
+        "analysisMs": 588,
+        "totalMs": 647
       }
     },
     {
@@ -361,11 +369,12 @@
       "duplicateIdsCount": 0,
       "uniqueIdsCount": 701,
       "nodes": 701,
-      "edges": 348,
-      "hardEdges": 9,
-      "softEdges": 339,
-      "edgeDensity": 0.496,
-      "isolatedNodes": 357,
+      "edges": 355,
+      "hardEdges": 0,
+      "successionEdges": 10,
+      "softEdges": 345,
+      "edgeDensity": 0.506,
+      "isolatedNodes": 375,
       "cyclesFound": false,
       "mutualReferencesCount": 25,
       "mutualReferences": [
@@ -520,130 +529,15 @@
           ]
         }
       ],
-      "resolvedLinks": 106,
+      "resolvedLinks": 112,
       "nonDecisionLinks": 308,
       "outsideScopeLinks": 0,
       "ambiguousLinks": 0,
-      "externalLinks": 7283,
-      "notAFileLinks": 24908,
-      "brokenLinks": 152,
+      "externalLinks": 7285,
+      "notAFileLinks": 24909,
+      "unresolvableProseLinks": 2,
+      "brokenLinks": 88,
       "missingDependencies": [
-        {
-          "adrId": "1152-less-object-serializations",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "4020-unknown-version-interoperability-proxy",
-          "missingId": "none"
-        },
-        {
-          "adrId": "555-server-side-apply",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "598-crd-conversion-webhook",
-          "missingId": "(https://github.com/kubernetes/design-proposals-archive/blob/master/api-machinery/customresource-conversion-webhook.md)"
-        },
-        {
-          "adrId": "956-watch-bookmark",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "592-ttl-after-finish",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "2377-Kustomize",
-          "missingId": "kinflate"
-        },
-        {
-          "adrId": "2379-kubectl-plugins",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "2384-kustomize-file-processing-integration",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "2386-kustomize-subcommand-integration",
-          "missingId": "0008-kustomize.md"
-        },
-        {
-          "adrId": "2386-kustomize-subcommand-integration",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "2392-cloud-controller-manager",
-          "missingId": "contributors/design-proposals/cloud-provider/cloud-provider-refactoring.md"
-        },
-        {
-          "adrId": "1739-customization-with-patches",
-          "missingId": "/keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md"
-        },
-        {
-          "adrId": "1797-configure-fqdn-as-hostname-for-pods",
-          "missingId": "N/A"
-        },
-        {
-          "adrId": "2133-kubelet-credential-providers",
-          "missingId": "/keps/sig-cloud-provider/20191004-out-of-tree-credential-providers.md"
-        },
-        {
-          "adrId": "2371-cri-pod-container-stats",
-          "missingId": "N/A"
-        },
-        {
-          "adrId": "3085-pod-conditions-for-starting-completition-of-sandbox-creation",
-          "missingId": "none"
-        },
-        {
-          "adrId": "3570-cpumanager",
-          "missingId": "kubernetes/community/contributors/design-proposals/node/cpu-manager.md"
-        },
-        {
-          "adrId": "3570-cpumanager",
-          "missingId": "kubernetes/enhancements/keps/sig-node/375-cpumanager/README.md"
-        },
-        {
-          "adrId": "3573-device-plugin",
-          "missingId": "kubernetes/design-proposals-archive/blob/main/resource-management/device-plugin.md"
-        },
-        {
-          "adrId": "5365-ImageVolume-with-image-digest",
-          "missingId": "/keps/sig-ccc/3456-replaced-kep"
-        },
-        {
-          "adrId": "589-efficient-node-heartbeats",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "6035-exec-session-identity",
-          "missingId": "6090"
-        },
-        {
-          "adrId": "727-resource-metrics-endpoint",
-          "missingId": "none"
-        },
-        {
-          "adrId": "2763-ambient-capabilities",
-          "missingId": "TBD"
-        },
-        {
-          "adrId": "1495-volume-populators",
-          "missingId": "/keps/sig-storage/20200120-generic-data-populators.md"
-        },
-        {
-          "adrId": "557-csi-topology",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "559-volume-subpath-expansion",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "962-execution-hook",
-          "missingId": "n/a"
-        },
         {
           "adrId": "1027-api-unions",
           "missingId": "/keps/sig-api-machinery/0006-apply.md"
@@ -655,10 +549,6 @@
         {
           "adrId": "1101-immutable-fields",
           "missingId": "/keps/sig-api-machinery/0006-apply.md"
-        },
-        {
-          "adrId": "1152-less-object-serializations",
-          "missingId": "TODO"
         },
         {
           "adrId": "1904-efficient-watch-resumption",
@@ -689,24 +579,12 @@
           "missingId": "pkg/apis/admission/types.go"
         },
         {
-          "adrId": "4192-svm-in-tree",
-          "missingId": "keps/sig-api-machinery/4192-svm-in-tree/(https:/github.com/kubernetes/enhancements/blob/master/keps/sig-api-machinery/3157-watch-list/README.md"
-        },
-        {
-          "adrId": "492-admission-webhooks",
-          "missingId": "[Admission Control Webhook Beta Design Doc](https://github.com/kubernetes/design-proposals-archive/blob/master/api-machinery/admission-control-webhooks.md)"
-        },
-        {
           "adrId": "4988-snapshottable-api-server-cache",
           "missingId": "keps/sig-api-machinery/4988-snapshottable-api-server-cache/[https:/pkg.go.dev/hash/fnv](https:/pkg.go.dev/hash/fnv"
         },
         {
           "adrId": "5073-declarative-validation-with-validation-gen",
           "missingId": "keps/sig-api-machinery/5073-declarative-validation-with-validation-gen/v1.Recreate, v1.RollingUpdate"
-        },
-        {
-          "adrId": "555-server-side-apply",
-          "missingId": "n/a"
         },
         {
           "adrId": "575-crd-defaulting",
@@ -729,26 +607,6 @@
           "missingId": "contributors/devel/sig-architecture/api_changes.md"
         },
         {
-          "adrId": "692-crd-openapi-schema",
-          "missingId": "[Validation for CustomResources design doc](https://github.com/kubernetes/design-proposals-archive/blob/master/api-machinery/customresources-validation.md)"
-        },
-        {
-          "adrId": "95-custom-resource-definitions",
-          "missingId": "[Umbrella Issue](https://github.com/kubernetes/kubernetes/issues/58682)"
-        },
-        {
-          "adrId": "95-custom-resource-definitions",
-          "missingId": "[Vanilla OpenAPI Subset Design](https://docs.google.com/document/d/1pcGlbmw-2Y0JJs9hsYnSBXamgG9TfWtHY6eh80zSTd8)"
-        },
-        {
-          "adrId": "95-custom-resource-definitions",
-          "missingId": "[Pruning for CustomResources KEP](https://github.com/kubernetes/enhancements/pull/709)"
-        },
-        {
-          "adrId": "95-custom-resource-definitions",
-          "missingId": "[Defaulting for Custom Resources KEP](https://github.com/kubernetes/enhancements/blob/master/keps/sig-api-machinery/20190426-crd-defaulting.md)"
-        },
-        {
           "adrId": "2185-random-pod-select-on-replicaset-downscale",
           "missingId": "/keps/sig-apps/1828-delete-priority-annotations"
         },
@@ -763,10 +621,6 @@
         {
           "adrId": "3998-job-success-completion-policy",
           "missingId": "/keps/sig-apps/4368-support-managed-by-batch-job"
-        },
-        {
-          "adrId": "592-ttl-after-finish",
-          "missingId": "n/a"
         },
         {
           "adrId": "1333-conformance-without-beta",
@@ -795,14 +649,6 @@
         {
           "adrId": "2299-kustomize-plugin-composition",
           "missingId": "keps/sig-cli/2299-kustomize-plugin-composition/[-a-z0-9]*[a-z0-9]"
-        },
-        {
-          "adrId": "2377-Kustomize",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "2386-kustomize-subcommand-integration",
-          "missingId": "[kustomize](https://github.com/kubernetes-sigs/kustomize/blob/master/docs/workflows.md)"
         },
         {
           "adrId": "2906-kustomize-function-catalog",
@@ -849,18 +695,6 @@
           "missingId": "/keps/sig-cloud-provider/20180530-cloud-controller-manager.md"
         },
         {
-          "adrId": "2699-add-webhook-hosting-to-ccm",
-          "missingId": "[Umbrella Issue](https://github.com/kubernetes/enhancements/issues/2699)"
-        },
-        {
-          "adrId": "2699-add-webhook-hosting-to-ccm",
-          "missingId": "[Original Work](https://github.com/kubernetes/kubernetes/pull/108838)"
-        },
-        {
-          "adrId": "2699-add-webhook-hosting-to-ccm",
-          "missingId": "[SIG Meeting for Withdraw](https://www.youtube.com/watch?v=DlxkBTVx384)"
-        },
-        {
           "adrId": "668-out-of-tree-gce",
           "missingId": "keps/sig-cloud-provider/20180530-cloud-controller-manager.md"
         },
@@ -898,15 +732,7 @@
         },
         {
           "adrId": "2500-kubeadm-join-control-plane-workflow",
-          "missingId": "KEP 0004"
-        },
-        {
-          "adrId": "2500-kubeadm-join-control-plane-workflow",
           "missingId": "keps/sig-cluster-lifecycle/kubeadm/2500-kubeadm-join-control-plane-workflow/20190122-Certificates-copy-for-kubeadm-join--control-plane.md"
-        },
-        {
-          "adrId": "2501-kubeadm-phases-to-beta",
-          "missingId": "KEP 0008"
         },
         {
           "adrId": "2502-Certificates-copy-for-join-control-plane",
@@ -965,24 +791,12 @@
           "missingId": "keps/sig-network/4427-relaxed-dns-search-validation/[-a-z0-9]*[a-z0-9]"
         },
         {
-          "adrId": "135-seccomp",
-          "missingId": "keps/sig-node/135-seccomp/277-ephemeral-containers"
-        },
-        {
           "adrId": "1547-building-kubelet-without-docker",
           "missingId": "/keps/sig-cloud-provider/20190729-building-without-in-tree-providers.md"
         },
         {
           "adrId": "1547-building-kubelet-without-docker",
           "missingId": "keps/sig-cloud-provider/20190729-building-without-in-tree-providers.md"
-        },
-        {
-          "adrId": "1558-streaming-proxy-redirects",
-          "missingId": "keps/sig-node/1558-streaming-proxy-redirects/277-ephemeral-containers"
-        },
-        {
-          "adrId": "1797-configure-fqdn-as-hostname-for-pods",
-          "missingId": "N/A"
         },
         {
           "adrId": "1898-hardened-exec",
@@ -993,24 +807,12 @@
           "missingId": "/keps/sig-node/20190129-hugepages.md"
         },
         {
-          "adrId": "2371-cri-pod-container-stats",
-          "missingId": "N/A"
-        },
-        {
           "adrId": "2837-pod-level-resource-spec",
-          "missingId": "keps/sig-node/2837-pod-level-resource-spec/(KEP"
-        },
-        {
-          "adrId": "3085-pod-conditions-for-starting-completition-of-sandbox-creation",
-          "missingId": "none"
+          "missingId": "keps/sig-node/2837-pod-level-resource-spec/KEP"
         },
         {
           "adrId": "3573-device-plugin",
           "missingId": "keps/sig-node/3573-device-plugin/[keps/sig-node/606-compute-device-assignment]"
-        },
-        {
-          "adrId": "4009-add-cdi-devices-to-device-plugin-api",
-          "missingId": "keps/sig-node/4009-add-cdi-devices-to-device-plugin-api/(https:/github.com/kubernetes/enhancements/pull/3731"
         },
         {
           "adrId": "4800-cpumanager-split-uncorecache",
@@ -1053,10 +855,6 @@
           "missingId": "/keps/sig-scheduling/20190226-default-even-pod-spreading.md"
         },
         {
-          "adrId": "5027-dra-admin-controlled-device-attributes",
-          "missingId": "keps/sig-scheduling/5027-dra-admin-controlled-device-attributes/("
-        },
-        {
           "adrId": "5491-dra-list-types-for-attributes",
           "missingId": "keps/sig-scheduling/5491-dra-list-types-for-attributes/list"
         },
@@ -1069,48 +867,8 @@
           "missingId": "/keps/sig-scheduling/1258-default-even-pods-spreading"
         },
         {
-          "adrId": "2763-ambient-capabilities",
-          "missingId": "TBD"
-        },
-        {
           "adrId": "121-local-persistent-volumes",
           "missingId": "keps/sig-storage/121-local-persistent-volumes/local-storage-overview.md"
-        },
-        {
-          "adrId": "3107-csi-nodeexpandsecret",
-          "missingId": "TBD"
-        },
-        {
-          "adrId": "556-csi-volume-resizing",
-          "missingId": "[Kubernetes Volume expansion](https://github.com/kubernetes/enhancements/issues/284)"
-        },
-        {
-          "adrId": "556-csi-volume-resizing",
-          "missingId": "[Online resizing design](https://github.com/kubernetes/enhancements/pull/737)"
-        },
-        {
-          "adrId": "557-csi-topology",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "559-volume-subpath-expansion",
-          "missingId": "n/a"
-        },
-        {
-          "adrId": "5936-atomic-write-volume-user-fields",
-          "missingId": "keps/sig-storage/5936-atomic-write-volume-user-fields/kep-2451"
-        },
-        {
-          "adrId": "5936-atomic-write-volume-user-fields",
-          "missingId": "keps/sig-storage/5936-atomic-write-volume-user-fields/kep-3257"
-        },
-        {
-          "adrId": "5936-atomic-write-volume-user-fields",
-          "missingId": "keps/sig-storage/5936-atomic-write-volume-user-fields/kep-4317"
-        },
-        {
-          "adrId": "962-execution-hook",
-          "missingId": "n/a"
         },
         {
           "adrId": "1043-windows-security-context",
@@ -1126,10 +884,6 @@
         },
         {
           "adrId": "4885-windows-cpu-and-memory-affinity",
-          "missingId": "keps/sig-windows/4885-windows-cpu-and-memory-affinity/keps/sig-node/1769-memory-manager"
-        },
-        {
-          "adrId": "4885-windows-cpu-and-memory-affinity",
           "missingId": "keps/sig-windows/4885-windows-cpu-and-memory-affinity/keps/sig-node/3570-cpu-manager"
         },
         {
@@ -1138,15 +892,15 @@
         }
       ],
       "lintSummary": {
-        "total": 392,
-        "errors": 31,
-        "warnings": 4,
-        "infos": 357,
+        "total": 390,
+        "errors": 0,
+        "warnings": 15,
+        "infos": 375,
         "byRule": {
-          "accepted-depends-on-deprecated": 2,
-          "superseded-without-successor": 4,
-          "broken-supersedes": 29,
-          "orphan": 357,
+          "accepted-depends-on-deprecated": 0,
+          "superseded-without-successor": 3,
+          "broken-supersedes": 12,
+          "orphan": 375,
           "affects-no-match": 0,
           "deprecated-governs-code": 0
         }
@@ -1161,9 +915,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 74,
-        "analysisMs": 1346,
-        "totalMs": 1420
+        "cloneMs": 75,
+        "analysisMs": 1453,
+        "totalMs": 1528
       }
     },
     {
@@ -1203,10 +957,11 @@
       "duplicateIdsCount": 0,
       "uniqueIdsCount": 62,
       "nodes": 62,
-      "edges": 39,
+      "edges": 41,
       "hardEdges": 0,
+      "successionEdges": 2,
       "softEdges": 39,
-      "edgeDensity": 0.629,
+      "edgeDensity": 0.661,
       "isolatedNodes": 29,
       "cyclesFound": false,
       "mutualReferencesCount": 4,
@@ -1242,6 +997,7 @@
       "ambiguousLinks": 0,
       "externalLinks": 302,
       "notAFileLinks": 8,
+      "unresolvableProseLinks": 0,
       "brokenLinks": 1,
       "missingDependencies": [
         {
@@ -1250,13 +1006,13 @@
         }
       ],
       "lintSummary": {
-        "total": 31,
+        "total": 29,
         "errors": 0,
-        "warnings": 2,
+        "warnings": 0,
         "infos": 29,
         "byRule": {
           "accepted-depends-on-deprecated": 0,
-          "superseded-without-successor": 2,
+          "superseded-without-successor": 0,
           "broken-supersedes": 0,
           "orphan": 29,
           "affects-no-match": 0,
@@ -1273,9 +1029,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 78,
-        "analysisMs": 137,
-        "totalMs": 215
+        "cloneMs": 64,
+        "analysisMs": 156,
+        "totalMs": 220
       }
     },
     {
@@ -1317,6 +1073,7 @@
       "nodes": 86,
       "edges": 20,
       "hardEdges": 0,
+      "successionEdges": 0,
       "softEdges": 20,
       "edgeDensity": 0.233,
       "isolatedNodes": 62,
@@ -1354,6 +1111,7 @@
       "ambiguousLinks": 0,
       "externalLinks": 258,
       "notAFileLinks": 1,
+      "unresolvableProseLinks": 0,
       "brokenLinks": 0,
       "missingDependencies": [],
       "lintSummary": {
@@ -1380,9 +1138,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 85,
-        "analysisMs": 147,
-        "totalMs": 232
+        "cloneMs": 61,
+        "analysisMs": 228,
+        "totalMs": 289
       }
     },
     {
@@ -1424,6 +1182,7 @@
       "nodes": 10,
       "edges": 4,
       "hardEdges": 0,
+      "successionEdges": 0,
       "softEdges": 4,
       "edgeDensity": 0.4,
       "isolatedNodes": 4,
@@ -1436,6 +1195,7 @@
       "ambiguousLinks": 0,
       "externalLinks": 45,
       "notAFileLinks": 9,
+      "unresolvableProseLinks": 0,
       "brokenLinks": 0,
       "missingDependencies": [],
       "lintSummary": {
@@ -1445,8 +1205,8 @@
         "infos": 4,
         "byRule": {
           "accepted-depends-on-deprecated": 0,
-          "superseded-without-successor": 1,
-          "broken-supersedes": 0,
+          "superseded-without-successor": 0,
+          "broken-supersedes": 1,
           "orphan": 4,
           "affects-no-match": 0,
           "deprecated-governs-code": 0
@@ -1462,9 +1222,9 @@
         "hardEdges": 0
       },
       "timing": {
-        "cloneMs": 76,
-        "analysisMs": 82,
-        "totalMs": 158
+        "cloneMs": 78,
+        "analysisMs": 84,
+        "totalMs": 162
       }
     }
   ],

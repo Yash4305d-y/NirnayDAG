@@ -131,7 +131,7 @@ export async function generatePRReport(options: ReportOptions = {}): Promise<Rep
     md += `| ADR ID | Title | Status | Cascade Count | Max Depth | Affected Systems | Risk Level |\n`;
     md += `|--------|-------|--------|---------------|-----------|------------------|------------|\n`;
 
-    const impactDetails: { id: string; title: string; downstream: string[]; softRefs: string[] }[] = [];
+    const impactDetails: { id: string; title: string; downstream: string[]; softRefs: string[]; supersedes: string[]; supersededBy: string[] }[] = [];
 
     changedAdrs.forEach((adr) => {
       const id = adr.frontmatter.id;
@@ -140,6 +140,8 @@ export async function generatePRReport(options: ReportOptions = {}): Promise<Rep
 
       const downstreamIds = engine.getBlastRadius(id);
       const softRefs = engine.getSoftDependents(id);
+      const supersedes = engine.getSupersedes(id);
+      const supersededBy = engine.getSupersededBy(id);
       const maxDepth = engine.getDepth(id);
       const affectedSystems = engine.getAffectedSystems(id);
       const affectedSummary = Object.keys(affectedSystems).join(', ') || 'None';
@@ -150,8 +152,8 @@ export async function generatePRReport(options: ReportOptions = {}): Promise<Rep
 
       md += `| **${id}** | ${title} | ${status} | ${downstreamIds.length} | ${maxDepth} | ${affectedSummary} | ${riskLevel} (${risk.score}) |\n`;
 
-      if (downstreamIds.length > 0 || softRefs.length > 0) {
-        impactDetails.push({ id, title, downstream: downstreamIds, softRefs });
+      if (downstreamIds.length > 0 || softRefs.length > 0 || supersedes.length > 0 || supersededBy.length > 0) {
+        impactDetails.push({ id, title, downstream: downstreamIds, softRefs, supersedes, supersededBy });
       }
     });
 
@@ -165,6 +167,12 @@ export async function generatePRReport(options: ReportOptions = {}): Promise<Rep
         }
         if (detail.softRefs.length > 0) {
           md += `**Also Referenced By (soft):**\n- ` + detail.softRefs.join('\n- ') + `\n\n`;
+        }
+        if (detail.supersedes.length > 0) {
+          md += `**Supersedes:**\n- ` + detail.supersedes.join('\n- ') + `\n\n`;
+        }
+        if (detail.supersededBy.length > 0) {
+          md += `**Superseded By:**\n- ` + detail.supersededBy.join('\n- ') + `\n\n`;
         }
         md += `</details>\n`;
       });

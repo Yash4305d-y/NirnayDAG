@@ -55,6 +55,7 @@ export interface AnalysisOutcome {
   nodes: number;
   edges: number;
   hardEdges: number;
+  successionEdges: number;
   softEdges: number;
   edgeDensity: number;
   isolatedNodes: number;
@@ -68,6 +69,7 @@ export interface AnalysisOutcome {
   ambiguousLinks: number;
   externalLinks: number;
   notAFileLinks: number;
+  unresolvableProseLinks: number;
   brokenLinks: number;
   missingDependencies: Array<{ adrId: string; missingId: string }>;
   lintSummary: RepoLintSummary;
@@ -280,6 +282,7 @@ export function analyzeDecisionFiles(
       nodes: 0,
       edges: 0,
       hardEdges: 0,
+      successionEdges: 0,
       softEdges: 0,
       edgeDensity: 0,
       isolatedNodes: 0,
@@ -292,6 +295,7 @@ export function analyzeDecisionFiles(
       ambiguousLinks: 0,
       externalLinks: 0,
       notAFileLinks: 0,
+      unresolvableProseLinks: 0,
       brokenLinks: 0,
       missingDependencies: [],
       lintSummary: {
@@ -324,6 +328,7 @@ export function analyzeDecisionFiles(
   let ambiguousLinks = 0;
   let externalLinks = 0;
   let notAFileLinks = 0;
+  let unresolvableProseLinks = 0;
   const adrById = new Map<string, ParsedADR>();
 
   for (const adr of parsedADRs) {
@@ -339,6 +344,7 @@ export function analyzeDecisionFiles(
       else if (link.classification === 'ambiguous') ambiguousLinks++;
       else if (link.classification === 'external') externalLinks++;
       else if (link.classification === 'not-a-file-link') notAFileLinks++;
+      else if (link.classification === 'unresolvable-prose') unresolvableProseLinks++;
     }
   }
 
@@ -379,16 +385,25 @@ export function analyzeDecisionFiles(
     const allDeps = engine.getDirectDependencies(id, { includeSoft: true });
     const allDependents = engine.getDirectDependents(id, { includeSoft: true });
     const softDependents = engine.getSoftDependents(id);
+    const supersedes = engine.getSupersedes(id);
+    const supersededBy = engine.getSupersededBy(id);
 
     hardEdgesCount += hardDependents.length;
     softEdgesCount += softDependents.length;
 
-    if (allDeps.length === 0 && allDependents.length === 0 && hardDeps.length === 0) {
+    if (
+      allDeps.length === 0 &&
+      allDependents.length === 0 &&
+      hardDeps.length === 0 &&
+      supersedes.length === 0 &&
+      supersededBy.length === 0
+    ) {
       isolatedNodesCount++;
     }
   }
 
-  const totalEdges = hardEdgesCount + softEdgesCount;
+  const successionEdgesCount = engine.getSuccessionEdgeCount();
+  const totalEdges = hardEdgesCount + successionEdgesCount + softEdgesCount;
   const edgeDensity = nodes > 0 ? Number((totalEdges / nodes).toFixed(3)) : 0;
   const allMissing = [
     ...validationResult.missingDependencies,
@@ -501,6 +516,7 @@ export function analyzeDecisionFiles(
     nodes,
     edges: totalEdges,
     hardEdges: hardEdgesCount,
+    successionEdges: successionEdgesCount,
     softEdges: softEdgesCount,
     edgeDensity,
     isolatedNodes: isolatedNodesCount,
@@ -514,6 +530,7 @@ export function analyzeDecisionFiles(
     ambiguousLinks,
     externalLinks,
     notAFileLinks,
+    unresolvableProseLinks,
     brokenLinks,
     missingDependencies: allMissing,
     lintSummary: lintResult.summary,

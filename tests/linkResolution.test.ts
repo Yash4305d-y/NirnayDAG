@@ -228,4 +228,58 @@ describe('Path-based link resolution and classification (Phase 2C-1)', () => {
       { adrId: 'ADR-0001', missingId: 'text/does-not-exist.md' },
     ]);
   });
+
+  it('handles double-paren wrapped URLs/anchors, markdown links in kep.yaml, and alias-token body links', () => {
+    const parsed = parseBatchADRs([
+      {
+        name: 'README.md',
+        filePath: 'keps/sig-node/277-ephemeral-containers/README.md',
+        content: '# Ephemeral Containers\n',
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'keps/sig-node/277-ephemeral-containers/kep.yaml',
+        content: 'title: Ephemeral Containers\nkep-number: "277"\nstatus: implemented\n',
+      },
+      {
+        name: 'README.md',
+        filePath: 'keps/sig-node/1558-streaming/README.md',
+        content: [
+          '# Streaming',
+          'Wrapped URL: [PR]((https://github.com/kubernetes/enhancements/pull/3731))',
+          'Wrapped anchor: [Section]((#motivation))',
+          'Alias link: [EC](277-ephemeral-containers)',
+          'KEP token link: [EC2](kep-277)',
+        ].join('\n'),
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'keps/sig-node/1558-streaming/kep.yaml',
+        content: [
+          'title: Streaming',
+          'kep-number: "1558"',
+          'status: implemented',
+          'see-also:',
+          '  - "[Umbrella Issue](https://github.com/kubernetes/kubernetes/issues/58682)"',
+          '  - "KEP 0277"',
+        ].join('\n'),
+      },
+    ]);
+
+    const streaming = parsed.find((p) => p.frontmatter.id === '1558-streaming')!;
+    const byRaw = new Map((streaming.links || []).map((l) => [l.rawLinkText, l]));
+    expect(byRaw.get('((https://github.com/kubernetes/enhancements/pull/3731)')?.classification).toBe('external');
+    expect(byRaw.get('((#motivation)')?.classification).toBe('not-a-file-link');
+    expect(byRaw.get('(277-ephemeral-containers)')).toMatchObject({
+      classification: 'resolved',
+      resolvedId: '277-ephemeral-containers',
+    });
+    expect(byRaw.get('(kep-277)')).toMatchObject({
+      classification: 'resolved',
+      resolvedId: '277-ephemeral-containers',
+    });
+
+    const { validationResult } = validateAndComputeDAG(parsed);
+    expect(validationResult.missingSoftReferences).toEqual([]);
+  });
 });

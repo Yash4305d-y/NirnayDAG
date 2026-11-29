@@ -219,7 +219,7 @@ describe('Corpus Runner & Analyzer Error Handling', () => {
     };
 
     const markdown = generateFindingsMarkdown(mockReport);
-    expect(markdown).toContain('| [test-org/test-repo](https://github.com/test-org/test-repo.git) | `abc1234` | `madr` | MIT | 6 | 4 | 66.7% | 75% | 0% / 0% / 0% / 0% / 0% | 50% | 0% / 0% / 0% / 0% | 25% / 75% / 0% | 0 | 4 | 4 | 1 / 0 | 0.25 | 2 | None | 0 | 1 | 15ms | 50ms |');
+    expect(markdown).toContain('| [test-org/test-repo](https://github.com/test-org/test-repo.git) | `abc1234` | `madr` | MIT | 6 | 4 | 66.7% | 75% | 0% / 0% / 0% / 0% / 0% | 50% | 0% / 0% / 0% / 0% | 25% / 75% / 0% | 0 | 4 | 4 | 1 / 0 / 0 | 0.25 | 2 | None | 0 | 1 | 15ms | 50ms |');
     expect(markdown).toContain('Title Source (FM / H1 / Meta / KEP / Slug)');
     expect(markdown).toContain('Status Source (FM / Sec / Line / KEP)');
     expect(markdown).toContain('Extraction Quality Before/After Comparison (Phase 2C-2b)');
@@ -583,7 +583,8 @@ describe('Corpus Runner & Analyzer Error Handling', () => {
       expect(outcome.filesParsedOK).toBe(4);
       expect(outcome.extractionQuality.realTitleCount).toBe(4);
       expect(outcome.extractionQuality.statusFoundCount).toBe(4);
-      expect(outcome.hardEdges).toBe(2);
+      expect(outcome.hardEdges).toBe(0);
+      expect(outcome.successionEdges).toBe(2);
       expect(outcome.softEdges).toBe(1);
       expect(outcome.brokenLinks).toBe(0);
       expect(outcome.extractionQuality.statusFromKepYamlPercent).toBe(100);

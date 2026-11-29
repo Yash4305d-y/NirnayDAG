@@ -114,7 +114,8 @@ describe('ADR Lint Rules Engine', () => {
       (f) => f.ruleId === 'broken-supersedes'
     );
     expect(findings).toHaveLength(2);
-    expect(findings.every((f) => f.severity === 'error')).toBe(true);
+    expect(findings.every((f) => f.severity === 'warn')).toBe(true);
+    expect(result.hasErrors).toBe(false);
   });
 
   it('flags orphan as info when a decision has no hard or soft edges at all', () => {
@@ -283,5 +284,80 @@ describe('ADR Lint Rules Engine', () => {
       { repoRoot: null }
     );
     expect(result.findings).toHaveLength(0);
+  });
+
+  it('evaluates every lint rule against dependency, succession, and soft edge kinds', () => {
+    // 1. accepted-depends-on-deprecated: fires ONLY on hard dependency, NOT succession or soft
+    const res1 = buildAndLint([
+      {
+        name: '0001-old.md',
+        content: `---\nid: ADR-0001\ntitle: Old\nstatus: replaced\n---\n# Old`,
+      },
+      {
+        name: '0002-replaces.md',
+        content: `---\nid: ADR-0002\ntitle: Replacer\nstatus: accepted\nreplaces:\n  - ADR-0001\n---\n# Replacer`,
+      },
+      {
+        name: '0003-soft.md',
+        content: `---\nid: ADR-0003\ntitle: Soft\nstatus: accepted\n---\nSee [ADR-0001]`,
+      },
+      {
+        name: '0004-hard.md',
+        content: `---\nid: ADR-0004\ntitle: Hard\nstatus: accepted\ndepends_on:\n  - ADR-0001\n---\n# Hard`,
+      },
+    ]);
+    const depFindings = res1.findings.filter((f) => f.ruleId === 'accepted-depends-on-deprecated');
+    expect(depFindings).toHaveLength(1);
+    expect(depFindings[0].nodeId).toBe('ADR-0004');
+
+    // 2. superseded-without-successor: satisfied by succession, NOT by hard or soft
+    const res2 = buildAndLint([
+      {
+        name: '0001-sup.md',
+        content: `---\nid: ADR-0001\ntitle: Sup\nstatus: superseded\n---\n# Sup`,
+      },
+      {
+        name: '0002-hard-only.md',
+        content: `---\nid: ADR-0002\ntitle: Hard\nstatus: accepted\ndepends_on:\n  - ADR-0001\n---\nSee [ADR-0001]`,
+      },
+    ]);
+    expect(res2.findings.some((f) => f.ruleId === 'superseded-without-successor' && f.nodeId === 'ADR-0001')).toBe(true);
+
+    // 3. broken-supersedes: fires on succession targets only, NOT broken depends_on or soft
+    const res3 = buildAndLint([
+      {
+        name: '0001-a.md',
+        content: `---\nid: ADR-0001\ntitle: A\nstatus: accepted\ndepends_on:\n  - ADR-9991\nsupersedes:\n  - ADR-9992\n---\nSee [ADR-9993]`,
+      },
+    ]);
+    const brokenSup = res3.findings.filter((f) => f.ruleId === 'broken-supersedes');
+    expect(brokenSup).toHaveLength(1);
+    expect(brokenSup[0].message).toContain('ADR-9992');
+
+    // 4. orphan: does not fire when node has succession edge
+    const res4 = buildAndLint([
+      {
+        name: '0001-old.md',
+        content: `---\nid: ADR-0001\ntitle: Old\nstatus: superseded\n---\n# Old`,
+      },
+      {
+        name: '0002-new.md',
+        content: `---\nid: ADR-0002\ntitle: New\nstatus: accepted\nsupersedes:\n  - ADR-0001\n---\n# New`,
+      },
+    ]);
+    expect(res4.findings.filter((f) => f.ruleId === 'orphan')).toHaveLength(0);
+    // And includes supersedes / supersededBy fields on findings
+    const res5 = buildAndLint([
+      {
+        name: '0001-old.md',
+        content: `---\nid: ADR-0001\ntitle: Old\nstatus: deprecated\n---\n# Old`,
+      },
+      {
+        name: '0002-new.md',
+        content: `---\nid: ADR-0002\ntitle: New\nstatus: accepted\ndepends_on:\n  - ADR-0001\nsupersedes:\n  - ADR-0001\n---\n# New`,
+      },
+    ]);
+    const depWithSup = res5.findings.find((f) => f.ruleId === 'accepted-depends-on-deprecated');
+    expect(depWithSup?.supersedes).toEqual(['ADR-0001']);
   });
 });

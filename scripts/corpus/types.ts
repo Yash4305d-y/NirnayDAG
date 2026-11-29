@@ -151,6 +151,7 @@ export interface RepoBenchmarkResult {
   nodes: number;
   edges: number;
   hardEdges: number;
+  successionEdges?: number;
   softEdges: number;
   edgeDensity: number;
   isolatedNodes: number;
@@ -164,6 +165,7 @@ export interface RepoBenchmarkResult {
   ambiguousLinks?: number;
   externalLinks?: number;
   notAFileLinks?: number;
+  unresolvableProseLinks?: number;
   brokenLinks: number;
   before?: {
     nodes?: number;
@@ -197,6 +199,7 @@ export interface CorpusBenchmarkReport {
     totalDuplicateIds: number;
     totalUniqueIds: number;
     totalHardEdges: number;
+    totalSuccessionEdges?: number;
     totalSoftEdges: number;
     totalResolvedLinks?: number;
     totalNonDecisionLinks?: number;
@@ -204,6 +207,7 @@ export interface CorpusBenchmarkReport {
     totalAmbiguousLinks?: number;
     totalExternalLinks?: number;
     totalNotAFileLinks?: number;
+    totalUnresolvableProseLinks?: number;
     totalBrokenLinks: number;
     totalCyclesDetected: number;
     totalMutualReferences: number;
