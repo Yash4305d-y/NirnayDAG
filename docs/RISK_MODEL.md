@@ -2,7 +2,7 @@
 
 ## What the Score Means
 
-Risk Model v2 produces a structural blast-radius score on a **0–100** scale for any decision node in the Architecture Decision Graph, computed **exclusively from hard dependency edges** (`depends_on`, `supersedes`, and explicit `Supersedes ADR-XXXX` declarations). Soft body references (`body:link`, `body:id`) are excluded so editorial cross-references do not inflate structural risk.
+Risk Model v2 produces a structural blast-radius score on a **0–100** scale for any decision node in the Architecture Decision Graph, computed **exclusively from dependency edges** (`depends_on` and aliases). Succession edges (`supersedes`, `replaces`, `superseded-by`, status prose) and soft body references (`body:link`, `body:id`, `kep:see-also`) are excluded so editorial cross-references and decision replacements do not inflate structural risk.
 
 | Score Range | Risk Level | Interpretation |
 | :--- | :--- | :--- |
@@ -52,6 +52,6 @@ All weights and saturation constants are exposed via `DEFAULT_RISK_V2_CONFIG` an
 ## Honest Limitations
 
 1. **Structural heuristic, not a failure prediction:** The score measures *documented graph topology*, not runtime outage probability, code churn, or team ownership boundaries.
-2. **Depends on edge hygiene:** Repositories that only link ADRs in prose (soft links) or omit `depends_on` / `supersedes` frontmatter will show low or zero v2 scores.
+2. **Depends on edge hygiene:** Repositories that only link ADRs in prose (soft links) or omit `depends_on` frontmatter will show low or zero v2 scores.
 3. **Equal edge weight:** All hard edges are treated equally; a minor configuration dependency and a core database choice carry the same topological weight.
 4. **Sensitivity to graph size:** Because `directDependents` and `cascadeFraction` normalize by $N - 1$, adding many isolated/unrelated ADRs reduces the relative fraction of existing hubs.

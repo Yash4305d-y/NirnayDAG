@@ -213,12 +213,13 @@ affects:
 * Windows backslashes (`\\`) in input file paths are normalized to `/` before matching.
 * Non-array `affects` values or non-string entries emit parse warnings without crashing.
 
-### Dependency Edge Kinds (Hard vs. Soft)
+### Edge Kinds (Dependency, Succession, Soft)
 
-NirnayDAG distinguishes structural architectural dependencies from informational cross-references:
+NirnayDAG distinguishes structural dependencies, decision succession, and informational cross-references:
 
-* **Hard edges** (`frontmatter:depends_on`, `frontmatter:supersedes`, or an explicit `Supersedes ADR-XXXX` status line): used for DAG validation, cycle detection, topological ordering, blast radius, and risk scoring.
-* **Soft edges** (relative Markdown links and `[ADR-XXXX]` ID tokens found in the document body): tracked separately as informational references (`alsoReferencedBy` / `mutualReferences`) and do **not** cause cycle errors or inflate blast radius unless `--include-soft` (`includeSoft: true`) is requested.
+* **Dependency edges (`hard`)** (`frontmatter:depends_on` and aliases `depends-on`, `dependencies`, `requires`): drive DAG validation, topological ordering, blast radius, cascade depth, risk scoring, `why` upstream constraints, and `accepted-depends-on-deprecated`.
+* **Succession edges (`succession`)** (`frontmatter:supersedes`, `frontmatter:superseded-by`, status prose `Superseded by` / `Supersedes` / `Replaced by`, and KEP `replaces` / `superseded-by`): participate in cycle detection (a succession cycle fails validation) and succession lint rules (`superseded-without-successor`, `broken-supersedes`), and appear as `supersedes` and `supersededBy` in `blast`, `why`, `lint --json`, and the PR report. They do **not** add to cascade, depth, or risk.
+* **Soft edges (`soft`)** (relative Markdown links, `[ADR-XXXX]` ID tokens in the document body, and KEP `see-also`): tracked separately as informational references (`alsoReferencedBy` / `mutualReferences`) and do **not** cause cycle errors or inflate blast radius unless `--include-soft` (`includeSoft: true`) is requested.
 
 ### Relative Link Resolution & Classification
 
@@ -300,10 +301,10 @@ npx nirnay-dag lint ./docs/adr --json
 ```
 
 Built-in rules:
-- `accepted-depends-on-deprecated` (`error`): an `accepted` decision has a hard dependency on a `deprecated` or `superseded` one.
+- `accepted-depends-on-deprecated` (`error`): an `accepted` decision has a `depends_on` dependency on a `deprecated` or `superseded` one (succession and soft edges do not trigger this rule).
 - `superseded-without-successor` (`warn`): a decision is marked `superseded` without any `superseded-by` or incoming `supersedes` target.
-- `broken-supersedes` (`error`): a `supersedes` or `superseded-by` target does not exist.
-- `orphan` (`info`): a decision with no incoming or outgoing edges (never fails CI).
+- `broken-supersedes` (`warn`): a `supersedes` or `superseded-by` target does not exist.
+- `orphan` (`info`): a decision with no incoming or outgoing edges (dependency, succession, or soft; never fails CI).
 - `affects-no-match` (`warn`): an `affects:` glob matches zero files in the repository (discovered via `git ls-files`, falling back to a filesystem walk ignoring `node_modules` and `.git`).
 - `deprecated-governs-code` (`warn`): a `deprecated` or `superseded` decision still matches existing repository files via `affects:`.
 
@@ -314,7 +315,7 @@ Status-dependent rules skip nodes whose status was defaulted (no explicit `statu
   "rules": {
     "accepted-depends-on-deprecated": "error",
     "superseded-without-successor": "warn",
-    "broken-supersedes": "error",
+    "broken-supersedes": "warn",
     "orphan": "off",
     "affects-no-match": "warn",
     "deprecated-governs-code": "warn"
@@ -354,8 +355,9 @@ npx nirnay-dag blast ADR-0001 ./docs/adr
 
 Output includes:
 
-* **Direct dependents**: Count of decisions directly depending on this ADR (hard edges)
+* **Direct dependents**: Count of decisions directly depending on this ADR (`depends_on` edges)
 * **Also referenced by (soft)**: Decisions that mention this ADR only via body links/tokens
+* **Supersedes / Superseded by**: Succession links declared via `supersedes`, `replaces`, `superseded-by`, or status prose (do not add to cascade, depth, or risk)
 * **Cascade count & list**: Total number and IDs of cascading downstream decisions (pass `--include-soft` to include soft references in blast radius and risk calculation)
 * **Impact hierarchy depth**: Longest path through dependents from this node
 * **Affected systems**: Tag-based system grouping of affected decisions
