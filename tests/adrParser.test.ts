@@ -537,4 +537,60 @@ superseded-by:
     const parsed = parseBatchADRs(files);
     expect(parsed.map((p) => p.frontmatter.status)).toEqual(statuses.map(([, expected]) => expected));
   });
+
+  it('ignores placeholder values, strips wrapping parentheses, and treats wrapped URLs as external in kep.yaml lists', () => {
+    const parsed = parseBatchADRs([
+      {
+        name: 'README.md',
+        filePath: 'sig-api/001-old/README.md',
+        content: '# Old KEP\n',
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'sig-api/001-old/kep.yaml',
+        content: 'title: Old KEP\nkep-number: "001"\nstatus: replaced\n',
+      },
+      {
+        name: 'README.md',
+        filePath: 'sig-api/002-new/README.md',
+        content: '# New KEP\n',
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'sig-api/002-new/kep.yaml',
+        content: [
+          'title: New KEP',
+          'kep-number: "002"',
+          'status: implemented',
+          'replaces:',
+          '  - "N/A"',
+          '  - "none"',
+          '  - "NULL"',
+          '  - "tbd"',
+          '  - "-"',
+          '  - ""',
+          '  - "  "',
+          '  - "(001-old)"',
+          'superseded-by:',
+          '  - "n/a"',
+          '  - "(https://github.com/kubernetes/enhancements/issues/123)"',
+          'see-also:',
+          '  - "None"',
+          '  - "(http://example.com/doc)"',
+        ].join('\n'),
+      },
+    ]);
+
+    const newer = parsed.find((p) => p.frontmatter.id === '002-new')!;
+    expect(newer.frontmatter.supersedes).toEqual(['001-old']);
+    expect(newer.frontmatter.superseded_by).toEqual([]);
+    expect(newer.edges).toEqual([
+      {
+        targetId: '001-old',
+        kind: 'succession',
+        source: 'kep:replaces',
+        rawText: 'replaces: 001-old',
+      },
+    ]);
+  });
 });

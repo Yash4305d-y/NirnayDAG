@@ -627,10 +627,26 @@ function isNotAFileLink(target: string): boolean {
  * parsed ADRs, classifying each as `resolved`, `non-decision`, `outside-scope`,
  * `ambiguous`, `external`, `not-a-file-link`, or `broken`.
  */
+const KEP_PLACEHOLDER_VALUES = new Set(['n/a', 'none', 'null', 'tbd', '-']);
+
+function sanitizeKepListValue(raw: unknown): string | null {
+  if (raw === undefined || raw === null) return null;
+  let val = String(raw).trim();
+  while (val.startsWith('(') && val.endsWith(')') && val.length >= 2) {
+    val = val.slice(1, -1).trim();
+  }
+  if (!val || KEP_PLACEHOLDER_VALUES.has(val.toLowerCase())) {
+    return null;
+  }
+  return val;
+}
+
 function toStringArray(val: unknown): string[] {
   if (val === undefined || val === null) return [];
   const arr = Array.isArray(val) ? val : [val];
-  return arr.map((item) => String(item).trim()).filter(Boolean);
+  return arr
+    .map((item) => sanitizeKepListValue(item))
+    .filter((item): item is string => item !== null);
 }
 
 /**
@@ -687,7 +703,7 @@ export function applyKepMetadata(parsed: ParsedADR, kepYamlContent: string): voi
     fieldName: string
   ) => {
     for (const target of toStringArray(rawList)) {
-      if (/^(?:https?:|mailto:|tel:|ftp:|\/\/|#)/i.test(target)) {
+      if (/^(?:https?:|mailto:|tel:|ftp:|\/\/|#)/i.test(target) || isNotAFileLink(target)) {
         continue;
       }
       if (!existingTargets.has(`${source}:${target}`)) {
