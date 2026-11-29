@@ -113,7 +113,7 @@ Pure frontmatter dependencies.
     expect(parsed.frontmatter.supersedes).toEqual(['ADR-0000']);
     expect(parsed.edges).toEqual([
       { targetId: 'ADR-0001', kind: 'hard', source: 'frontmatter:depends_on', rawText: 'depends_on: ADR-0001' },
-      { targetId: 'ADR-0000', kind: 'hard', source: 'frontmatter:supersedes', rawText: 'supersedes: ADR-0000' },
+      { targetId: 'ADR-0000', kind: 'succession', source: 'frontmatter:supersedes', rawText: 'supersedes: ADR-0000' },
     ]);
   });
 
@@ -132,7 +132,7 @@ Replaces old auth.
     const parsed = parseADRContent(markdown);
     expect(parsed.frontmatter.supersedes).toContain('ADR-0003');
     expect(parsed.edges).toEqual([
-      { targetId: 'ADR-0003', kind: 'hard', source: 'status:supersedes', rawText: 'Supersedes ADR-0003' },
+      { targetId: 'ADR-0003', kind: 'succession', source: 'status:supersedes', rawText: 'Supersedes ADR-0003' },
     ]);
   });
 
@@ -498,11 +498,12 @@ superseded-by:
 
     const replacement = parsed.find((p) => p.frontmatter.id === '200-replacement')!;
     expect(replacement.frontmatter.status).toBe('proposed');
-    expect(replacement.frontmatter.supersedes).toEqual(expect.arrayContaining(['100-base', '150-related']));
+    expect(replacement.frontmatter.supersedes).toEqual(['100-base']);
+    expect(replacement.frontmatter.superseded_by).toEqual(['150-related']);
     expect(replacement.edges).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ targetId: '100-base', kind: 'hard', source: 'kep:replaces' }),
-        expect.objectContaining({ targetId: '150-related', kind: 'hard', source: 'kep:superseded-by' }),
+        expect.objectContaining({ targetId: '100-base', kind: 'succession', source: 'kep:replaces' }),
+        expect.objectContaining({ targetId: '150-related', kind: 'succession', source: 'kep:superseded-by' }),
       ])
     );
     // External URL should not become a broken internal edge

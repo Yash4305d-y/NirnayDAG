@@ -247,13 +247,23 @@ export function parseADRContent(content: string, fallbackId?: string): ParsedADR
     hardTargets.add(supId);
     edges.push({
       targetId: supId,
-      kind: 'hard',
+      kind: 'succession',
       source: 'frontmatter:supersedes',
       rawText: `supersedes: ${supId}`,
     });
   }
 
-  // Explicit "Supersedes ADR-XXXX" status line in body (Hard edge)
+  for (const supById of supersededBy) {
+    hardTargets.add(supById);
+    edges.push({
+      targetId: supById,
+      kind: 'succession',
+      source: 'frontmatter:superseded-by',
+      rawText: `superseded-by: ${supById}`,
+    });
+  }
+
+  // Explicit "Supersedes ADR-XXXX" status line in body (Succession edge)
   if (bodyContent) {
     const statusSupersedesRegex = /^\s*(?:[-*]\s*)?(Supersedes\s+(ADR-[\w-]+))\b/gim;
     let supMatch: RegExpExecArray | null;
@@ -264,7 +274,7 @@ export function parseADRContent(content: string, fallbackId?: string): ParsedADR
         hardTargets.add(targetId);
         edges.push({
           targetId,
-          kind: 'hard',
+          kind: 'succession',
           source: 'status:supersedes',
           rawText: supMatch[1].trim(),
         });
@@ -672,7 +682,7 @@ export function applyKepMetadata(parsed: ParsedADR, kepYamlContent: string): voi
 
   const addKepEdges = (
     rawList: unknown,
-    kind: 'hard' | 'soft',
+    kind: 'succession' | 'soft',
     source: 'kep:replaces' | 'kep:superseded-by' | 'kep:see-also',
     fieldName: string
   ) => {
@@ -689,14 +699,19 @@ export function applyKepMetadata(parsed: ParsedADR, kepYamlContent: string): voi
           rawText: `${fieldName}: ${target}`,
         });
       }
-      if (kind === 'hard') {
+      if (source === 'kep:replaces') {
         supersedesSet.add(target);
+      } else if (source === 'kep:superseded-by') {
+        if (!parsed.frontmatter.superseded_by) parsed.frontmatter.superseded_by = [];
+        if (!parsed.frontmatter.superseded_by.includes(target)) {
+          parsed.frontmatter.superseded_by.push(target);
+        }
       }
     }
   };
 
-  addKepEdges(kepData.replaces, 'hard', 'kep:replaces', 'replaces');
-  addKepEdges(kepData['superseded-by'], 'hard', 'kep:superseded-by', 'superseded-by');
+  addKepEdges(kepData.replaces, 'succession', 'kep:replaces', 'replaces');
+  addKepEdges(kepData['superseded-by'], 'succession', 'kep:superseded-by', 'superseded-by');
   addKepEdges(kepData['see-also'], 'soft', 'kep:see-also', 'see-also');
 
   parsed.edges = edges;
@@ -764,22 +779,31 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
       (e) => e.source !== 'body:link' && e.source !== 'body:id'
     );
     const resolvedSupersedes = new Set<string>();
+    const resolvedSupersededBy = new Set<string>();
     for (const edge of nonLinkEdges) {
       if (edge.source.startsWith('kep:')) {
         const resolved = resolveKepTarget(edge.targetId, pathToId, aliasToAdrs);
         if (resolved && resolved !== adr.frontmatter.id) {
           edge.targetId = resolved;
         }
-        if (edge.kind === 'hard') {
+        if (edge.source === 'kep:replaces') {
           resolvedSupersedes.add(edge.targetId);
+        } else if (edge.source === 'kep:superseded-by') {
+          resolvedSupersededBy.add(edge.targetId);
         }
       }
     }
     if (resolvedSupersedes.size > 0) {
       const existingHardNonKep = (adr.frontmatter.supersedes || []).filter(
-        (s) => !nonLinkEdges.some((e) => e.source.startsWith('kep:') && e.rawText?.endsWith(`: ${s}`))
+        (s) => !nonLinkEdges.some((e) => e.source === 'kep:replaces' && e.rawText?.endsWith(`: ${s}`))
       );
       adr.frontmatter.supersedes = Array.from(new Set([...existingHardNonKep, ...resolvedSupersedes]));
+    }
+    if (resolvedSupersededBy.size > 0) {
+      const existingNonKep = (adr.frontmatter.superseded_by || []).filter(
+        (s) => !nonLinkEdges.some((e) => e.source === 'kep:superseded-by' && e.rawText?.endsWith(`: ${s}`))
+      );
+      adr.frontmatter.superseded_by = Array.from(new Set([...existingNonKep, ...resolvedSupersededBy]));
     }
     const seenTargets = new Set<string>(nonLinkEdges.map((e) => e.targetId));
     const resolvedEdges: ADREdgeRef[] = [...nonLinkEdges];

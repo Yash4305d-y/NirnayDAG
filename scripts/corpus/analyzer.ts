@@ -55,6 +55,7 @@ export interface AnalysisOutcome {
   nodes: number;
   edges: number;
   hardEdges: number;
+  successionEdges: number;
   softEdges: number;
   edgeDensity: number;
   isolatedNodes: number;
@@ -280,6 +281,7 @@ export function analyzeDecisionFiles(
       nodes: 0,
       edges: 0,
       hardEdges: 0,
+      successionEdges: 0,
       softEdges: 0,
       edgeDensity: 0,
       isolatedNodes: 0,
@@ -379,16 +381,25 @@ export function analyzeDecisionFiles(
     const allDeps = engine.getDirectDependencies(id, { includeSoft: true });
     const allDependents = engine.getDirectDependents(id, { includeSoft: true });
     const softDependents = engine.getSoftDependents(id);
+    const supersedes = engine.getSupersedes(id);
+    const supersededBy = engine.getSupersededBy(id);
 
     hardEdgesCount += hardDependents.length;
     softEdgesCount += softDependents.length;
 
-    if (allDeps.length === 0 && allDependents.length === 0 && hardDeps.length === 0) {
+    if (
+      allDeps.length === 0 &&
+      allDependents.length === 0 &&
+      hardDeps.length === 0 &&
+      supersedes.length === 0 &&
+      supersededBy.length === 0
+    ) {
       isolatedNodesCount++;
     }
   }
 
-  const totalEdges = hardEdgesCount + softEdgesCount;
+  const successionEdgesCount = engine.getSuccessionEdgeCount();
+  const totalEdges = hardEdgesCount + successionEdgesCount + softEdgesCount;
   const edgeDensity = nodes > 0 ? Number((totalEdges / nodes).toFixed(3)) : 0;
   const allMissing = [
     ...validationResult.missingDependencies,
@@ -501,6 +512,7 @@ export function analyzeDecisionFiles(
     nodes,
     edges: totalEdges,
     hardEdges: hardEdgesCount,
+    successionEdges: successionEdgesCount,
     softEdges: softEdgesCount,
     edgeDensity,
     isolatedNodes: isolatedNodesCount,

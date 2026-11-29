@@ -144,6 +144,8 @@ program
     const downstreamIds = engine.getBlastRadius(adrId, queryOpts);
     const direct = engine.getDirectDependents(adrId, queryOpts);
     const alsoReferencedBy = includeSoft ? [] : engine.getSoftDependents(adrId);
+    const supersedes = engine.getSupersedes(adrId);
+    const supersededBy = engine.getSupersededBy(adrId);
     const depth = engine.getDepth(adrId, queryOpts);
     const risk = calculateGraphRisk(engine, adrId);
     const affectedSystems = engine.getAffectedSystems(adrId, queryOpts);
@@ -155,6 +157,8 @@ program
         directDependents: direct.length,
         cascadeCount: downstreamIds.length,
         alsoReferencedBy,
+        supersedes,
+        supersededBy,
         depth,
         affectedSystems,
         affectedSystemsCount: Object.keys(affectedSystems).length,
@@ -170,6 +174,8 @@ program
     table.push(['ADR ID', adrId]);
     table.push(['Direct Dependents', direct.length]);
     table.push(['Also Referenced By (soft)', alsoReferencedBy.length]);
+    table.push(['Supersedes', supersedes.length > 0 ? supersedes.join(', ') : 'None']);
+    table.push(['Superseded By', supersededBy.length > 0 ? supersededBy.join(', ') : 'None']);
     table.push(['Cascade Count', downstreamIds.length]);
     table.push(['Max Depth', depth]);
     table.push(['Affected Systems', affectedSystemsSummary]);
@@ -399,6 +405,12 @@ program
             .map((a) => `${a.id} (${a.status})`)
             .join(', ');
           console.log(chalk.gray(`    Upstream constraints: ${ancestorStr}`));
+        }
+        if (dec.supersedes && dec.supersedes.length > 0) {
+          console.log(chalk.gray(`    Supersedes: ${dec.supersedes.join(', ')}`));
+        }
+        if (dec.supersededBy && dec.supersededBy.length > 0) {
+          console.log(chalk.gray(`    Superseded by: ${dec.supersededBy.join(', ')}`));
         }
       }
     }

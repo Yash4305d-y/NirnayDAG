@@ -405,4 +405,36 @@ describe('DAGEngine', () => {
       expect(result.missingSoftReferences).toEqual([{ adrId: 'ADR-001', missingId: 'ADR-999' }]);
     });
   });
+
+  describe('Succession Edges (Phase 6d)', () => {
+    it('detects a succession cycle as a validation error without affecting blast radius', () => {
+      const adrs = [
+        createMockAdr({ id: 'ADR-001', dependencies: [], supersedesList: ['ADR-002'] }),
+        createMockAdr({ id: 'ADR-002', dependencies: [], supersedesList: ['ADR-001'] }),
+      ];
+      const engine = new DAGEngine(adrs);
+      const result = engine.validate();
+      expect(result.isValid).toBe(false);
+      expect(result.hasCycle).toBe(true);
+      expect(result.cyclePath).toBeDefined();
+      expect(result.cyclePath!.length).toBeGreaterThanOrEqual(3);
+      expect(engine.getDirectDependents('ADR-001')).toEqual([]);
+      expect(engine.getBlastRadius('ADR-001')).toEqual([]);
+      expect(engine.getDepth('ADR-001')).toBe(0);
+    });
+
+    it('exposes getSupersedes and getSupersededBy combining explicit and incoming succession', () => {
+      const adrs = [
+        createMockAdr({ id: 'ADR-001', dependencies: [] }),
+        createMockAdr({ id: 'ADR-002', dependencies: [], supersedesList: ['ADR-001'], supersededBy: ['ADR-003'] }),
+        createMockAdr({ id: 'ADR-003', dependencies: [] }),
+      ];
+      const engine = new DAGEngine(adrs);
+      expect(engine.validate().isValid).toBe(true);
+      expect(engine.getSupersededBy('ADR-001')).toEqual(['ADR-002']);
+      expect(engine.getSupersedes('ADR-002')).toEqual(['ADR-001']);
+      expect(engine.getSupersededBy('ADR-002')).toEqual(['ADR-003']);
+      expect(engine.getSupersedes('ADR-003')).toEqual(['ADR-002']);
+    });
+  });
 });

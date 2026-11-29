@@ -161,6 +161,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const deps = engine.getBlastRadius(id, queryOpts);
       const direct = engine.getDirectDependents(id, queryOpts);
       const alsoReferencedBy = includeSoft ? [] : engine.getSoftDependents(id);
+      const supersedes = engine.getSupersedes(id);
+      const supersededBy = engine.getSupersededBy(id);
       const depth = engine.getDepth(id, queryOpts);
       const affectedSystems = engine.getAffectedSystems(id, queryOpts);
       const risk = calculateGraphRisk(engine, id);
@@ -169,6 +171,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           type: 'text', text: JSON.stringify({
             directDependents: direct,
             alsoReferencedBy,
+            supersedes,
+            supersededBy,
             totalCascadingDownstream: deps,
             maxDepth: depth,
             affectedSystems,

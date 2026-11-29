@@ -583,7 +583,8 @@ describe('Corpus Runner & Analyzer Error Handling', () => {
       expect(outcome.filesParsedOK).toBe(4);
       expect(outcome.extractionQuality.realTitleCount).toBe(4);
       expect(outcome.extractionQuality.statusFoundCount).toBe(4);
-      expect(outcome.hardEdges).toBe(2);
+      expect(outcome.hardEdges).toBe(0);
+      expect(outcome.successionEdges).toBe(2);
       expect(outcome.softEdges).toBe(1);
       expect(outcome.brokenLinks).toBe(0);
       expect(outcome.extractionQuality.statusFromKepYamlPercent).toBe(100);

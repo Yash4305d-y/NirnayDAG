@@ -1,11 +1,13 @@
 export type DecisionStatus = 'accepted' | 'proposed' | 'superseded' | 'deprecated';
 
-export type EdgeKind = 'hard' | 'soft';
+export type EdgeKind = 'hard' | 'succession' | 'soft';
 
 export type EdgeSource =
   | 'frontmatter:depends_on'
   | 'frontmatter:supersedes'
+  | 'frontmatter:superseded-by'
   | 'status:supersedes'
+  | 'status:superseded-by'
   | 'kep:replaces'
   | 'kep:superseded-by'
   | 'kep:see-also'

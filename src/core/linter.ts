@@ -36,6 +36,8 @@ export interface LintFinding {
   message: string;
   files: string[];
   nodeId: string;
+  supersedes?: string[];
+  supersededBy?: string[];
 }
 
 export interface LintSummary {
@@ -337,12 +339,16 @@ export function lintArchitecture(
       const hardDependents = engine.getDirectDependents(adr.id, { includeSoft: false });
       const allDeps = engine.getDirectDependencies(adr.id, { includeSoft: true });
       const allDependents = engine.getDirectDependents(adr.id, { includeSoft: true });
+      const supersedes = engine.getSupersedes(adr.id);
+      const supersededBy = engine.getSupersededBy(adr.id);
 
       const hasAnyEdge =
         hardDeps.length > 0 ||
         hardDependents.length > 0 ||
         allDeps.length > 0 ||
-        allDependents.length > 0;
+        allDependents.length > 0 ||
+        supersedes.length > 0 ||
+        supersededBy.length > 0;
 
       if (!hasAnyEdge) {
         findings.push({
@@ -406,6 +412,13 @@ export function lintArchitecture(
   let infos = 0;
 
   for (const f of findings) {
+    const node = adrMap.get(f.nodeId);
+    if (node) {
+      const sup = Array.from(new Set([...getSupersedesTargets(node), ...engine.getSupersedes(node.id)]));
+      const supBy = Array.from(new Set([...(node.supersededBy || []), ...engine.getSupersededBy(node.id)]));
+      if (sup.length > 0) f.supersedes = sup;
+      if (supBy.length > 0) f.supersededBy = supBy;
+    }
     byRule[f.ruleId]++;
     if (f.severity === 'error') errors++;
     else if (f.severity === 'warn') warnings++;
