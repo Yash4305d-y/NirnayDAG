@@ -114,7 +114,8 @@ describe('ADR Lint Rules Engine', () => {
       (f) => f.ruleId === 'broken-supersedes'
     );
     expect(findings).toHaveLength(2);
-    expect(findings.every((f) => f.severity === 'error')).toBe(true);
+    expect(findings.every((f) => f.severity === 'warn')).toBe(true);
+    expect(result.hasErrors).toBe(false);
   });
 
   it('flags orphan as info when a decision has no hard or soft edges at all', () => {

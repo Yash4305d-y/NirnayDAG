@@ -58,7 +58,7 @@ export interface LintResult {
 export const DEFAULT_LINT_RULES: Record<LintRuleId, { enabled: boolean; severity: LintSeverity }> = {
   'accepted-depends-on-deprecated': { enabled: true, severity: 'error' },
   'superseded-without-successor': { enabled: true, severity: 'warn' },
-  'broken-supersedes': { enabled: true, severity: 'error' },
+  'broken-supersedes': { enabled: true, severity: 'warn' },
   orphan: { enabled: true, severity: 'info' },
   'affects-no-match': { enabled: true, severity: 'warn' },
   'deprecated-governs-code': { enabled: true, severity: 'warn' },
