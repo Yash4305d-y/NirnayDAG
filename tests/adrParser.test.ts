@@ -593,4 +593,59 @@ superseded-by:
       },
     ]);
   });
+
+  it('parses prose succession (Superseded by, Supersedes, Replaced by) in status section/line and resolves via alias table', () => {
+    const parsed = parseBatchADRs([
+      {
+        name: 'adr-010-modular-antehandler.md',
+        filePath: 'docs/architecture/adr-010-modular-antehandler.md',
+        content: `# ADR 010: Modular AnteHandler\n\n## Status\n\nSUPERSEDED by ADR-045\n\n## Context\nOld.\n`,
+      },
+      {
+        name: 'adr-045-new.md',
+        filePath: 'docs/architecture/adr-045-new.md',
+        content: `# ADR 045: New\n\n## Status\n\nAccepted\n`,
+      },
+      {
+        name: 'adr-020-replaced.md',
+        filePath: 'docs/architecture/adr-020-replaced.md',
+        content: `# ADR 020: Replaced\n\nStatus: Replaced by ADR-045\n`,
+      },
+      {
+        name: 'adr-050-unresolvable.md',
+        filePath: 'docs/architecture/adr-050-unresolvable.md',
+        content: `# ADR 050: Unresolvable\n\n## Status\n\nSuperseded by ADR-999\n`,
+      },
+    ]);
+
+    const adr010 = parsed.find((p) => p.frontmatter.id === 'adr-010-modular-antehandler')!;
+    expect(adr010.frontmatter.status).toBe('superseded');
+    expect(adr010.frontmatter.superseded_by).toEqual(['adr-045-new']);
+    expect(adr010.edges).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          targetId: 'adr-045-new',
+          kind: 'succession',
+          source: 'status:superseded-by',
+          rawText: 'SUPERSEDED by ADR-045',
+        }),
+      ])
+    );
+
+    const adr020 = parsed.find((p) => p.frontmatter.id === 'adr-020-replaced')!;
+    expect(adr020.frontmatter.superseded_by).toEqual(['adr-045-new']);
+
+    const adr050 = parsed.find((p) => p.frontmatter.id === 'adr-050-unresolvable')!;
+    expect(adr050.frontmatter.superseded_by).toEqual(['ADR-999']);
+    expect(adr050.edges).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          targetId: 'ADR-999',
+          kind: 'succession',
+          source: 'status:superseded-by',
+          rawText: 'Superseded by ADR-999',
+        }),
+      ])
+    );
+  });
 });

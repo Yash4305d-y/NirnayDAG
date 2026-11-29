@@ -263,8 +263,66 @@ export function parseADRContent(content: string, fallbackId?: string): ParsedADR
     });
   }
 
-  // Explicit "Supersedes ADR-XXXX" status line in body (Succession edge)
+  // Explicit prose succession in Status section or Status line (Succession edges)
   if (bodyContent) {
+    const extractProseTarget = (rawTail: string): string => {
+      const trimmed = rawTail.trim().replace(/[.,;]+$/, '').trim();
+      const mdLink = trimmed.match(/^\[([^\]]+)\]\(([^)\r\n]+)\)/);
+      if (mdLink) {
+        const href = mdLink[2].trim();
+        if (!/^(?:https?:|mailto:|tel:|ftp:|\/\/|#)/i.test(href)) {
+          return href;
+        }
+        return mdLink[1].trim();
+      }
+      const bracketId = trimmed.match(/^\[([^\]]+)\]/);
+      if (bracketId) {
+        return bracketId[1].trim();
+      }
+      const idToken = trimmed.match(/^((?:ADR|KEP)[-\s]?\d[\w-]*)/i);
+      if (idToken) {
+        return idToken[1].replace(/\s+/g, '-');
+      }
+      return trimmed;
+    };
+
+    const statusSectionText = extractSection(bodyContent, ['Status']);
+    const statusLineMatch = bodyContent.match(/^[ \t]*(?:[-*]\s*)?(?:\*\*)?Status(?:\*\*)?\s*:\s*(.+)$/im);
+    const statusCandidates = [statusSectionText, statusLineMatch?.[1] ?? ''].filter(Boolean).join('\n');
+
+    if (statusCandidates) {
+      const supByRegex = /(?:^|\s)((?:Superseded|Replaced)\s+by\s+([^\r\n]+))/gim;
+      let m: RegExpExecArray | null;
+      while ((m = supByRegex.exec(statusCandidates)) !== null) {
+        const targetId = extractProseTarget(m[2]);
+        if (targetId && !supersededBy.includes(targetId)) {
+          supersededBy.push(targetId);
+          hardTargets.add(targetId);
+          edges.push({
+            targetId,
+            kind: 'succession',
+            source: 'status:superseded-by',
+            rawText: m[1].trim(),
+          });
+        }
+      }
+
+      const supRegex = /(?:^|\s)(Supersedes\s+([^\r\n]+))/gim;
+      while ((m = supRegex.exec(statusCandidates)) !== null) {
+        const targetId = extractProseTarget(m[2]);
+        if (targetId && !supersedesSet.has(targetId)) {
+          supersedesSet.add(targetId);
+          hardTargets.add(targetId);
+          edges.push({
+            targetId,
+            kind: 'succession',
+            source: 'status:supersedes',
+            rawText: m[1].trim(),
+          });
+        }
+      }
+    }
+
     const statusSupersedesRegex = /^\s*(?:[-*]\s*)?(Supersedes\s+(ADR-[\w-]+))\b/gim;
     let supMatch: RegExpExecArray | null;
     while ((supMatch = statusSupersedesRegex.exec(bodyContent)) !== null) {
@@ -796,6 +854,7 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
     );
     const resolvedSupersedes = new Set<string>();
     const resolvedSupersededBy = new Set<string>();
+    const sourcePathForSuccession = adr.filePath || '';
     for (const edge of nonLinkEdges) {
       if (edge.source.startsWith('kep:')) {
         const resolved = resolveKepTarget(edge.targetId, pathToId, aliasToAdrs);
@@ -805,6 +864,31 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
         if (edge.source === 'kep:replaces') {
           resolvedSupersedes.add(edge.targetId);
         } else if (edge.source === 'kep:superseded-by') {
+          resolvedSupersededBy.add(edge.targetId);
+        }
+      } else if (edge.source === 'status:supersedes' || edge.source === 'status:superseded-by') {
+        let resolved = resolveKepTarget(edge.targetId, pathToId, aliasToAdrs);
+        if (!resolved && sourcePathForSuccession) {
+          const rel = resolveRelativePosixPath(sourcePathForSuccession, edge.targetId).toLowerCase();
+          resolved = pathToId.get(rel) ?? pathToId.get(`${rel}.md`) ?? null;
+        }
+        const prevTarget = edge.targetId;
+        if (resolved && resolved !== adr.frontmatter.id) {
+          edge.targetId = resolved;
+        }
+        if (edge.source === 'status:supersedes') {
+          if (resolved && adr.frontmatter.supersedes) {
+            adr.frontmatter.supersedes = adr.frontmatter.supersedes.map((s) =>
+              s === prevTarget ? resolved! : s
+            );
+          }
+          resolvedSupersedes.add(edge.targetId);
+        } else {
+          if (resolved && adr.frontmatter.superseded_by) {
+            adr.frontmatter.superseded_by = adr.frontmatter.superseded_by.map((s) =>
+              s === prevTarget ? resolved! : s
+            );
+          }
           resolvedSupersededBy.add(edge.targetId);
         }
       }

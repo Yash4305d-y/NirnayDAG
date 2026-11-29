@@ -311,10 +311,14 @@ export function lintArchitecture(
     if (rules['broken-supersedes'].enabled) {
       for (const targetId of getSupersedesTargets(adr)) {
         if (!adrMap.has(targetId)) {
+          const edgeRef = (adr.edgeRefs || []).find(
+            (e) => e.kind === 'succession' && e.targetId === targetId
+          );
+          const rawInfo = edgeRef?.rawText ? ` (${edgeRef.rawText})` : '';
           findings.push({
             ruleId: 'broken-supersedes',
             severity: rules['broken-supersedes'].severity,
-            message: `Decision ${adr.id} declares supersedes target "${targetId}", which does not exist.`,
+            message: `Decision ${adr.id} declares supersedes target "${targetId}"${rawInfo}, which does not exist.`,
             files: [fileLabel],
             nodeId: adr.id,
           });
@@ -322,10 +326,14 @@ export function lintArchitecture(
       }
       for (const successorId of adr.supersededBy || []) {
         if (!adrMap.has(successorId)) {
+          const edgeRef = (adr.edgeRefs || []).find(
+            (e) => e.kind === 'succession' && e.targetId === successorId
+          );
+          const rawInfo = edgeRef?.rawText ? ` (${edgeRef.rawText})` : '';
           findings.push({
             ruleId: 'broken-supersedes',
             severity: rules['broken-supersedes'].severity,
-            message: `Decision ${adr.id} declares superseded-by target "${successorId}", which does not exist.`,
+            message: `Decision ${adr.id} declares superseded-by target "${successorId}"${rawInfo}, which does not exist.`,
             files: [fileLabel],
             nodeId: adr.id,
           });
