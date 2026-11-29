@@ -268,8 +268,8 @@ describe('Path-based link resolution and classification (Phase 2C-1)', () => {
 
     const streaming = parsed.find((p) => p.frontmatter.id === '1558-streaming')!;
     const byRaw = new Map((streaming.links || []).map((l) => [l.rawLinkText, l]));
-    expect(byRaw.get('((https://github.com/kubernetes/enhancements/pull/3731)')?.classification).toBe('external');
-    expect(byRaw.get('((#motivation)')?.classification).toBe('not-a-file-link');
+    expect(byRaw.get('((https://github.com/kubernetes/enhancements/pull/3731))')?.classification).toBe('external');
+    expect(byRaw.get('((#motivation))')?.classification).toBe('not-a-file-link');
     expect(byRaw.get('(277-ephemeral-containers)')).toMatchObject({
       classification: 'resolved',
       resolvedId: '277-ephemeral-containers',
@@ -281,5 +281,58 @@ describe('Path-based link resolution and classification (Phase 2C-1)', () => {
 
     const { validationResult } = validateAndComputeDAG(parsed);
     expect(validationResult.missingSoftReferences).toEqual([]);
+  });
+
+  it('ignores links inside fenced, indented, and inline code while supporting reference links and nested brackets/parens (Phase 6e)', () => {
+    const parsed = parseBatchADRs([
+      {
+        name: 'README.md',
+        filePath: 'keps/sig-node/277-ephemeral-containers/README.md',
+        content: '# Ephemeral Containers\n',
+      },
+      {
+        name: '20190722-Advanced-configurations-with-kubeadm-(Kustomize).md',
+        filePath: 'keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md',
+        content: '# Advanced configurations with kubeadm (Kustomize)\n',
+      },
+      {
+        name: 'README.md',
+        filePath: 'keps/sig-network/4427-relaxed-dns-search-validation/README.md',
+        content: [
+          '# Relaxed DNS Search Validation',
+          '',
+          'Inline regex `[a-z0-9]([-a-z0-9]*[a-z0-9])` and `((KEP)` and `(v1.Recreate, v1.RollingUpdate)` and `[ADR-999]` must not be extracted.',
+          '',
+          '```markdown',
+          'Fenced [fake](./missing-fenced.md) and [ADR-888]',
+          '```',
+          '',
+          '    Indented [fake-indented](./missing-indented.md) and [ADR-777]',
+          '',
+          'Reference link [see ephemeral][ec-ref] and collapsed [adv-ref][].',
+          '',
+          'Nested brackets: p[kg/registry/core/rest/storage_core.go](https://github.com/kubernetes/kubernetes/blob/2ac6a4121f5b2a94acc88d62c07d8ed1cd34ed63/pkg/registry/core/rest/storage_core.go#L96-L103)',
+          '',
+          '[ec-ref]: ../../sig-node/277-ephemeral-containers/README.md',
+          '[adv-ref]: /keps/sig-cluster-lifecycle/kubeadm/20190722-Advanced-configurations-with-kubeadm-(Kustomize).md',
+        ].join('\n'),
+      },
+    ]);
+
+    const kep = parsed.find((p) => p.frontmatter.id === '4427-relaxed-dns-search-validation')!;
+    const links = kep.links || [];
+    const broken = links.filter((l) => l.classification === 'broken');
+    expect(broken).toEqual([]);
+
+    const advNode = parsed.find((p) => p.filePath?.includes('(Kustomize)'))!;
+    const resolvedIds = links.filter((l) => l.classification === 'resolved').map((l) => l.resolvedId);
+    expect(resolvedIds).toContain('277-ephemeral-containers');
+    expect(resolvedIds).toContain(advNode.frontmatter.id);
+    expect(links.some((l) => l.rawLinkText.includes('20190722-Advanced-configurations-with-kubeadm-(Kustomize).md'))).toBe(true);
+
+    const externalUrls = links.filter((l) => l.classification === 'external').map((l) => l.targetPath);
+    expect(externalUrls).toContain(
+      'https://github.com/kubernetes/kubernetes/blob/2ac6a4121f5b2a94acc88d62c07d8ed1cd34ed63/pkg/registry/core/rest/storage_core.go#L96-L103'
+    );
   });
 });

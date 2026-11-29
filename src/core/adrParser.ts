@@ -1,4 +1,5 @@
 import * as yaml from 'js-yaml';
+import { marked, type Token } from 'marked';
 import type {
   ParsedADR,
   ADRFrontmatter,
@@ -888,8 +889,72 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
   }
 
   const fileExists = createFileExistsChecker(options);
-  const mdLinkRegex = /\[[^\]]*\]\(([^)\r\n]+)\)/g;
   const bareIdRegex = /\[(ADR-[\w-]+)\](?!\()/gi;
+
+  const extractMarkdownLinksAndBareIds = (markdownBody: string): { links: string[]; bareIds: string[] } => {
+    const links: string[] = [];
+    const bareIds: string[] = [];
+    const tokens = marked.lexer(markdownBody);
+
+    const visit = (tok: Token): void => {
+      if (tok.type === 'code' || tok.type === 'codespan' || tok.type === 'html') {
+        return;
+      }
+      if (tok.type === 'link') {
+        if (typeof tok.href === 'string' && tok.href.trim().length > 0) {
+          links.push(tok.href);
+        }
+        return;
+      }
+      if (tok.type === 'text') {
+        const textTok = tok as Token & { tokens?: Token[]; text?: string };
+        if (Array.isArray(textTok.tokens) && textTok.tokens.length > 0) {
+          for (const child of textTok.tokens) visit(child);
+        } else if (typeof textTok.text === 'string') {
+          let idMatch: RegExpExecArray | null;
+          bareIdRegex.lastIndex = 0;
+          while ((idMatch = bareIdRegex.exec(textTok.text)) !== null) {
+            bareIds.push(idMatch[1]);
+          }
+        }
+        return;
+      }
+      const anyTok = tok as unknown as {
+        tokens?: Token[];
+        items?: Token[];
+        header?: Array<{ tokens?: Token[] }>;
+        rows?: Array<Array<{ tokens?: Token[] }>>;
+      };
+      if (Array.isArray(anyTok.tokens)) {
+        for (const child of anyTok.tokens) visit(child);
+      }
+      if (Array.isArray(anyTok.items)) {
+        for (const item of anyTok.items) visit(item);
+      }
+      if (Array.isArray(anyTok.header)) {
+        for (const cell of anyTok.header) {
+          if (Array.isArray(cell.tokens)) {
+            for (const child of cell.tokens) visit(child);
+          }
+        }
+      }
+      if (Array.isArray(anyTok.rows)) {
+        for (const row of anyTok.rows) {
+          for (const cell of row) {
+            if (Array.isArray(cell.tokens)) {
+              for (const child of cell.tokens) visit(child);
+            }
+          }
+        }
+      }
+    };
+
+    for (const token of tokens) {
+      visit(token);
+    }
+
+    return { links, bareIds };
+  };
 
   for (const adr of parsedADRs) {
     const nonLinkEdges = (adr.edges || []).filter(
@@ -966,11 +1031,9 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
 
     const body = stripBodyFrontmatter(adr.rawContent || '');
     const sourcePath = adr.filePath || '';
+    const { links: extractedLinks, bareIds: extractedBareIds } = extractMarkdownLinksAndBareIds(body);
 
-    let match: RegExpExecArray | null;
-    mdLinkRegex.lastIndex = 0;
-    while ((match = mdLinkRegex.exec(body)) !== null) {
-      const rawInner = match[1];
+    for (const rawInner of extractedLinks) {
       const rawLinkText = `(${rawInner})`;
       const targetWithFragment = parseLinkTarget(rawInner);
 
@@ -1075,11 +1138,8 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
     }
 
     // Resolve bare [ADR-XXX] ID mentions via alias table
-    let idMatch: RegExpExecArray | null;
-    bareIdRegex.lastIndex = 0;
-    while ((idMatch = bareIdRegex.exec(body)) !== null) {
-      const token = idMatch[1];
-      const rawLinkText = idMatch[0];
+    for (const token of extractedBareIds) {
+      const rawLinkText = `[${token}]`;
       const resolution = resolveAliasToken(token, aliasToAdrs);
 
       if (resolution.status === 'resolved') {
