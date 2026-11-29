@@ -2,7 +2,7 @@
 
 All notable changes to NirnayDAG are documented in this file based on the project's git history.
 
-## [3.0.0] - YYYY-MM-DD
+## [3.0.0] - 2026-11-30
 
 ### Breaking Changes
 - **Lint exit codes (`broken-supersedes` default severity)**: `DEFAULT_LINT_RULES['broken-supersedes'].severity` changed from `'error'` to `'warn'`, so `ndag lint` exits `0` instead of `1` when `broken-supersedes` is the only finding. *Migration:* Set `"rules": { "broken-supersedes": { "enabled": true, "severity": "error" } }` in `.nirnayrc.json` to restore failing exit codes.
