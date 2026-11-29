@@ -153,7 +153,7 @@ NirnayDAG's parser and DAG engine were run against **${summary.totalReposAnalyze
 - **Total Graph Nodes:** ${summary.totalNodes} (${summary.totalUniqueIds} unique IDs; ${summary.totalDuplicateIds} files with initial ID collisions before disambiguation)
 - **Total Active Graph Edges:** ${summary.totalEdges} (${summary.totalHardEdges} dependency, ${summary.totalSuccessionEdges ?? 0} succession, ${summary.totalSoftEdges} soft)${summary.totalHardEdges === 0 ? ' — **no repository in the corpus declares machine-readable `depends_on` dependencies**' : ''}
 - **Total Isolated Nodes:** ${totalIsolated}
-- **Unresolved References (Broken Links):** ${summary.totalBrokenLinks} (unvalidated)
+- **Unresolved References (Broken Links):** ${summary.totalBrokenLinks} (unvalidated)${summary.totalUnresolvableProseLinks ? ` · **Unresolvable Prose References:** ${summary.totalUnresolvableProseLinks} (reported separately, excluded from broken links)` : ''}
 - **Repositories with Hard Cycles:** ${summary.totalCyclesDetected}
 - **Soft Mutual References:** ${summary.totalMutualReferences} pair(s) (informational, non-failing)
 

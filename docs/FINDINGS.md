@@ -1,6 +1,6 @@
 # NirnayDAG Corpus Benchmark Findings (Phase 2A.2 + 2B)
 
-> Benchmark Executed: 2026-11-29T09:37:52.446Z  
+> Benchmark Executed: 2026-11-29T09:48:18.639Z  
 > Runner Version: `1.0.0-phase6c`  
 > Scope: Hard vs. Soft dependency edge classification and Data-Integrity Fixes across pinned open-source decision-record commits.
 
@@ -14,8 +14,8 @@ NirnayDAG's parser and DAG engine were run against **7 open-source repositories*
 - **Parsed OK:** 1538 (100%) — *see definition below*
 - **Total Graph Nodes:** 1538 (1538 unique IDs; 2 files with initial ID collisions before disambiguation)
 - **Total Active Graph Edges:** 435 (0 dependency, 12 succession, 423 soft) — **no repository in the corpus declares machine-readable `depends_on` dependencies**
-- **Total Isolated Nodes:** 1118
-- **Unresolved References (Broken Links):** 100 (unvalidated)
+- **Total Isolated Nodes:** 1120
+- **Unresolved References (Broken Links):** 97 (unvalidated) · **Unresolvable Prose References:** 2 (reported separately, excluded from broken links)
 - **Repositories with Hard Cycles:** 0
 - **Soft Mutual References:** 35 pair(s) (informational, non-failing)
 
@@ -34,7 +34,7 @@ In Phase 2A.1, `kubernetes/enhancements` had 708 markdown files, 689 of which we
 | [backstage/backstage](https://github.com/backstage/backstage.git) | `b3ed969` | `madr` | Apache-2.0 | 17 | 2 | 15 | 17 → 15 | 0 / 0 / 4 | 1 | None | 4 / 0 / 1 / 0 / 0 | 0 → 0 | 100% | 100% / 0% / 0% / 0% / 0% | 0% | 0% / 0% / 0% / 0% |
 | [adr/madr](https://github.com/adr/madr.git) | `ba75bb1` | `madr` | MIT | 21 | 2 | 19 | 21 → 19 | 0 / 0 / 3 | 1 | None | 3 / 4 / 0 / 0 / 0 | 0 → 0 | 100% | 0% / 100% / 0% / 0% / 0% | 10.5% | 5.3% / 0% / 5.3% / 0% |
 | [rust-lang/rfcs](https://github.com/rust-lang/rfcs.git) | `f43d578` | `rfc` | MIT / Apache-2.0 | 654 | 9 | 645 | 654 → 645 | 0 / 0 / 8 | 0 | None | 9 / 5 / 0 / 0 / 8 | 21 → 8 | 75.3% | 0.2% / 6% / 69.1% / 0% / 24.7% | 0% | 0% / 0% / 0% / 0% |
-| [kubernetes/enhancements](https://github.com/kubernetes/enhancements.git) | `cac930c` | `kep` | Apache-2.0 | 708 | 7 | 701 | 708 → 701 | 0 / 10 / 345 | 25 | None | 112 / 308 / 0 / 0 / 91 | 51 → 91 | 98.7% | 0% / 1.3% / 0% / 97.4% / 1.3% | 97% | 0% / 0% / 0% / 97% |
+| [kubernetes/enhancements](https://github.com/kubernetes/enhancements.git) | `cac930c` | `kep` | Apache-2.0 | 708 | 7 | 701 | 708 → 701 | 0 / 10 / 345 | 25 | None | 112 / 308 / 0 / 0 / 88 | 51 → 88 | 98.7% | 0% / 1.3% / 0% / 97.4% / 1.3% | 97% | 0% / 0% / 0% / 97% |
 | [cosmos/cosmos-sdk](https://github.com/cosmos/cosmos-sdk.git) | `06a0152` | `adr` | Apache-2.0 | 65 | 3 | 62 | 65 → 62 | 0 / 2 / 39 | 4 | None | 88 / 0 / 5 / 0 / 1 | 1 → 1 | 100% | 0% / 100% / 0% / 0% / 0% | 95.2% | 0% / 95.2% / 0% / 0% |
 | [JabRef/jabref](https://github.com/JabRef/jabref.git) | `d058450` | `madr` | MIT | 88 | 2 | 86 | 88 → 86 | 0 / 0 / 20 | 4 | None | 34 / 6 / 10 / 0 / 0 | 0 → 0 | 100% | 3.5% / 96.5% / 0% / 0% / 0% | 9.3% | 9.3% / 0% / 0% / 0% |
 | [alphagov/govuk-design-system-architecture](https://github.com/alphagov/govuk-design-system-architecture.git) | `89854bd` | `nygard` | MIT | 12 | 2 | 10 | 12 → 10 | 0 / 0 / 4 | 0 | None | 5 / 0 / 0 / 0 / 0 | 0 → 0 | 100% | 0% / 100% / 0% / 0% / 0% | 100% | 0% / 0% / 100% / 0% |
@@ -70,7 +70,7 @@ In Phase 2A.1, `kubernetes/enhancements` had 708 markdown files, 689 of which we
 | **backstage/backstage** | 4 | 0 | 1 | 0 | 0 | 4 → 4 | 0 → 0 |
 | **adr/madr** | 3 | 4 | 0 | 0 | 0 | 4 → 3 | 0 → 0 |
 | **rust-lang/rfcs** | 9 | 5 | 0 | 0 | 8 | 12 → 8 | 21 → 8 |
-| **kubernetes/enhancements** | 112 | 308 | 0 | 0 | 91 | 216 → 355 | 51 → 91 |
+| **kubernetes/enhancements** | 112 | 308 | 0 | 0 | 88 | 216 → 355 | 51 → 88 |
 | **cosmos/cosmos-sdk** | 88 | 0 | 5 | 0 | 1 | 88 → 41 | 1 → 1 |
 | **JabRef/jabref** | 34 | 6 | 10 | 0 | 0 | 25 → 20 | 0 → 0 |
 | **alphagov/govuk-design-system-architecture** | 5 | 0 | 0 | 0 | 0 | 4 → 4 | 0 → 0 |
@@ -89,11 +89,11 @@ In Phase 2A.1, `kubernetes/enhancements` had 708 markdown files, 689 of which we
 | **backstage/backstage** | 0 | 0 | 0 | 10 | 10 |
 | **adr/madr** | 0 | 0 | 0 | 16 | 16 |
 | **rust-lang/rfcs** | 0 | 0 | 0 | 624 | 624 |
-| **kubernetes/enhancements** | 0 | 3 | 12 | 373 | 388 |
+| **kubernetes/enhancements** | 0 | 3 | 12 | 375 | 390 |
 | **cosmos/cosmos-sdk** | 0 | 0 | 0 | 29 | 29 |
 | **JabRef/jabref** | 0 | 1 | 0 | 62 | 63 |
 | **alphagov/govuk-design-system-architecture** | 0 | 0 | 1 | 4 | 5 |
-| **Total** | **0** | **4** | **13** | **1118** | **1135** |
+| **Total** | **0** | **4** | **13** | **1120** | **1137** |
 
 *Notes:*
 - Status-dependent rules (`accepted-depends-on-deprecated`, `superseded-without-successor`) skip nodes whose status is defaulted (no explicit `status`, `stage`, or `state` in frontmatter).
@@ -117,10 +117,10 @@ No unhandled parse failures were recorded across the analyzed files.
 
 
 ### Graph Connectivity & Isolated Nodes
-- Across the 7 repositories, measured edge density ranges from **0.012** to **0.661** edges per node, with **1118** of **1538** nodes having zero incoming and zero outgoing edges.
+- Across the 7 repositories, measured edge density ranges from **0.012** to **0.661** edges per node, with **1120** of **1538** nodes having zero incoming and zero outgoing edges.
 
 ### Unresolved References (Broken Links)
-- **100** dependency targets could not be matched to any parsed node ID in the same repository. Samples (up to 10 per repository, with source file path and raw link text) are recorded in `results/evidence.json`.
+- **97** dependency targets could not be matched to any parsed node ID in the same repository. Samples (up to 10 per repository, with source file path and raw link text) are recorded in `results/evidence.json`.
 
 ### Hard Cycles vs. Soft Mutual References
 - The DAG engine flagged **0** repository(ies) with hard circular dependencies and **35** soft mutual reference pair(s) (see-also body links recorded in `results/evidence.json`).
@@ -144,7 +144,7 @@ Review the raw evidence in `results/evidence.json` and check off each item once 
 
 ### Broken Link Samples
 - [ ] **rust-lang/rfcs** — Review sample of 8 of 8 broken link(s) in `results/evidence.json`
-- [ ] **kubernetes/enhancements** — Review sample of 10 of 91 broken link(s) in `results/evidence.json`
+- [ ] **kubernetes/enhancements** — Review sample of 10 of 88 broken link(s) in `results/evidence.json`
 - [ ] **cosmos/cosmos-sdk** — Review sample of 1 of 1 broken link(s) in `results/evidence.json`
 
 ---

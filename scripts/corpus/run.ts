@@ -357,6 +357,7 @@ export async function runCorpusBenchmark(): Promise<CorpusBenchmarkReport> {
   const totalAmbiguousLinks = results.reduce((acc, r) => acc + (r.ambiguousLinks ?? 0), 0);
   const totalExternalLinks = results.reduce((acc, r) => acc + (r.externalLinks ?? 0), 0);
   const totalNotAFileLinks = results.reduce((acc, r) => acc + (r.notAFileLinks ?? 0), 0);
+  const totalUnresolvableProseLinks = results.reduce((acc, r) => acc + (r.unresolvableProseLinks ?? 0), 0);
   const totalBrokenLinks = results.reduce((acc, r) => acc + r.brokenLinks, 0);
   const totalCyclesDetected = results.filter((r) => r.cyclesFound).length;
   const totalMutualReferences = results.reduce((acc, r) => acc + r.mutualReferencesCount, 0);
@@ -425,6 +426,7 @@ export async function runCorpusBenchmark(): Promise<CorpusBenchmarkReport> {
       totalAmbiguousLinks,
       totalExternalLinks,
       totalNotAFileLinks,
+      totalUnresolvableProseLinks,
       totalBrokenLinks,
       totalCyclesDetected,
       totalMutualReferences,

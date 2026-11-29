@@ -69,6 +69,7 @@ export interface AnalysisOutcome {
   ambiguousLinks: number;
   externalLinks: number;
   notAFileLinks: number;
+  unresolvableProseLinks: number;
   brokenLinks: number;
   missingDependencies: Array<{ adrId: string; missingId: string }>;
   lintSummary: RepoLintSummary;
@@ -294,6 +295,7 @@ export function analyzeDecisionFiles(
       ambiguousLinks: 0,
       externalLinks: 0,
       notAFileLinks: 0,
+      unresolvableProseLinks: 0,
       brokenLinks: 0,
       missingDependencies: [],
       lintSummary: {
@@ -326,6 +328,7 @@ export function analyzeDecisionFiles(
   let ambiguousLinks = 0;
   let externalLinks = 0;
   let notAFileLinks = 0;
+  let unresolvableProseLinks = 0;
   const adrById = new Map<string, ParsedADR>();
 
   for (const adr of parsedADRs) {
@@ -341,6 +344,7 @@ export function analyzeDecisionFiles(
       else if (link.classification === 'ambiguous') ambiguousLinks++;
       else if (link.classification === 'external') externalLinks++;
       else if (link.classification === 'not-a-file-link') notAFileLinks++;
+      else if (link.classification === 'unresolvable-prose') unresolvableProseLinks++;
     }
   }
 
@@ -526,6 +530,7 @@ export function analyzeDecisionFiles(
     ambiguousLinks,
     externalLinks,
     notAFileLinks,
+    unresolvableProseLinks,
     brokenLinks,
     missingDependencies: allMissing,
     lintSummary: lintResult.summary,

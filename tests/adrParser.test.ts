@@ -648,4 +648,65 @@ superseded-by:
       ])
     );
   });
+
+  it('ignores extended placeholder set (with quotes/backticks/em-dash) and classifies prose values as unresolvable-prose', () => {
+    const parsed = parseBatchADRs([
+      {
+        name: 'README.md',
+        filePath: 'sig-api/100-target/README.md',
+        content: '# Target KEP\n',
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'sig-api/100-target/kep.yaml',
+        content: 'title: Target KEP\nkep-number: "100"\nstatus: implemented\n',
+      },
+      {
+        name: 'README.md',
+        filePath: 'sig-api/200-test/README.md',
+        content: '# Test KEP\n',
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'sig-api/200-test/kep.yaml',
+        content: [
+          'title: Test KEP',
+          'kep-number: "200"',
+          'status: implementable',
+          'replaces:',
+          '  - "TODO"',
+          '  - "`tbd`"',
+          '  - "\'N/A\'"',
+          '  - "na"',
+          '  - "None"',
+          '  - "NULL"',
+          '  - "nil"',
+          '  - "Unknown"',
+          '  - "-"',
+          '  - "\u2014"',
+          '  - "?"',
+          '  - "To Be Determined"',
+          'see-also:',
+          '  - "`todo`"',
+          '  - "KEP 0008"',
+          '  - "see earlier design notes"',
+          '  - "100-target"',
+        ].join('\n'),
+      },
+    ]);
+
+    const testKep = parsed.find((p) => p.frontmatter.id === '200-test')!;
+    expect(testKep.frontmatter.supersedes).toEqual([]);
+    expect(testKep.edges).toEqual([
+      {
+        targetId: '100-target',
+        kind: 'soft',
+        source: 'kep:see-also',
+        rawText: 'see-also: 100-target',
+      },
+    ]);
+    const proseLinks = (testKep.links || []).filter((l) => l.classification === 'unresolvable-prose');
+    expect(proseLinks.map((l) => l.targetPath)).toEqual(['KEP 0008', 'see earlier design notes']);
+    expect((testKep.links || []).filter((l) => l.classification === 'broken')).toEqual([]);
+  });
 });

@@ -688,14 +688,38 @@ function isNotAFileLink(target: string): boolean {
  * parsed ADRs, classifying each as `resolved`, `non-decision`, `outside-scope`,
  * `ambiguous`, `external`, `not-a-file-link`, or `broken`.
  */
-const KEP_PLACEHOLDER_VALUES = new Set(['n/a', 'none', 'null', 'tbd', '-']);
+const KEP_PLACEHOLDER_VALUES = new Set([
+  'todo',
+  'tbd',
+  'n/a',
+  'na',
+  'none',
+  'null',
+  'nil',
+  'unknown',
+  '-',
+  '\u2014',
+  '?',
+  'to be determined',
+]);
 
 function sanitizeKepListValue(raw: unknown): string | null {
   if (raw === undefined || raw === null) return null;
   let val = String(raw).trim();
-  while (val.startsWith('(') && val.endsWith(')') && val.length >= 2) {
-    val = val.slice(1, -1).trim();
-  }
+  let prev: string;
+  do {
+    prev = val;
+    val = val.trim();
+    if (
+      (val.startsWith('"') && val.endsWith('"') && val.length >= 2) ||
+      (val.startsWith("'") && val.endsWith("'") && val.length >= 2) ||
+      (val.startsWith('`') && val.endsWith('`') && val.length >= 2) ||
+      (val.startsWith('(') && val.endsWith(')') && val.length >= 2)
+    ) {
+      val = val.slice(1, -1).trim();
+    }
+  } while (val !== prev);
+
   const mdLink = val.match(/^\[[^\]]*\]\(([^)\r\n]+)\)$/);
   if (mdLink) {
     val = mdLink[1].trim();
@@ -706,6 +730,16 @@ function sanitizeKepListValue(raw: unknown): string | null {
     return null;
   }
   return val;
+}
+
+function isProseReference(target: string): boolean {
+  const trimmed = target.trim();
+  if (!trimmed) return false;
+  // Contains whitespace and does not look like a relative file path with extension
+  if (/\s/.test(trimmed) && !/\.(?:md|mdx|markdown|yaml|yml|go|ts|js|py|rs|proto)$/i.test(trimmed)) {
+    return true;
+  }
+  return false;
 }
 
 function toStringArray(val: unknown): string[] {
@@ -861,6 +895,8 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
     const nonLinkEdges = (adr.edges || []).filter(
       (e) => e.source !== 'body:link' && e.source !== 'body:id'
     );
+    const keptNonLinkEdges: ADREdgeRef[] = [];
+    const classifiedLinks: ClassifiedLink[] = [];
     const resolvedSupersedes = new Set<string>();
     const resolvedSupersededBy = new Set<string>();
     const sourcePathForSuccession = adr.filePath || '';
@@ -869,12 +905,20 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
         const resolved = resolveKepTarget(edge.targetId, pathToId, aliasToAdrs);
         if (resolved && resolved !== adr.frontmatter.id) {
           edge.targetId = resolved;
+        } else if (edge.source === 'kep:see-also' && isProseReference(edge.targetId)) {
+          classifiedLinks.push({
+            rawLinkText: edge.rawText || edge.targetId,
+            targetPath: edge.targetId,
+            classification: 'unresolvable-prose',
+          });
+          continue;
         }
         if (edge.source === 'kep:replaces') {
           resolvedSupersedes.add(edge.targetId);
         } else if (edge.source === 'kep:superseded-by') {
           resolvedSupersededBy.add(edge.targetId);
         }
+        keptNonLinkEdges.push(edge);
       } else if (edge.source === 'status:supersedes' || edge.source === 'status:superseded-by') {
         let resolved = resolveKepTarget(edge.targetId, pathToId, aliasToAdrs);
         if (!resolved && sourcePathForSuccession) {
@@ -900,6 +944,9 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
           }
           resolvedSupersededBy.add(edge.targetId);
         }
+        keptNonLinkEdges.push(edge);
+      } else {
+        keptNonLinkEdges.push(edge);
       }
     }
     if (resolvedSupersedes.size > 0) {
@@ -914,9 +961,8 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
       );
       adr.frontmatter.superseded_by = Array.from(new Set([...existingNonKep, ...resolvedSupersededBy]));
     }
-    const seenTargets = new Set<string>(nonLinkEdges.map((e) => e.targetId));
-    const resolvedEdges: ADREdgeRef[] = [...nonLinkEdges];
-    const classifiedLinks: ClassifiedLink[] = [];
+    const seenTargets = new Set<string>(keptNonLinkEdges.map((e) => e.targetId));
+    const resolvedEdges: ADREdgeRef[] = [...keptNonLinkEdges];
 
     const body = stripBodyFrontmatter(adr.rawContent || '');
     const sourcePath = adr.filePath || '';

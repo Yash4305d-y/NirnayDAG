@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-29T09:37:52.446Z",
+  "timestamp": "2026-11-29T09:48:18.639Z",
   "runnerVersion": "1.0.0-phase6c",
   "lintFindingsByRule": {
     "accepted-depends-on-deprecated": [],
@@ -1131,12 +1131,6 @@
           "rawLinkText": "see-also: /keps/sig-api-machinery/0006-apply.md"
         },
         {
-          "sourceId": "1152-less-object-serializations",
-          "sourceFile": "keps/sig-api-machinery/1152-less-object-serializations/README.md",
-          "missingId": "TODO",
-          "rawLinkText": "see-also: TODO"
-        },
-        {
           "sourceId": "1904-efficient-watch-resumption",
           "sourceFile": "keps/sig-api-machinery/1904-efficient-watch-resumption/README.md",
           "missingId": "/keps/sig-api-machinery/20191210-consistent-reads-from-cache.md",
@@ -1171,6 +1165,12 @@
           "sourceFile": "keps/sig-api-machinery/2335-vanilla-crd-openapi-subset-structural-schemas/README.md",
           "missingId": "/keps/sig-api-machinery/20180415-crds-to-ga.md",
           "rawLinkText": "see-also: /keps/sig-api-machinery/20180415-crds-to-ga.md"
+        },
+        {
+          "sourceId": "3716-admission-webhook-match-conditions",
+          "sourceFile": "keps/sig-api-machinery/3716-admission-webhook-match-conditions/README.md",
+          "missingId": "pkg/apis/admission/types.go",
+          "rawLinkText": "(/pkg/apis/admission/types.go#AdmissionRequest)"
         }
       ],
       "lintFindings": {
