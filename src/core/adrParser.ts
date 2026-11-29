@@ -751,6 +751,16 @@ function toStringArray(val: unknown): string[] {
     .filter((item): item is string => item !== null);
 }
 
+function isKepPathOrId(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (trimmed.includes('/')) return true;
+  if (/\.(?:md|mdx|markdown|ya?ml)$/i.test(trimmed)) return true;
+  if (/^kep[-\s_]*\d+/i.test(trimmed)) return true;
+  if (/^\d+(?:[-_][a-z0-9._-]+)*$/i.test(trimmed)) return true;
+  return false;
+}
+
 /**
  * Applies metadata from a sibling `kep.yaml` file onto a parsed KEP README.
  */
@@ -806,6 +816,18 @@ export function applyKepMetadata(parsed: ParsedADR, kepYamlContent: string): voi
   ) => {
     for (const target of toStringArray(rawList)) {
       if (/^(?:https?:|mailto:|tel:|ftp:|\/\/|#)/i.test(target) || isNotAFileLink(target)) {
+        continue;
+      }
+      if ((source === 'kep:replaces' || source === 'kep:superseded-by') && !isKepPathOrId(target)) {
+        const rawLinkText = `${fieldName}: ${target}`;
+        if (!parsed.links) parsed.links = [];
+        if (!parsed.links.some((l) => l.classification === 'non-kep-value' && l.rawLinkText === rawLinkText)) {
+          parsed.links.push({
+            rawLinkText,
+            targetPath: target,
+            classification: 'non-kep-value',
+          });
+        }
         continue;
       }
       if (!existingTargets.has(`${source}:${target}`)) {
@@ -961,7 +983,9 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
       (e) => e.source !== 'body:link' && e.source !== 'body:id'
     );
     const keptNonLinkEdges: ADREdgeRef[] = [];
-    const classifiedLinks: ClassifiedLink[] = [];
+    const classifiedLinks: ClassifiedLink[] = (adr.links || []).filter(
+      (l) => l.classification === 'non-kep-value'
+    );
     const resolvedSupersedes = new Set<string>();
     const resolvedSupersededBy = new Set<string>();
     const sourcePathForSuccession = adr.filePath || '';

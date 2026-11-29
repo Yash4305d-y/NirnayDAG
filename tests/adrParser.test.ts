@@ -709,4 +709,36 @@ superseded-by:
     expect(proseLinks.map((l) => l.targetPath)).toEqual(['KEP 0008', 'see earlier design notes']);
     expect((testKep.links || []).filter((l) => l.classification === 'broken')).toEqual([]);
   });
+
+  it('classifies non-KEP replaces/superseded-by values (e.g. kinflate) as non-kep-value and excludes them from broken-supersedes (Phase 6e)', () => {
+    const parsed = parseBatchADRs([
+      {
+        name: 'README.md',
+        filePath: 'keps/sig-cli/2377-Kustomize/README.md',
+        content: '# Kustomize\n',
+      },
+      {
+        name: 'kep.yaml',
+        filePath: 'keps/sig-cli/2377-Kustomize/kep.yaml',
+        content: [
+          'title: Kustomize',
+          'kep-number: "2377"',
+          'status: implemented',
+          'replaces:',
+          '  - "kinflate" # Old name for kustomize',
+          '  - "0008-kustomize.md"',
+          'superseded-by:',
+          '  - "future-cli-tool"',
+        ].join('\n'),
+      },
+    ]);
+
+    const kustomize = parsed.find((p) => p.frontmatter.id === '2377-Kustomize')!;
+    expect(kustomize.frontmatter.supersedes).toEqual(['0008-kustomize.md']);
+    expect(kustomize.frontmatter.superseded_by ?? []).toEqual([]);
+
+    const nonKep = (kustomize.links || []).filter((l) => l.classification === 'non-kep-value');
+    expect(nonKep.map((l) => l.targetPath)).toEqual(['kinflate', 'future-cli-tool']);
+    expect(kustomize.edges?.some((e) => e.targetId === 'kinflate' || e.targetId === 'future-cli-tool')).toBe(false);
+  });
 });

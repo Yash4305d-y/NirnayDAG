@@ -102,6 +102,7 @@ export type LinkClassification =
   | 'external'
   | 'not-a-file-link'
   | 'unresolvable-prose'
+  | 'non-kep-value'
   | 'broken';
 
 export interface ClassifiedLink {
