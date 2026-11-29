@@ -583,6 +583,9 @@ function stripBodyFrontmatter(rawContent: string): string {
 
 function parseLinkTarget(rawInner: string): string {
   let inner = rawInner.trim();
+  while (inner.startsWith('(')) {
+    inner = inner.slice(1).trim();
+  }
   if (inner.startsWith('<')) {
     const closeIdx = inner.indexOf('>');
     if (closeIdx > 0) {
@@ -632,13 +635,13 @@ function resolveAliasToken(
   token: string,
   aliasToAdrs: Map<string, Set<ParsedADR>>
 ): { status: 'resolved'; resolvedId: string } | { status: 'ambiguous' } | { status: 'broken' } {
-  const lower = token.trim().toLowerCase();
+  const lower = token.trim().toLowerCase().replace(/^(adr|kep)\s+(\d+)$/i, '$1-$2');
   let matches = aliasToAdrs.get(lower);
 
   if (!matches) {
-    const numMatch = lower.match(/^adr[-_]?(\d+)$/i);
+    const numMatch = lower.match(/^(adr|kep)[-_]?(\d+)$/i);
     if (numMatch) {
-      const unpadded = `adr-${parseInt(numMatch[1], 10)}`;
+      const unpadded = `${numMatch[1].toLowerCase()}-${parseInt(numMatch[2], 10)}`;
       matches = aliasToAdrs.get(unpadded);
     }
   }
@@ -691,6 +694,12 @@ function sanitizeKepListValue(raw: unknown): string | null {
   if (raw === undefined || raw === null) return null;
   let val = String(raw).trim();
   while (val.startsWith('(') && val.endsWith(')') && val.length >= 2) {
+    val = val.slice(1, -1).trim();
+  }
+  const mdLink = val.match(/^\[[^\]]*\]\(([^)\r\n]+)\)$/);
+  if (mdLink) {
+    val = mdLink[1].trim();
+  } else if (val.startsWith('[') && val.endsWith(']') && !val.includes('](')) {
     val = val.slice(1, -1).trim();
   }
   if (!val || KEP_PLACEHOLDER_VALUES.has(val.toLowerCase())) {
@@ -957,7 +966,15 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
         pathToId.get(`${lower}.mdx`) ??
         pathToId.get(`${lower}.markdown`) ??
         pathToId.get(`${trimmedDir}/readme.md`) ??
-        pathToId.get(`${trimmedDir}/index.md`);
+        pathToId.get(`${trimmedDir}/index.md`) ??
+        (!cleanTarget.includes('/')
+          ? (() => {
+              const aliasRes = resolveAliasToken(cleanTarget, aliasToAdrs);
+              return aliasRes.status === 'resolved' ? aliasRes.resolvedId : undefined;
+            })()
+          : /^\/?keps\//i.test(cleanTarget)
+            ? (resolveKepTarget(cleanTarget, pathToId, aliasToAdrs) ?? undefined)
+            : undefined);
 
       if (resolvedId) {
         classifiedLinks.push({
