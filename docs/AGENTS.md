@@ -8,13 +8,23 @@ Connect NirnayDAG to your AI coding agent via the Model Context Protocol (MCP) s
 
 ## Quick Start
 
+### Fastest Startup (Recommended): Global Install
+Installing globally avoids `npx` download/resolution overhead (~1.6s startup vs ~13–20s on a cold `npx` cache):
+
+```bash
+npm install -g nirnay-dag
+```
+
+Then configure your agent to run `"command": "ndag"` with `"args": ["mcp"]` (or on Windows in JSON configs: `"command": "cmd"`, `"args": ["/c", "ndag", "mcp"]`).
+
+### Zero-Install (`npx`)
 1. Generate the configuration for your agent (auto-detects your ADR folder):
 
 ```bash
 npx -y nirnay-dag init --agent <claude-code|antigravity|cursor|claude-desktop>
 ```
 
-Add `--write` to merge `nirnay-dag` into your config file (creates a `.bak` backup, prints a diff, and asks for confirmation unless `--yes` is passed).
+Add `--write` to merge `nirnay-dag` into your config file (creates a `.bak` backup, prints a diff with `env`/`headers` values redacted, and asks for confirmation unless `--yes` is passed).
 
 2. Verify your setup before opening your editor:
 
@@ -29,13 +39,19 @@ npx -y nirnay-dag doctor
 ### 1. Claude Code *(untested in real client)*
 Official documentation: [Claude Code MCP Docs](https://code.claude.com/docs/en/mcp)
 
+Claude Code sets `CLAUDE_PROJECT_DIR` automatically, so if your ADRs are in a standard folder (`docs/adr`, `docs/adrs`, `docs/decisions`, `adr`, `adrs`, `doc/adr`, `architecture/decisions`, or `decisions`), you can omit `ADR_DIR` for a portable config:
+
 - **macOS / Linux:**
 ```bash
-claude mcp add --env ADR_DIR=/absolute/path/to/docs/adr --transport stdio nirnay-dag -- npx -y nirnay-dag mcp
+claude mcp add --transport stdio nirnay-dag -- npx -y nirnay-dag mcp
 ```
 - **Windows (PowerShell / CMD):**
 ```powershell
-claude mcp add --env ADR_DIR=C:\absolute\path\to\docs\adr --transport stdio nirnay-dag -- cmd /c npx -y nirnay-dag mcp
+claude mcp add --transport stdio nirnay-dag -- cmd /c npx -y nirnay-dag mcp
+```
+- **Custom ADR path (quote paths with spaces):**
+```bash
+claude mcp add --env "ADR_DIR=/absolute/path/to/my adrs" --transport stdio nirnay-dag -- npx -y nirnay-dag mcp
 ```
 - Or generate `.mcp.json` at your repository root with `ndag init --agent claude-code --write`.
 
@@ -112,12 +128,13 @@ After connecting NirnayDAG and restarting your client (if required), paste this 
 ## Troubleshooting
 
 ### Startup Timeout (`MCP_TIMEOUT`)
-On a cold `npx` cache, downloading `nirnay-dag` and its runtime dependencies can take ~13–20s (depending on network speed). If your client times out waiting for the MCP `initialize` response:
+On a cold `npx` cache, downloading `nirnay-dag` and its runtime dependencies takes ~13–20s (warm `npx` cache: ~3.2s; global `ndag` install: ~1.6s). If your client times out waiting for the MCP `initialize` response:
+- **Install globally (recommended):** Run `npm install -g nirnay-dag` and use `"command": "ndag"`, `"args": ["mcp"]` (no `npx` overhead).
 - **Claude Code:** Increase `MCP_TIMEOUT` (in milliseconds), e.g.:
   ```bash
   MCP_TIMEOUT=120000 claude
   ```
-- **Warm the cache or install globally:** Run `npm install -g nirnay-dag` and point `"command"` to `nirnay-dag` (or run `npx -y nirnay-dag doctor` once before launching your IDE).
+- **Warm the `npx` cache:** Run `npx -y nirnay-dag doctor` once before launching your IDE.
 
 ### Windows `npx` Fails with `ENOENT`
 On Windows, `npx` is a `.cmd` shim (`npx.cmd`). Spawning `"command": "npx"` directly without a shell fails with `spawn npx ENOENT`. Use:
