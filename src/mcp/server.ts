@@ -12,7 +12,13 @@ import type { ParsedADR } from '../core/types.js';
 
 const server = new Server(
   { name: "nirnay-dag-mcp", version: "1.0.0" },
-  { capabilities: { tools: {}, resources: {} } }
+  {
+    capabilities: { tools: {}, resources: {} },
+    instructions:
+      "NirnayDAG tracks Architecture Decision Records (ADRs) as a dependency DAG. " +
+      "Before editing a file, call get_adrs_for_files to check governing architectural constraints. " +
+      "Before changing or deprecating a decision, call query_blast_radius to inspect downstream impact.",
+  }
 );
 
 function loadAdrs(): { adrs: ParsedADR[]; adrDir: string | null; rootDir: string; missingMessage?: string } {
@@ -47,7 +53,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: [
       {
         name: 'list_adrs',
-        description: 'List Architecture Decision Records (ADRs).',
+        description: 'List Architecture Decision Records (ADRs). Use when orienting yourself in a repository or discovering existing decisions by status or tag.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -58,7 +64,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: 'get_adr_context',
-        description: 'Get full Markdown details including Context, Decision, Consequences, and Deciders.',
+        description: 'Get full Markdown details including Context, Decision, Consequences, and Deciders. Use after identifying a relevant ADR ID to read its rationale and constraints.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -69,7 +75,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: 'query_blast_radius',
-        description: 'Query downstream cascading dependencies for an ADR.',
+        description: 'Query downstream cascading dependencies for an ADR. Call before changing or deprecating a decision to see which ADRs and systems are affected.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -81,7 +87,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: 'validate_architecture',
-        description: 'Validate the DAG for cycles and retrieve topological order.',
+        description: 'Validate the DAG for cycles and retrieve topological order. Use after adding, editing, or linking ADRs to verify the decision graph is acyclic.',
         inputSchema: {
           type: 'object',
           properties: {}
@@ -89,7 +95,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: 'lint_architecture',
-        description: 'Run ADR lint rules (accepted-depends-on-deprecated, superseded-without-successor, broken-supersedes, orphan, affects-no-match, deprecated-governs-code).',
+        description: 'Run ADR lint rules (accepted-depends-on-deprecated, superseded-without-successor, broken-supersedes, orphan, affects-no-match, deprecated-governs-code). Use when auditing ADR health or after modifying ADR metadata.',
         inputSchema: {
           type: 'object',
           properties: {}
@@ -97,7 +103,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: 'get_adrs_for_files',
-        description: 'Get architectural decisions (and their upstream hard-dependency ancestors) governing the given repo-relative file paths.',
+        description: 'Get architectural decisions (and their upstream hard-dependency ancestors) governing the given repo-relative file paths. Call before editing a file to check constraints that apply to it.',
         inputSchema: {
           type: 'object',
           properties: {
