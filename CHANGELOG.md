@@ -2,6 +2,19 @@
 
 All notable changes to NirnayDAG are documented in this file based on the project's git history.
 
+## [3.1.0] - 2026-11-30
+
+### Added
+- **Terminal table fitting & `--compact` mode**: Added `createFittedTable` (`process.stdout.columns`, defaulting to `100` when not a TTY) with word-wrapping across `ndag blast` and `ndag lint`, plus `ndag blast --compact` for `key: value` output.
+- **Zero-config ADR directory discovery**: Added `resolveAdrDirectory` (`explicit arg` > `ADR_DIR` > `CLAUDE_PROJECT_DIR` [MCP] > `cwd`) auto-discovering `docs/adr`, `docs/adrs`, `docs/decisions`, `adr`, `adrs`, `doc/adr`, `architecture/decisions`, and `decisions`. When no ADR directory is found, the MCP server starts cleanly and every tool returns searched paths and `ADR_DIR` setup instructions.
+- **`ndag init` command**: Generates MCP configs for `claude-code`, `antigravity`, `cursor`, and `claude-desktop` (using `cmd /c npx` on Windows, omitting `ADR_DIR` for Claude Code when auto-discoverable, quoting paths with spaces, and supporting `--write` with `.bak` backup, secret-redacted diff, and confirmation / `--yes`).
+- **`ndag doctor [dir]` command**: Checks Node.js `>= 20`, ADR directory discovery, ADR count parsed, DAG integrity (`WARN` on cycles or duplicate IDs), and performs an MCP stdio `initialize` + `tools/list` handshake.
+- **Agent setup documentation & CI smoke test**: Added `docs/AGENTS.md` (per-client setup, global `ndag` install option, cold/warm start benchmarks, troubleshooting, and rules snippet) and extended `.github/workflows/ci.yml` install smoke tests to cover `ndag init`, `ndag doctor`, and the MCP handshake.
+
+### Changed
+- **MCP server instructions & tool descriptions**: Added usage timing guidance to `Server` instructions and all 6 MCP tool descriptions (e.g. calling `get_adrs_for_files` before editing files and `query_blast_radius` before changing/deprecating decisions) with `inputSchema`s unchanged.
+- **Runtime dependency slimming**: Moved 11 bundled UI/unused packages (`@xyflow/react`, `clsx`, `framer-motion`, `html-to-image`, `lucide-react`, `ora`, `prompts`, `react-dom`, `reactflow`, `tailwind-merge`, `zustand`) from `dependencies` to `devDependencies`, reducing `--omit=dev` install size from 94.71 MB (277 packages) to 33.27 MB (188 packages).
+
 ## [3.0.0] - 2026-11-30
 
 ### Breaking Changes
