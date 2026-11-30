@@ -17,6 +17,7 @@ import { formatMissingAdrDirMessage, resolveAdrDirectory } from '../core/adrDisc
 import { startServer } from '../server/serve.js';
 import { runInteractiveSession } from './interactive.js';
 import { runInitCommand } from './init.js';
+import { runDoctorCommand } from './doctor.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -483,6 +484,16 @@ program
       console.error(chalk.red(err.message));
       process.exit(1);
     }
+  });
+
+// 10. doctor
+program
+  .command('doctor [dir]')
+  .description('Run environment, ADR corpus, DAG integrity, and MCP handshake diagnostics')
+  .option('-d, --dir <path>', 'Directory containing ADR markdown files')
+  .action(async (positionalDir, options) => {
+    const { allPassed } = await runDoctorCommand(options.dir || positionalDir);
+    process.exit(allPassed ? 0 : 1);
   });
 
 program.parse(process.argv);
