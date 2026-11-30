@@ -1,125 +1,111 @@
 # NirnayDAG
 
-Turns Markdown Architecture Decision Records (ADRs) into a dependency graph so you can detect cycles, compute blast radius, lint rules, map decisions to files, and expose architecture context over MCP.
+An Architecture Decision Record (ADR) is a short Markdown note explaining an important technical choice your team made, like picking a database or messaging pattern. NirnayDAG turns those Markdown files into a dependency graph so you can catch circular dependencies, see what breaks before changing a decision, lint lifecycle rules, map decisions to code files, and query architecture context over MCP.
 
 [![npm version](https://img.shields.io/npm/v/nirnay-dag)](https://www.npmjs.com/package/nirnay-dag)
 [![CI](https://github.com/Yash4305d-y/NirnayDAG/actions/workflows/ci.yml/badge.svg)](https://github.com/Yash4305d-y/NirnayDAG/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-Try it now against your own ADR folder (or clone this repo to try the built-in `./docs/adr` and `./sample-adrs` examples, which are not bundled in the npm package):
+> *Screenshot / GIF placeholder: add `docs/demo.gif` here once recorded.*
 
-```bash
-# Against your own ADR directory:
-npx nirnay-dag validate ./path/to/your-adrs
-
-# Or clone this repository to run on the included ADRs:
-git clone https://github.com/Yash4305d-y/NirnayDAG.git && cd NirnayDAG
-npx nirnay-dag validate ./docs/adr
-npx nirnay-dag blast ADR-0001 ./docs/adr
-npx nirnay-dag serve ./docs/adr --open
+```markdown
+<!-- adrs/0001-use-postgresql.md -->
+---
+id: ADR-0001
+title: Use PostgreSQL
+status: accepted
+---
 ```
 
-## Why
+```markdown
+<!-- adrs/0002-add-reporting-service.md -->
+---
+id: ADR-0002
+title: Add reporting service
+status: accepted
+depends_on:
+  - ADR-0001
+---
+```
 
-Architecture Decision Records are usually plain Markdown documents, not queryable data. Because dependencies live in prose or unvalidated headers, teams cannot reliably ask "what breaks if we change this decision?" or "which decisions govern this file?" before editing code or reviewing a pull request. NirnayDAG parses Markdown ADRs into a Directed Acyclic Graph (DAG) so those checks run locally, in CI, and inside AI coding assistants.
+```text
+$ npx nirnay-dag blast ADR-0001 ./adrs
+Direct Dependents: 1 | Cascade Count: 1 | Risk Score: 66.5/100 (High)
+Cascading Impacts:
+ - ADR-0002
+```
 
-## Features
+## Try It in 60 Seconds
 
-> **Examples folder:** [./sample-adrs](./sample-adrs) contains 6 sample ADRs, including `0006-cycle-test-case.md` to demonstrate cycle detection (`ADR-0004 -> ADR-0006 -> ADR-0004`) and `0005-legacy-auth-system.md` as an orphan decision.
-
-### `validate` — Check for cycles, missing dependencies, and duplicate IDs
+Requires **Node.js 20+**. Create an `adrs/` folder with the two Markdown files above, then validate the graph and check blast radius:
 
 ```bash
-npx nirnay-dag validate ./docs/adr
+npx nirnay-dag validate ./adrs
+npx nirnay-dag blast ADR-0001 ./adrs
 ```
 
 ```text
 ✅ Architecture DAG validated successfully.
-   - Total ADRs: 3
+   - Total ADRs: 2
    - Root Decisions: 1
    - Zero Cycles: Verified
 ```
 
-Pass `--strict-refs --strict` to fail on soft mutual references between body links.
+Install globally if you want the short `ndag` command: `npm i -g nirnay-dag`.
 
-### `blast` — Measure downstream impact and risk score
+## Core Concepts
+
+- **Hard edge:** A machine-readable `depends_on` link in YAML frontmatter that represents a direct architectural dependency.
+- **Succession edge:** A `supersedes`, `superseded-by`, KEP `replaces`, or `Superseded by` status link tracking which decision replaced another.
+- **Soft edge:** A Markdown body link, bare `[ADR-XXX]` mention, or KEP `see-also` reference that shows prose context without creating a hard dependency.
+- **Blast radius:** The set of downstream decisions that transitively depend on a given decision via hard edges (or soft edges with `--include-soft`).
+- **Orphan:** A decision with no incoming or outgoing hard, succession, or soft edges.
+- **Risk score:** A 0–100 topological score combining direct dependents, cascade fraction, depth, and betweenness centrality ([docs/RISK_MODEL.md](docs/RISK_MODEL.md)). The score is relative to graph size, so even a 2- or 3-decision graph can score `High`.
+
+## Commands & Examples
+
+Built-in examples live in [./docs/adr](./docs/adr), [./sample-adrs](./sample-adrs), and [./examples/lint-demo](./examples/lint-demo). In a fresh clone of this repository, build first (`npm ci && npm run build`) and run `node dist/cli.js ...` (or `npx nirnay-dag ...` once built).
+
+### `validate` — Catch cycles and duplicate IDs
 
 ```bash
-npx nirnay-dag blast ADR-0001 ./docs/adr
+node dist/cli.js validate ./sample-adrs
 ```
 
 ```text
-ADR ID                    │ ADR-0001
-Direct Dependents         │ 2
-Also Referenced By (soft) │ 0
-Supersedes                │ None
-Superseded By             │ None
-Cascade Count             │ 2
-Max Depth                 │ 1
-Affected Systems          │ untagged (2)
-Risk Score                │ 66.5/100 (High)
-
-Cascading Impacts:
- - ADR-0002
- - ADR-0003
+❌ Architecture DAG validation failed.
+   Circular Dependency Detected!
+   Cycle Path: ADR-0004 -> ADR-0006 -> ADR-0004
 ```
 
-Pass `--include-soft` to include body-link references in the traversal. The 0–100 risk score is a documented topological heuristic computed from hard edges only; see [docs/RISK_MODEL.md](docs/RISK_MODEL.md).
+Exits with code `1` on cycles or duplicate IDs. Pass `--strict-refs --strict` to also fail on mutual soft references.
 
 ### `lint` — Enforce architecture lifecycle rules
 
 ```bash
-npx nirnay-dag lint ./sample-adrs
+node dist/cli.js lint ./examples/lint-demo
 ```
 
 ```text
-Severity │ Rule   │ Files                      │ Message
-info     │ orphan │ 0005-legacy-auth-system.md │ Decision ADR-0005 has no incoming or outgoing edges (orphan).
+Severity │ Rule                           │ Files                                │ Message
+error    │ accepted-depends-on-deprecated │ 0002-api-layer.md, 0001-legacy-db.md │ Accepted decision ADR-0002 has a hard dependency on deprecated decision ADR-0001.
 
-Summary: 0 error(s), 0 warning(s), 1 info(s)
+Summary: 1 error(s), 0 warning(s), 0 info(s)
 ```
 
-Built-in rules: `accepted-depends-on-deprecated`, `superseded-without-successor`, `broken-supersedes`, `orphan`, `affects-no-match`, and `deprecated-governs-code`.
+Exits with code `1` when any rule has severity `error`. Built-in rules: `accepted-depends-on-deprecated`, `superseded-without-successor`, `broken-supersedes`, `orphan`, `affects-no-match`, and `deprecated-governs-code`.
 
-### `why` — Map repo files to governing ADRs
+### `why`, `serve`, and `report`
 
-```bash
-npx nirnay-dag why src/core/dagEngine.ts ./docs/adr
-```
-
-```text
-src/core/dagEngine.ts
-  ADR-0001 — Choose Kahn's Topological Sort and Dagre for Graph Engine [accepted] (glob: src/core/dagEngine.ts)
-```
-
-### `serve` — Interactive web graph UI
-
-```bash
-npx nirnay-dag serve ./docs/adr --open
-```
-
-```text
-🚀 NirnayDAG server running at http://127.0.0.1:5173
-📁 Serving ADRs from: <repo>/docs/adr
-```
-
-Binds to `127.0.0.1` (loopback only) and serves a React Flow + Dagre graph canvas.
-
-### `report` — Generate a PR Markdown summary
-
-```bash
-npx nirnay-dag report ./docs/adr
-```
-
-```text
-Successfully wrote PR blast radius summary to <repo>/nirnay-pr-summary.md
-```
-
-Writes `nirnay-pr-summary.md` with DAG status, per-ADR risk table, downstream dependents, `affects` matches, and lint results.
+- `ndag why <file> [dir]` — Maps a source file to governing ADRs via `affects` globs:
+  ```bash
+  node dist/cli.js why src/core/dagEngine.ts ./docs/adr
+  # ADR-0001 — Choose Kahn's Topological Sort and Dagre for Graph Engine [accepted] (glob: src/core/dagEngine.ts)
+  ```
+- `ndag serve [dir] --open` — Starts an interactive React Flow + Dagre graph UI on `http://127.0.0.1:5173` (loopback only).
+- `ndag report [dir]` — Writes `nirnay-pr-summary.md` with DAG status, per-ADR risk, downstream dependents, `affects` matches, and lint results.
 
 ### MCP server — Query architecture from AI assistants
-
-Add to your Antigravity, Claude Desktop, or Cursor MCP configuration:
 
 ```json
 {
@@ -128,72 +114,46 @@ Add to your Antigravity, Claude Desktop, or Cursor MCP configuration:
       "command": "npx",
       "args": ["-y", "nirnay-dag", "mcp"],
       "env": {
-        "ADR_DIR": "./docs/adr"
+        "ADR_DIR": "/abs/path/to/your-repo/docs/adr"
       }
     }
   }
 }
 ```
 
-Exposes 6 stdio tools: `list_adrs`, `get_adr_context`, `query_blast_radius`, `validate_architecture`, `lint_architecture`, and `get_adrs_for_files`. See [docs/ANTIGRAVITY_SETUP.md](docs/ANTIGRAVITY_SETUP.md) for workspace setup.
+Use an absolute path for `ADR_DIR`—relative paths resolve against the MCP client's working directory and are unreliable. Exposes 6 stdio tools: `list_adrs`, `get_adr_context`, `query_blast_radius`, `validate_architecture`, `lint_architecture`, and `get_adrs_for_files`. See [docs/ANTIGRAVITY_SETUP.md](docs/ANTIGRAVITY_SETUP.md).
 
-## Frontmatter Reference & Formats
+## Use It in CI
 
-NirnayDAG parses Markdown files (`*.md`, `*.mdx`) across MADR, Nygard, RFC, and KEP Markdown directory layouts (`README.md` / `index.md` derive fallback IDs from their parent directory).
+Add a minimal GitHub Actions step to fail pull requests when a circular dependency or duplicate ADR ID is introduced:
 
-```markdown
----
-id: ADR-0002
-title: Event-Driven Message Broker
-status: accepted        # proposed | accepted | deprecated | superseded
-depends_on:
-  - ADR-0001
-supersedes: []
-tags:
-  - messaging
-affects:
-  - "src/events/**"
----
+```yaml
+name: ADR Check
+on: [pull_request]
+jobs:
+  validate-adrs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npx nirnay-dag validate ./docs/adr
 ```
-
-**Honest limits:**
-- Sibling `kep.yaml` files are parsed alongside KEP `README.md` files (with flow-collection normalization / line fallback for `deficient indentation`; 2 files in `kubernetes/enhancements` trigger a single-line warning and recover via fallback).
-- Hard dependency edges require `depends_on` in YAML frontmatter. Succession edges come from `supersedes` / `superseded-by` frontmatter, `Superseded by` / `Supersedes` / `Replaced by` status prose, or KEP `replaces` / `superseded-by`. Body Markdown links (extracted via `marked`), `[ADR-XXX]` tokens, and KEP `see-also` are tracked as **soft** references.
-- `.nirnayrc.json` supports `rules` overrides (enable/disable and `error`/`warn`/`info` severity) as well as `include` and `exclude` globs.
 
 ## Tested on Real Repositories
 
-Evaluated against 7 pinned open-source repositories (1,565 files found; 1,538 decision nodes after excluding 27 template/index files); exact figures from [results/corpus-results.json](results/corpus-results.json) and [docs/FINDINGS.md](docs/FINDINGS.md):
+We ran NirnayDAG across 7 pinned open-source repositories ([results/corpus-results.json](results/corpus-results.json), [docs/FINDINGS.md](docs/FINDINGS.md)):
 
-| Repository | Decision Nodes | Status Found % | Title Found % |
-| :--- | :---: | :---: | :---: |
-| `backstage/backstage` | 15 | 0% | 100% |
-| `adr/madr` | 19 | 10.5% | 100% |
-| `rust-lang/rfcs` | 645 | 0% | 75.3% |
-| `kubernetes/enhancements` | 701 | 97.3% | 98.7% |
-| `cosmos/cosmos-sdk` | 62 | 95.2% | 100% |
-| `JabRef/jabref` | 86 | 9.3% | 100% |
-| `alphagov/govuk-design-system-architecture` | 10 | 100% | 100% |
+- **Scale & coverage:** 1,565 Markdown files found, **1,538** decision nodes after excluding 27 template/index files (`450` active edges, `1,104` isolated nodes).
+- **Zero machine-readable dependencies:** None of the 7 repositories declared `depends_on` edges (`0` hard dependency edges, `12` succession edges, `438` soft body/KEP references).
+- **Real parser bugs caught:** Benchmarking surfaced duplicate `README.md` IDs overwriting each other in KEP directories and regex-extracted prose/code-block links that only looked like dependencies—both now fixed and tested.
 
-What the benchmark found:
-- **Duplicate ID collisions:** 2 files collided before relative-path disambiguation.
-- **Link classification:** Across 1,538 decision nodes, NirnayDAG found 297 resolved links, 14 non-decision links, 17 outside-scope links, and 98 unresolved link targets (targets absent from the shallow/pinned git tree at the evaluated commit, with 2 unresolvable prose references and 1 non-KEP `replaces` value reported separately). Switching from regex link extraction to `marked.lexer()` extracted reference-style links (`[text][ref]`) while skipping code blocks/inline code: total soft edges increased `423 -> 438` (`rust-lang/rfcs` `8 -> 20`, `kubernetes/enhancements` `345 -> 349`, `adr/madr` `3 -> 2`), and `kubernetes/enhancements` unresolved link targets increased `88 -> 90` from newly extracted reference-style links whose targets are absent in the pinned shallow tree.
-- **Zero `depends_on` edges:** All 7 repositories had `0` hard `depends_on` edges, `12` succession edges, and `438` soft edges, leaving 1,104 of 1,538 nodes isolated.
+## Honest Limits
 
-## How It Works
-
-```mermaid
-flowchart LR
-  Files["Markdown ADRs"] --> Parser["ADR Parser (YAML + Body Links)"]
-  Parser --> Engine["Graph Engine (Kahn's + Closure)"]
-  Engine --> Rules["Lint Rules, Risk v2 & Affects"]
-  Rules --> Interfaces["CLI / Web UI / PR Report / MCP"]
-```
-
-Architecture decisions for NirnayDAG itself live in [docs/adr/](docs/adr/):
-- [0001-dag-graph-engine.md](docs/adr/0001-dag-graph-engine.md)
-- [0002-mcp-assistant-protocol.md](docs/adr/0002-mcp-assistant-protocol.md)
-- [0003-hybrid-ingestion-strategy.md](docs/adr/0003-hybrid-ingestion-strategy.md)
+- Hard dependency edges require `depends_on` in YAML frontmatter (no NLP inference from prose).
+- Sibling `kep.yaml` files are parsed alongside KEP `README.md` files; 2 `kep.yaml` files in `kubernetes/enhancements` with column-0 flow-sequence closing brackets trigger a single-line warning and recover via line fallback.
+- `.nirnayrc.json` supports `rules` overrides (`enabled`, `severity`) plus `include` and `exclude` globs (templates like `**/template*` are excluded by default).
 
 ## Development
 
@@ -204,8 +164,4 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs TypeScript type-checking, Oxlint, Vite + tsup builds, and Vitest. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [LICENSE](LICENSE) (MIT).
