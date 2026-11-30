@@ -132,6 +132,8 @@ Then try these prompts in your connected AI agent:
 - `"I want to change how payment retries work in src/payments/retry.ts. Before editing anything, check which architecture decisions govern it and what would be affected"`
 - `"What about src/legacy-sessions/?"`
 
+![NirnayDAG Serve UI](https://raw.githubusercontent.com/Yash4305d-y/NirnayDAG/main/docs/ui-demo.gif)
+
 ## Reference
 
 - [CLI Reference](docs/CLI.md) — every command, flag, exit code, and `--json` output shape
