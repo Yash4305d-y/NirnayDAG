@@ -1,0 +1,27 @@
+{
+  "name": "nirnay-dag-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion hero GIF and MP4 demo for NirnayDAG",
+  "scripts": {
+    "demo:capture": "node scripts/capture.mjs",
+    "demo:verify": "node scripts/capture.mjs --verify",
+    "demo:studio": "npx remotion studio src/index.ts",
+    "demo:render:gif": "npx remotion render src/index.ts TerminalDemo ../docs/hero.gif --codec=gif --every-nth-frame=3 --scale=0.75",
+    "demo:render:mp4": "npx remotion render src/index.ts TerminalDemo ../docs/hero.mp4",
+    "demo:stills": "npx remotion render src/index.ts TerminalDemo out/stills --frames=110,245,330 --image-format=png",
+    "demo:render": "npm run demo:verify && npm run demo:render:gif && npm run demo:render:mp4"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.547",
+    "@remotion/google-fonts": "^4.0.547",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547"
+  }
+}
