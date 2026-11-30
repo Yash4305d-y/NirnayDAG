@@ -2,7 +2,7 @@
 
 Connect NirnayDAG to your AI coding agent via the Model Context Protocol (MCP) so the agent can check governing Architecture Decision Records (ADRs) before editing files and inspect blast radius before changing or deprecating decisions.
 
-> **Note on third-party clients:** All MCP client configurations below are derived from each client's official documentation and verified via `ndag init` and in-process MCP stdio handshake tests. **None of the third-party desktop/IDE clients below have been tested end-to-end inside the real client UI.**
+> **Support status:** **Google Antigravity** has been tested end-to-end by the author. **Claude Code**, **Cursor**, and **Claude Desktop** configurations below are **config verified against docs, not tested by the author** (verified via `ndag init` and in-process MCP stdio handshake tests).
 
 ---
 
@@ -36,7 +36,7 @@ npx -y nirnay-dag doctor
 
 ## Setup by Verified Client
 
-### 1. Claude Code *(untested in real client)*
+### 1. Claude Code *(config verified against docs, not tested by the author)*
 Official documentation: [Claude Code MCP Docs](https://code.claude.com/docs/en/mcp)
 
 Claude Code sets `CLAUDE_PROJECT_DIR` automatically, so if your ADRs are in a standard folder (`docs/adr`, `docs/adrs`, `docs/decisions`, `adr`, `adrs`, `doc/adr`, `architecture/decisions`, or `decisions`), you can omit `ADR_DIR` for a portable config:
@@ -55,7 +55,7 @@ claude mcp add --env "ADR_DIR=/absolute/path/to/my adrs" --transport stdio nirna
 ```
 - Or generate `.mcp.json` at your repository root with `ndag init --agent claude-code --write`.
 
-### 2. Google Antigravity *(untested in real client)*
+### 2. Google Antigravity *(tested end-to-end)*
 Config file: `~/.gemini/config/mcp_config.json`
 
 ```json
@@ -73,7 +73,7 @@ Config file: `~/.gemini/config/mcp_config.json`
 ```
 *(On Windows, use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "nirnay-dag", "mcp"]`.)*
 
-### 3. Cursor *(untested in real client)*
+### 3. Cursor *(config verified against docs, not tested by the author)*
 Official documentation: [Cursor MCP Docs](https://docs.cursor.com/context/model-context-protocol)
 
 Project-scoped config in `.cursor/mcp.json` (or global `~/.cursor/mcp.json`):
@@ -93,7 +93,7 @@ Project-scoped config in `.cursor/mcp.json` (or global `~/.cursor/mcp.json`):
 }
 ```
 
-### 4. Claude Desktop *(untested in real client)*
+### 4. Claude Desktop *(config verified against docs, not tested by the author)*
 Official documentation: [Model Context Protocol Local Servers](https://modelcontextprotocol.io/)
 
 Config file location:
