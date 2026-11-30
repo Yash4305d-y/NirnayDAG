@@ -14,7 +14,7 @@
     "demo:render:ui": "npx remotion render src/index.ts UIDemo ../docs/ui-demo.gif --codec=gif --every-nth-frame=3 && npx remotion render src/index.ts UIDemo ../docs/ui-demo.mp4",
     "demo:render:agent": "npx remotion render src/index.ts AgentDemo ../docs/agent-demo.gif --codec=gif --every-nth-frame=3 && npx remotion render src/index.ts AgentDemo ../docs/agent-demo.mp4",
     "demo:stills:ui": "npx remotion render src/index.ts UIDemo out/stills-ui --frames=100,200,390 --image-format=png",
-    "demo:stills:agent": "npx remotion render src/index.ts AgentDemo out/stills-agent --frames=120,310,630 --image-format=png"
+    "demo:stills:agent": "npx remotion render src/index.ts AgentDemo out/stills-agent --frames=95,210,420 --image-format=png"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
