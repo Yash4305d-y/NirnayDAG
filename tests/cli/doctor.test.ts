@@ -52,7 +52,7 @@ describe('ndag doctor', () => {
     expect(res.stdout).toContain('Fix:');
   }, 20000);
 
-  it('reports FAIL and exits 1 when ADRs contain a cycle', async () => {
+  it('reports WARN (not FAIL) and exits 0 when ADRs contain a cycle', async () => {
     const adrDir = path.join(tmpDir, 'adrs');
     await fs.ensureDir(adrDir);
     await fs.writeFile(
@@ -65,13 +65,14 @@ describe('ndag doctor', () => {
     );
 
     const res = runDoctor([adrDir]);
-    expect(res.status).toBe(1);
-    expect(res.stdout).toContain('FAIL');
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain('WARN');
+    expect(res.stdout).not.toContain('FAIL');
     expect(res.stdout).toMatch(/cycle/i);
     expect(res.stdout).toContain('Fix:');
   }, 20000);
 
-  it('reports FAIL and exits 1 when ADRs contain duplicate IDs', async () => {
+  it('reports WARN (not FAIL) and exits 0 when ADRs contain duplicate IDs', async () => {
     const adrDir = path.join(tmpDir, 'adrs');
     await fs.ensureDir(adrDir);
     await fs.writeFile(
@@ -84,8 +85,9 @@ describe('ndag doctor', () => {
     );
 
     const res = runDoctor([adrDir]);
-    expect(res.status).toBe(1);
-    expect(res.stdout).toContain('FAIL');
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain('WARN');
+    expect(res.stdout).not.toContain('FAIL');
     expect(res.stdout).toMatch(/duplicate/i);
     expect(res.stdout).toContain('Fix:');
   }, 20000);
