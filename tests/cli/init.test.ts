@@ -34,16 +34,26 @@ describe('ndag init', () => {
     expect(claudeAuto.serverEntry.env).toBeUndefined();
 
     const spacedAdrDir = path.join(tmpDir, 'My Projects', 'adrs');
-    const claudeExplicit = buildAgentConfig({
+    const claudeExplicitWin = buildAgentConfig({
       agent: 'claude-code',
       adrDir: spacedAdrDir,
       includeAdrDir: true,
       platform: 'win32',
     });
-    expect(claudeExplicit.commandLine).toBe(
+    expect(claudeExplicitWin.commandLine).toBe(
       `claude mcp add --env "ADR_DIR=${spacedAdrDir}" --transport stdio nirnay-dag -- cmd /c npx -y nirnay-dag mcp`,
     );
-    expect(claudeExplicit.serverEntry.env?.ADR_DIR).toBe(spacedAdrDir);
+    expect(claudeExplicitWin.serverEntry.env?.ADR_DIR).toBe(spacedAdrDir);
+
+    const claudeExplicitPosix = buildAgentConfig({
+      agent: 'claude-code',
+      adrDir: spacedAdrDir,
+      includeAdrDir: true,
+      platform: 'linux',
+    });
+    expect(claudeExplicitPosix.commandLine).toBe(
+      `claude mcp add --env "ADR_DIR=${spacedAdrDir}" --transport stdio nirnay-dag -- npx -y nirnay-dag mcp`,
+    );
 
     const agy = buildAgentConfig({ agent: 'antigravity', adrDir, platform: 'win32' });
     expect(agy.serverEntry.command).toBe('cmd');
@@ -97,6 +107,8 @@ describe('ndag init', () => {
             args: ['hi'],
             env: { SECRET_TOKEN: 'super-secret-token-123' },
             headers: { Authorization: 'Bearer secret-jwt-456' },
+            apiKey: 'fake-api-key-789',
+            clientSecret: 'fake-client-secret-000',
           },
         },
       },
@@ -125,6 +137,8 @@ describe('ndag init', () => {
       args: ['hi'],
       env: { SECRET_TOKEN: 'super-secret-token-123' },
       headers: { Authorization: 'Bearer secret-jwt-456' },
+      apiKey: 'fake-api-key-789',
+      clientSecret: 'fake-client-secret-000',
     });
     expect(updated.mcpServers['nirnay-dag'].env.ADR_DIR).toBe(adrDir);
 
@@ -132,26 +146,30 @@ describe('ndag init', () => {
     expect(logOutput).toContain('+');
     expect(logOutput).not.toContain('super-secret-token-123');
     expect(logOutput).not.toContain('secret-jwt-456');
+    expect(logOutput).not.toContain('fake-api-key-789');
+    expect(logOutput).not.toContain('fake-client-secret-000');
     expect(logOutput).toContain('[REDACTED]');
   });
 
-  it('CLI ndag init --agent claude-code quotes ADR_DIR when --dir is passed and omits it when auto-discovered', () => {
-    const explicitRes = spawnSync(tsxBin, [cliEntry, 'init', '--agent', 'claude-code', '--dir', adrDir], {
+  it('CLI ndag init --agent claude-code omits ADR_DIR when auto-discoverable and quotes it when non-standard', async () => {
+    const autoExplicitRes = spawnSync(tsxBin, [cliEntry, 'init', '--agent', 'claude-code', '--dir', adrDir], {
       shell: process.platform === 'win32',
       cwd: tmpDir,
       encoding: 'utf-8',
     });
-    expect(explicitRes.status).toBe(0);
-    expect(explicitRes.stdout).toContain(`"ADR_DIR=${adrDir}"`);
-    expect(explicitRes.stdout).toContain('claude mcp add');
+    expect(autoExplicitRes.status).toBe(0);
+    expect(autoExplicitRes.stdout).not.toContain('ADR_DIR');
+    expect(autoExplicitRes.stdout).toContain('claude mcp add --transport stdio nirnay-dag');
 
-    const autoRes = spawnSync(tsxBin, [cliEntry, 'init', '--agent', 'claude-code'], {
+    const customAdrDir = path.join(tmpDir, 'My Custom ADRs');
+    await fs.ensureDir(customAdrDir);
+    const dirArg = process.platform === 'win32' ? `"${customAdrDir}"` : customAdrDir;
+    const customRes = spawnSync(tsxBin, [cliEntry, 'init', '--agent', 'claude-code', '--dir', dirArg], {
       shell: process.platform === 'win32',
       cwd: tmpDir,
       encoding: 'utf-8',
     });
-    expect(autoRes.status).toBe(0);
-    expect(autoRes.stdout).not.toContain('ADR_DIR');
-    expect(autoRes.stdout).toContain('claude mcp add --transport stdio nirnay-dag');
+    expect(customRes.status).toBe(0);
+    expect(customRes.stdout).toContain(`"ADR_DIR=${customAdrDir}"`);
   });
 });

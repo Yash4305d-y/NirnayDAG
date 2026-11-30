@@ -136,6 +136,7 @@ export function mergeMcpConfig(
 }
 
 const SECRET_SECTION_KEYS = new Set(['env', 'headers']);
+const SECRET_FIELD_RE = /token|secret|api[-_]?key|password|authorization|auth|credential/i;
 
 export function redactSecretsForDiff(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -150,6 +151,8 @@ export function redactSecretsForDiff(value: unknown): unknown {
           redactedSection[subKey] = '[REDACTED]';
         }
         out[k] = redactedSection;
+      } else if (SECRET_FIELD_RE.test(k) && typeof v === 'string') {
+        out[k] = '[REDACTED]';
       } else {
         out[k] = redactSecretsForDiff(v);
       }
@@ -238,7 +241,13 @@ export async function runInitCommand(options: RunInitOptions = {}): Promise<void
     throw new Error(`--write requires --agent <${SUPPORTED_AGENTS.join('|')}>`);
   }
 
-  const includeAdrDir = Boolean(options.dir?.trim() || process.env.ADR_DIR?.trim());
+  const autoDiscovered = resolveAdrDirectory({ claudeProjectDirEnv: cwd, cwd });
+  const isAutoDiscoverable = Boolean(
+    autoDiscovered.found &&
+      autoDiscovered.dir &&
+      path.resolve(autoDiscovered.dir) === path.resolve(adrDir),
+  );
+  const includeAdrDir = !isAutoDiscoverable;
   const agentsToShow: SupportedAgent[] = options.agent
     ? [options.agent as SupportedAgent]
     : [...SUPPORTED_AGENTS];
@@ -310,7 +319,9 @@ export async function runInitCommand(options: RunInitOptions = {}): Promise<void
   await fs.ensureDir(path.dirname(spec.targetPath));
   if (fileExists) {
     const backupPath = `${spec.targetPath}.bak`;
+    const stat = await fs.stat(spec.targetPath);
     await fs.copyFile(spec.targetPath, backupPath);
+    await fs.chmod(backupPath, stat.mode);
     log(chalk.gray(`Backup saved to ${backupPath}`));
   }
 
