@@ -5,7 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
 import chalk from 'chalk';
-import Table from 'cli-table3';
+import { createFittedTable } from './table.js';
 import { parseBatchADRs } from '../core/adrParser.js';
 import { loadDecisionFileInputs } from '../core/decisionLoader.js';
 import { validateAndComputeDAG } from '../core/dagEngine.js';
@@ -132,6 +132,7 @@ program
   .command('blast <adrId> [dir]')
   .description('Computes and prints the blast radius for an ADR')
   .option('--json', 'Outputs raw JSON')
+  .option('--compact', 'Prints compact key: value lines instead of a table')
   .option('--include-soft', 'Include soft body references in blast radius', false)
   .option('--depth <number>', 'Limits traversal depth', parseInt)
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
@@ -170,7 +171,30 @@ program
       process.exit(0);
     }
     
-    const table = new Table({ head: [chalk.cyan('Metric'), chalk.cyan('Value')] });
+    if (options.compact) {
+      console.log(`ADR ID: ${adrId}`);
+      console.log(`Direct Dependents: ${direct.length}`);
+      console.log(`Also Referenced By (soft): ${alsoReferencedBy.length}`);
+      console.log(`Supersedes: ${supersedes.length > 0 ? supersedes.join(', ') : 'None'}`);
+      console.log(`Superseded By: ${supersededBy.length > 0 ? supersededBy.join(', ') : 'None'}`);
+      console.log(`Cascade Count: ${downstreamIds.length}`);
+      console.log(`Max Depth: ${depth}`);
+      console.log(`Affected Systems: ${affectedSystemsSummary}`);
+      console.log(`Risk Score: ${risk.score}/100 (${risk.level})`);
+      console.log(`Risk Explanation: ${risk.explanation}`);
+      if (downstreamIds.length > 0) {
+        console.log(`\nCascading Impacts: ${downstreamIds.join(', ')}`);
+      }
+      if (alsoReferencedBy.length > 0) {
+        console.log(`Also Referenced By (soft): ${alsoReferencedBy.join(', ')}`);
+      }
+      process.exit(0);
+    }
+
+    const table = createFittedTable({
+      head: [chalk.cyan('Metric'), chalk.cyan('Value')],
+      minColWidths: [25, 30],
+    });
     table.push(['ADR ID', adrId]);
     table.push(['Direct Dependents', direct.length]);
     table.push(['Also Referenced By (soft)', alsoReferencedBy.length]);
@@ -315,8 +339,9 @@ program
       process.exit(0);
     }
 
-    const table = new Table({
+    const table = createFittedTable({
       head: [chalk.cyan('Severity'), chalk.cyan('Rule'), chalk.cyan('Files'), chalk.cyan('Message')],
+      minColWidths: [10, 22, 18, 25],
     });
 
     for (const finding of result.findings) {
