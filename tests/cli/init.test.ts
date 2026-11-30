@@ -27,21 +27,29 @@ describe('ndag init', () => {
   });
 
   it('auto-detects ADR folder and uses absolute paths for all supported agents', () => {
-    const claude = buildAgentConfig({ agent: 'claude-code', adrDir, platform: 'linux' });
-    expect(claude.commandLine).toBe(
-      `claude mcp add --env ADR_DIR=${adrDir} --transport stdio nirnay-dag -- npx -y nirnay-dag mcp`,
+    const claudeAuto = buildAgentConfig({ agent: 'claude-code', adrDir, platform: 'linux' });
+    expect(claudeAuto.commandLine).toBe(
+      'claude mcp add --transport stdio nirnay-dag -- npx -y nirnay-dag mcp',
     );
+    expect(claudeAuto.serverEntry.env).toBeUndefined();
 
-    const claudeWin = buildAgentConfig({ agent: 'claude-code', adrDir, platform: 'win32' });
-    expect(claudeWin.commandLine).toBe(
-      `claude mcp add --env ADR_DIR=${adrDir} --transport stdio nirnay-dag -- cmd /c npx -y nirnay-dag mcp`,
+    const spacedAdrDir = path.join(tmpDir, 'My Projects', 'adrs');
+    const claudeExplicit = buildAgentConfig({
+      agent: 'claude-code',
+      adrDir: spacedAdrDir,
+      includeAdrDir: true,
+      platform: 'win32',
+    });
+    expect(claudeExplicit.commandLine).toBe(
+      `claude mcp add --env "ADR_DIR=${spacedAdrDir}" --transport stdio nirnay-dag -- cmd /c npx -y nirnay-dag mcp`,
     );
+    expect(claudeExplicit.serverEntry.env?.ADR_DIR).toBe(spacedAdrDir);
 
     const agy = buildAgentConfig({ agent: 'antigravity', adrDir, platform: 'win32' });
     expect(agy.serverEntry.command).toBe('cmd');
     expect(agy.serverEntry.args).toEqual(['/c', 'npx', '-y', 'nirnay-dag', 'mcp']);
-    expect(agy.serverEntry.env.ADR_DIR).toBe(adrDir);
-    expect(path.isAbsolute(agy.serverEntry.env.ADR_DIR)).toBe(true);
+    expect(agy.serverEntry.env?.ADR_DIR).toBe(adrDir);
+    expect(path.isAbsolute(agy.serverEntry.env!.ADR_DIR)).toBe(true);
 
     const cursor = buildAgentConfig({ agent: 'cursor', adrDir, platform: 'linux' });
     expect(cursor.serverEntry.type).toBe('stdio');
@@ -78,13 +86,18 @@ describe('ndag init', () => {
     expect(diff).toContain('+     "nirnay-dag": {}');
   });
 
-  it('--write with --yes creates backup, preserves existing entries, and writes merged config', async () => {
+  it('--write with --yes creates backup, preserves existing entries, redacts secrets in diff, and writes merged config', async () => {
     const cursorConfigPath = path.join(tmpDir, '.cursor', 'mcp.json');
     await fs.ensureDir(path.dirname(cursorConfigPath));
     const originalContent = JSON.stringify(
       {
         mcpServers: {
-          existing: { command: 'echo', args: ['hi'] },
+          existing: {
+            command: 'echo',
+            args: ['hi'],
+            env: { SECRET_TOKEN: 'super-secret-token-123' },
+            headers: { Authorization: 'Bearer secret-jwt-456' },
+          },
         },
       },
       null,
@@ -107,19 +120,38 @@ describe('ndag init', () => {
     expect(await fs.readFile(backupPath, 'utf-8')).toBe(originalContent);
 
     const updated = await fs.readJson(cursorConfigPath);
-    expect(updated.mcpServers.existing).toEqual({ command: 'echo', args: ['hi'] });
+    expect(updated.mcpServers.existing).toEqual({
+      command: 'echo',
+      args: ['hi'],
+      env: { SECRET_TOKEN: 'super-secret-token-123' },
+      headers: { Authorization: 'Bearer secret-jwt-456' },
+    });
     expect(updated.mcpServers['nirnay-dag'].env.ADR_DIR).toBe(adrDir);
-    expect(logs.join('\n')).toContain('+');
+
+    const logOutput = logs.join('\n');
+    expect(logOutput).toContain('+');
+    expect(logOutput).not.toContain('super-secret-token-123');
+    expect(logOutput).not.toContain('secret-jwt-456');
+    expect(logOutput).toContain('[REDACTED]');
   });
 
-  it('CLI ndag init --agent claude-code prints exact command', () => {
-    const res = spawnSync(tsxBin, [cliEntry, 'init', '--agent', 'claude-code', '--dir', adrDir], {
+  it('CLI ndag init --agent claude-code quotes ADR_DIR when --dir is passed and omits it when auto-discovered', () => {
+    const explicitRes = spawnSync(tsxBin, [cliEntry, 'init', '--agent', 'claude-code', '--dir', adrDir], {
       shell: process.platform === 'win32',
       cwd: tmpDir,
       encoding: 'utf-8',
     });
-    expect(res.status).toBe(0);
-    expect(res.stdout).toContain(`ADR_DIR=${adrDir}`);
-    expect(res.stdout).toContain('claude mcp add');
+    expect(explicitRes.status).toBe(0);
+    expect(explicitRes.stdout).toContain(`"ADR_DIR=${adrDir}"`);
+    expect(explicitRes.stdout).toContain('claude mcp add');
+
+    const autoRes = spawnSync(tsxBin, [cliEntry, 'init', '--agent', 'claude-code'], {
+      shell: process.platform === 'win32',
+      cwd: tmpDir,
+      encoding: 'utf-8',
+    });
+    expect(autoRes.status).toBe(0);
+    expect(autoRes.stdout).not.toContain('ADR_DIR');
+    expect(autoRes.stdout).toContain('claude mcp add --transport stdio nirnay-dag');
   });
 });

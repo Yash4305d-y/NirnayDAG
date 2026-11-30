@@ -18,7 +18,7 @@ export interface McpServerEntry {
   type?: 'stdio';
   command: string;
   args: string[];
-  env: {
+  env?: {
     ADR_DIR: string;
   };
 }
@@ -34,6 +34,7 @@ export interface AgentConfigSpec {
 export interface BuildAgentConfigOptions {
   agent: SupportedAgent;
   adrDir: string;
+  includeAdrDir?: boolean;
   platform?: NodeJS.Platform;
   cwd?: string;
   homeDir?: string;
@@ -77,11 +78,15 @@ export function buildAgentConfig(options: BuildAgentConfigOptions): AgentConfigS
       const npxCmd = platform === 'win32'
         ? 'cmd /c npx -y nirnay-dag mcp'
         : 'npx -y nirnay-dag mcp';
+      const claudeEntry: McpServerEntry = options.includeAdrDir
+        ? baseEntry
+        : { command, args };
+      const envFlag = options.includeAdrDir ? `--env "ADR_DIR=${absAdrDir}" ` : '';
       return {
         agent: 'claude-code',
         targetPath: path.join(cwd, '.mcp.json'),
-        serverEntry: baseEntry,
-        commandLine: `claude mcp add --env ADR_DIR=${absAdrDir} --transport stdio nirnay-dag -- ${npxCmd}`,
+        serverEntry: claudeEntry,
+        commandLine: `claude mcp add ${envFlag}--transport stdio nirnay-dag -- ${npxCmd}`,
         docNote: 'https://code.claude.com/docs/en/mcp',
       };
     }
@@ -128,6 +133,30 @@ export function mergeMcpConfig(
       'nirnay-dag': serverEntry,
     },
   };
+}
+
+const SECRET_SECTION_KEYS = new Set(['env', 'headers']);
+
+export function redactSecretsForDiff(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map((item) => redactSecretsForDiff(item));
+  }
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (SECRET_SECTION_KEYS.has(k) && v && typeof v === 'object' && !Array.isArray(v)) {
+        const redactedSection: Record<string, unknown> = {};
+        for (const subKey of Object.keys(v as Record<string, unknown>)) {
+          redactedSection[subKey] = '[REDACTED]';
+        }
+        out[k] = redactedSection;
+      } else {
+        out[k] = redactSecretsForDiff(v);
+      }
+    }
+    return out;
+  }
+  return value;
 }
 
 export function renderConfigDiff(beforeText: string, afterText: string): string {
@@ -209,6 +238,7 @@ export async function runInitCommand(options: RunInitOptions = {}): Promise<void
     throw new Error(`--write requires --agent <${SUPPORTED_AGENTS.join('|')}>`);
   }
 
+  const includeAdrDir = Boolean(options.dir?.trim() || process.env.ADR_DIR?.trim());
   const agentsToShow: SupportedAgent[] = options.agent
     ? [options.agent as SupportedAgent]
     : [...SUPPORTED_AGENTS];
@@ -216,7 +246,13 @@ export async function runInitCommand(options: RunInitOptions = {}): Promise<void
   if (!options.write) {
     log(chalk.cyan(`Detected ADR directory: ${adrDir} (source: ${resolution.source})`));
     for (const agent of agentsToShow) {
-      const spec = buildAgentConfig({ agent, adrDir, cwd, platform: options.platform });
+      const spec = buildAgentConfig({
+        agent,
+        adrDir,
+        includeAdrDir,
+        cwd,
+        platform: options.platform,
+      });
       log('');
       log(chalk.bold(`[${agent}]`) + ` (target: ${spec.targetPath})`);
       if (spec.commandLine) {
@@ -232,18 +268,18 @@ export async function runInitCommand(options: RunInitOptions = {}): Promise<void
   const spec = buildAgentConfig({
     agent: options.agent as SupportedAgent,
     adrDir,
+    includeAdrDir,
     cwd,
     platform: options.platform,
   });
 
   let existingObj: Record<string, unknown> = {};
-  let beforeText = '';
   const fileExists = fs.existsSync(spec.targetPath);
 
   if (fileExists) {
-    beforeText = await fs.readFile(spec.targetPath, 'utf-8');
+    const rawExisting = await fs.readFile(spec.targetPath, 'utf-8');
     try {
-      const parsed = JSON.parse(beforeText);
+      const parsed = JSON.parse(rawExisting);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         throw new Error('Root JSON value must be an object');
       }
@@ -254,10 +290,14 @@ export async function runInitCommand(options: RunInitOptions = {}): Promise<void
   }
 
   const mergedObj = mergeMcpConfig(existingObj, spec.serverEntry);
+  const redactedBeforeText = fileExists
+    ? JSON.stringify(redactSecretsForDiff(existingObj), null, 2) + '\n'
+    : '';
+  const redactedAfterText = JSON.stringify(redactSecretsForDiff(mergedObj), null, 2) + '\n';
   const afterText = JSON.stringify(mergedObj, null, 2) + '\n';
 
   log(chalk.cyan(`Target file: ${spec.targetPath}`));
-  log(renderConfigDiff(beforeText, afterText));
+  log(renderConfigDiff(redactedBeforeText, redactedAfterText));
 
   if (!options.yes) {
     const ok = await confirm(`Write updated MCP config to ${spec.targetPath}?`);
