@@ -13,6 +13,7 @@ import { calculateGraphRisk } from '../core/risk.js';
 import { detectRepoRoot, lintArchitecture, loadNirnayConfig } from '../core/linter.js';
 import { generatePRReport } from '../core/report.js';
 import { getGoverningDecisionsForFiles, normalizeRepoPath } from '../core/affects.js';
+import { formatMissingAdrDirMessage, resolveAdrDirectory } from '../core/adrDiscovery.js';
 import { startServer } from '../server/serve.js';
 import { runInteractiveSession } from './interactive.js';
 
@@ -40,6 +41,22 @@ program
   .description('NirnayDAG CLI - Architecture Decision Graph Tool')
   .version(readCliVersion());
 
+function resolveCliAdrDir(explicitDir?: string): string {
+  const res = resolveAdrDirectory({
+    explicitDir,
+    adrDirEnv: process.env.ADR_DIR,
+    cwd: process.cwd(),
+  });
+  if (res.found && res.dir) {
+    return res.dir;
+  }
+  if (explicitDir || process.env.ADR_DIR) {
+    return res.searchedPaths[0];
+  }
+  console.error(chalk.red(formatMissingAdrDirMessage(res)));
+  process.exit(1);
+}
+
 // Helper to load and parse ADRs
 async function loadAndValidate(dir: string) {
   const fullPath = path.resolve(process.cwd(), dir);
@@ -66,7 +83,7 @@ program
   .option('--json', 'Outputs raw JSON')
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .action(async (positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     const isStrict = options.strict;
     const strictRefs = options.strictRefs;
     if (isStrict) console.debug(chalk.gray('Strict mode enabled'));
@@ -137,7 +154,7 @@ program
   .option('--depth <number>', 'Limits traversal depth', parseInt)
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .action(async (adrId, positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     const { engine } = await loadAndValidate(targetDir);
     const includeSoft = !!options.includeSoft;
     const queryOpts = { includeSoft };
@@ -225,7 +242,7 @@ program
   .option('--open', 'Automatically open browser')
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .action(async (positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     try {
       await startServer({ dir: targetDir, port: options.port, open: options.open });
     } catch (err: any) {
@@ -256,7 +273,7 @@ program
   .description('Generates nirnay-pr-summary.md directly from the terminal for CI workflows')
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .action(async (positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     try {
       const result = await generatePRReport({ adrDir: targetDir });
 
@@ -283,7 +300,7 @@ program
   .option('--json', 'Outputs raw JSON instead of TUI')
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .action(async (positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     
     const isJson = options.json || process.env.NDAG_OUTPUT === 'json';
     const isTTY = process.stdout.isTTY;
@@ -311,7 +328,7 @@ program
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .option('--root <path>', 'Repository root directory override')
   .action(async (positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     const resolvedAdrDir = path.resolve(process.cwd(), targetDir);
     const effectiveRoot = options.root
       ? path.resolve(process.cwd(), options.root)
@@ -369,17 +386,19 @@ program
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .option('--root <path>', 'Repository root directory override')
   .action(async (rawFiles: string[], options) => {
-    let targetDir = options.dir || process.env.ADR_DIR || './docs/adr';
+    let explicitDir: string | undefined = options.dir;
     let fileArgs = rawFiles;
 
-    if (!options.dir && rawFiles.length >= 2) {
+    if (!explicitDir && rawFiles.length >= 2) {
       const lastArg = rawFiles[rawFiles.length - 1];
       const resolvedLast = path.resolve(process.cwd(), lastArg);
       if (fs.existsSync(resolvedLast) && fs.statSync(resolvedLast).isDirectory()) {
-        targetDir = lastArg;
+        explicitDir = lastArg;
         fileArgs = rawFiles.slice(0, -1);
       }
     }
+
+    const targetDir = resolveCliAdrDir(explicitDir);
 
     const resolvedAdrDir = path.resolve(process.cwd(), targetDir);
     const effectiveRoot = options.root

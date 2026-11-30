@@ -1,13 +1,12 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import fs from 'fs-extra';
-import path from 'path';
 import { parseBatchADRs } from '../core/adrParser.js';
 import { loadDecisionFileInputsSync } from '../core/decisionLoader.js';
 import { validateAndComputeDAG } from '../core/dagEngine.js';
 import { calculateGraphRisk } from '../core/risk.js';
-import { lintArchitecture, loadNirnayConfig } from '../core/linter.js';
+import { lintArchitecture, loadNirnayConfig, detectRepoRoot } from '../core/linter.js';
+import { formatMissingAdrDirMessage, resolveAdrDirectory } from '../core/adrDiscovery.js';
 import { getAdrsForFiles } from './tools.js';
 import type { ParsedADR } from '../core/types.js';
 
@@ -16,25 +15,31 @@ const server = new Server(
   { capabilities: { tools: {}, resources: {} } }
 );
 
-function loadAdrs(): ParsedADR[] {
-  const adrDir = process.env.ADR_DIR || process.argv[2] || './docs/adr';
-  let resolvedDir = adrDir;
-  
-  if (!path.isAbsolute(adrDir)) {
-    resolvedDir = path.join(process.cwd(), adrDir);
-    if (!fs.existsSync(resolvedDir)) {
-       resolvedDir = path.join(process.cwd(), './sample-adrs');
-    }
+function loadAdrs(): { adrs: ParsedADR[]; adrDir: string | null; rootDir: string; missingMessage?: string } {
+  const resolution = resolveAdrDirectory({
+    explicitDir: process.argv[2],
+    adrDirEnv: process.env.ADR_DIR,
+    claudeProjectDirEnv: process.env.CLAUDE_PROJECT_DIR,
+    cwd: process.cwd(),
+  });
+
+  if (!resolution.found || !resolution.dir) {
+    return {
+      adrs: [],
+      adrDir: null,
+      rootDir: resolution.rootDir,
+      missingMessage: formatMissingAdrDirMessage(resolution),
+    };
   }
 
-  if (!fs.existsSync(resolvedDir)) {
-    return [];
-  }
-
-  const { files } = loadDecisionFileInputsSync(resolvedDir, {
+  const { files } = loadDecisionFileInputsSync(resolution.dir, {
     basePatterns: ['**/*.{md,mdx,markdown}'],
   });
-  return parseBatchADRs(files, { baseDir: resolvedDir });
+  return {
+    adrs: parseBatchADRs(files, { baseDir: resolution.dir }),
+    adrDir: resolution.dir,
+    rootDir: detectRepoRoot(resolution.dir) ?? resolution.rootDir,
+  };
 }
 
 server.setRequestHandler(ListToolsRequestSchema, async () => {
@@ -110,8 +115,15 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
 });
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const adrs = loadAdrs();
+  const { adrs, adrDir, rootDir, missingMessage } = loadAdrs();
   const { name, arguments: args } = request.params;
+
+  if (missingMessage || !adrDir) {
+    return {
+      content: [{ type: 'text', text: missingMessage || 'No ADR directory found.' }],
+      isError: true,
+    };
+  }
 
   try {
     if (name === 'list_adrs') {
@@ -205,8 +217,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
     if (name === 'lint_architecture') {
       const { engine, mappedAdrs } = validateAndComputeDAG(adrs);
-      const config = await loadNirnayConfig(process.env.ADR_DIR || process.argv[2] || './docs/adr');
-      const lintResult = lintArchitecture(mappedAdrs, engine, config, { repoRoot: process.cwd() });
+      const config = await loadNirnayConfig(adrDir, rootDir);
+      const lintResult = lintArchitecture(mappedAdrs, engine, config, { repoRoot: rootDir });
       return {
         content: [{
           type: 'text',
@@ -217,7 +229,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
     if (name === 'get_adrs_for_files') {
       const { engine, mappedAdrs } = validateAndComputeDAG(adrs);
-      const response = getAdrsForFiles(args?.paths, mappedAdrs, engine, process.cwd());
+      const response = getAdrsForFiles(args?.paths, mappedAdrs, engine, rootDir);
       return {
         content: [{
           type: 'text',
