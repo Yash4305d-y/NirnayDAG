@@ -16,6 +16,7 @@ import { getGoverningDecisionsForFiles, normalizeRepoPath } from '../core/affect
 import { formatMissingAdrDirMessage, resolveAdrDirectory } from '../core/adrDiscovery.js';
 import { startServer } from '../server/serve.js';
 import { runInteractiveSession } from './interactive.js';
+import { runInitCommand } from './init.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -460,6 +461,28 @@ program
     }
     console.log('');
     process.exit(0);
+  });
+
+// 9. init
+program
+  .command('init')
+  .description('Detect ADR directory and generate MCP config for AI coding agents')
+  .option('--agent <agent>', 'Target agent (claude-code|antigravity|cursor|claude-desktop)')
+  .option('-d, --dir <path>', 'Directory containing ADR markdown files')
+  .option('--write', 'Merge and write config to the agent config file', false)
+  .option('-y, --yes', 'Skip confirmation prompt when using --write', false)
+  .action(async (options) => {
+    try {
+      await runInitCommand({
+        agent: options.agent,
+        dir: options.dir,
+        write: Boolean(options.write),
+        yes: Boolean(options.yes),
+      });
+    } catch (err: any) {
+      console.error(chalk.red(err.message));
+      process.exit(1);
+    }
   });
 
 program.parse(process.argv);
