@@ -67,6 +67,8 @@ npx nirnay-dag init --agent <client>
 
 Add `--write` to write the config file (`--yes` skips confirmation), then run `npx nirnay-dag doctor` to verify the MCP handshake.
 
+![NirnayDAG MCP in Antigravity](https://raw.githubusercontent.com/Yash4305d-y/NirnayDAG/main/docs/agent-demo.gif)
+
 <details>
 <summary>Google Antigravity (tested end-to-end)</summary>
 
