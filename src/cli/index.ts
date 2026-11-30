@@ -5,7 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
 import chalk from 'chalk';
-import Table from 'cli-table3';
+import { createFittedTable } from './table.js';
 import { parseBatchADRs } from '../core/adrParser.js';
 import { loadDecisionFileInputs } from '../core/decisionLoader.js';
 import { validateAndComputeDAG } from '../core/dagEngine.js';
@@ -13,8 +13,11 @@ import { calculateGraphRisk } from '../core/risk.js';
 import { detectRepoRoot, lintArchitecture, loadNirnayConfig } from '../core/linter.js';
 import { generatePRReport } from '../core/report.js';
 import { getGoverningDecisionsForFiles, normalizeRepoPath } from '../core/affects.js';
+import { formatMissingAdrDirMessage, resolveAdrDirectory } from '../core/adrDiscovery.js';
 import { startServer } from '../server/serve.js';
 import { runInteractiveSession } from './interactive.js';
+import { runInitCommand } from './init.js';
+import { runDoctorCommand } from './doctor.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,6 +42,22 @@ program
   .name('ndag')
   .description('NirnayDAG CLI - Architecture Decision Graph Tool')
   .version(readCliVersion());
+
+function resolveCliAdrDir(explicitDir?: string): string {
+  const res = resolveAdrDirectory({
+    explicitDir,
+    adrDirEnv: process.env.ADR_DIR,
+    cwd: process.cwd(),
+  });
+  if (res.found && res.dir) {
+    return res.dir;
+  }
+  if (explicitDir || process.env.ADR_DIR) {
+    return res.searchedPaths[0];
+  }
+  console.error(chalk.red(formatMissingAdrDirMessage(res)));
+  process.exit(1);
+}
 
 // Helper to load and parse ADRs
 async function loadAndValidate(dir: string) {
@@ -66,7 +85,7 @@ program
   .option('--json', 'Outputs raw JSON')
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .action(async (positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     const isStrict = options.strict;
     const strictRefs = options.strictRefs;
     if (isStrict) console.debug(chalk.gray('Strict mode enabled'));
@@ -132,11 +151,12 @@ program
   .command('blast <adrId> [dir]')
   .description('Computes and prints the blast radius for an ADR')
   .option('--json', 'Outputs raw JSON')
+  .option('--compact', 'Prints compact key: value lines instead of a table')
   .option('--include-soft', 'Include soft body references in blast radius', false)
   .option('--depth <number>', 'Limits traversal depth', parseInt)
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .action(async (adrId, positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     const { engine } = await loadAndValidate(targetDir);
     const includeSoft = !!options.includeSoft;
     const queryOpts = { includeSoft };
@@ -170,7 +190,30 @@ program
       process.exit(0);
     }
     
-    const table = new Table({ head: [chalk.cyan('Metric'), chalk.cyan('Value')] });
+    if (options.compact) {
+      console.log(`ADR ID: ${adrId}`);
+      console.log(`Direct Dependents: ${direct.length}`);
+      console.log(`Also Referenced By (soft): ${alsoReferencedBy.length}`);
+      console.log(`Supersedes: ${supersedes.length > 0 ? supersedes.join(', ') : 'None'}`);
+      console.log(`Superseded By: ${supersededBy.length > 0 ? supersededBy.join(', ') : 'None'}`);
+      console.log(`Cascade Count: ${downstreamIds.length}`);
+      console.log(`Max Depth: ${depth}`);
+      console.log(`Affected Systems: ${affectedSystemsSummary}`);
+      console.log(`Risk Score: ${risk.score}/100 (${risk.level})`);
+      console.log(`Risk Explanation: ${risk.explanation}`);
+      if (downstreamIds.length > 0) {
+        console.log(`\nCascading Impacts: ${downstreamIds.join(', ')}`);
+      }
+      if (alsoReferencedBy.length > 0) {
+        console.log(`Also Referenced By (soft): ${alsoReferencedBy.join(', ')}`);
+      }
+      process.exit(0);
+    }
+
+    const table = createFittedTable({
+      head: [chalk.cyan('Metric'), chalk.cyan('Value')],
+      minColWidths: [25, 30],
+    });
     table.push(['ADR ID', adrId]);
     table.push(['Direct Dependents', direct.length]);
     table.push(['Also Referenced By (soft)', alsoReferencedBy.length]);
@@ -201,7 +244,7 @@ program
   .option('--open', 'Automatically open browser')
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .action(async (positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     try {
       await startServer({ dir: targetDir, port: options.port, open: options.open });
     } catch (err: any) {
@@ -232,7 +275,7 @@ program
   .description('Generates nirnay-pr-summary.md directly from the terminal for CI workflows')
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .action(async (positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     try {
       const result = await generatePRReport({ adrDir: targetDir });
 
@@ -259,7 +302,7 @@ program
   .option('--json', 'Outputs raw JSON instead of TUI')
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .action(async (positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     
     const isJson = options.json || process.env.NDAG_OUTPUT === 'json';
     const isTTY = process.stdout.isTTY;
@@ -287,7 +330,7 @@ program
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .option('--root <path>', 'Repository root directory override')
   .action(async (positionalDir, options) => {
-    const targetDir = options.dir || positionalDir || process.env.ADR_DIR || './docs/adr';
+    const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     const resolvedAdrDir = path.resolve(process.cwd(), targetDir);
     const effectiveRoot = options.root
       ? path.resolve(process.cwd(), options.root)
@@ -315,8 +358,9 @@ program
       process.exit(0);
     }
 
-    const table = new Table({
+    const table = createFittedTable({
       head: [chalk.cyan('Severity'), chalk.cyan('Rule'), chalk.cyan('Files'), chalk.cyan('Message')],
+      minColWidths: [10, 22, 18, 25],
     });
 
     for (const finding of result.findings) {
@@ -344,17 +388,19 @@ program
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .option('--root <path>', 'Repository root directory override')
   .action(async (rawFiles: string[], options) => {
-    let targetDir = options.dir || process.env.ADR_DIR || './docs/adr';
+    let explicitDir: string | undefined = options.dir;
     let fileArgs = rawFiles;
 
-    if (!options.dir && rawFiles.length >= 2) {
+    if (!explicitDir && rawFiles.length >= 2) {
       const lastArg = rawFiles[rawFiles.length - 1];
       const resolvedLast = path.resolve(process.cwd(), lastArg);
       if (fs.existsSync(resolvedLast) && fs.statSync(resolvedLast).isDirectory()) {
-        targetDir = lastArg;
+        explicitDir = lastArg;
         fileArgs = rawFiles.slice(0, -1);
       }
     }
+
+    const targetDir = resolveCliAdrDir(explicitDir);
 
     const resolvedAdrDir = path.resolve(process.cwd(), targetDir);
     const effectiveRoot = options.root
@@ -416,6 +462,38 @@ program
     }
     console.log('');
     process.exit(0);
+  });
+
+// 9. init
+program
+  .command('init')
+  .description('Detect ADR directory and generate MCP config for AI coding agents')
+  .option('--agent <agent>', 'Target agent (claude-code|antigravity|cursor|claude-desktop)')
+  .option('-d, --dir <path>', 'Directory containing ADR markdown files')
+  .option('--write', 'Merge and write config to the agent config file', false)
+  .option('-y, --yes', 'Skip confirmation prompt when using --write', false)
+  .action(async (options) => {
+    try {
+      await runInitCommand({
+        agent: options.agent,
+        dir: options.dir,
+        write: Boolean(options.write),
+        yes: Boolean(options.yes),
+      });
+    } catch (err: any) {
+      console.error(chalk.red(err.message));
+      process.exit(1);
+    }
+  });
+
+// 10. doctor
+program
+  .command('doctor [dir]')
+  .description('Run environment, ADR corpus, DAG integrity, and MCP handshake diagnostics')
+  .option('-d, --dir <path>', 'Directory containing ADR markdown files')
+  .action(async (positionalDir, options) => {
+    const { allPassed } = await runDoctorCommand(options.dir || positionalDir);
+    process.exit(allPassed ? 0 : 1);
   });
 
 program.parse(process.argv);
