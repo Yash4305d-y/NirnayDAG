@@ -9,8 +9,11 @@ import {
   useVideoConfig,
 } from 'remotion';
 import metaCapture from '../captures/meta.json';
-import validateCapture from '../captures/validate.json';
+import initCapture from '../captures/init.json';
+import whyCapture from '../captures/why.json';
 import blastCapture from '../captures/blast.json';
+import lintCapture from '../captures/lint.json';
+import validateCapture from '../captures/validate.json';
 
 const { fontFamily: jetbrainsMono } = loadFont('normal', {
   weights: ['400', '500', '700'],
@@ -27,6 +30,7 @@ const COLORS = {
   muted: '#94A3B8',
   accent: '#38BDF8',
   success: '#34D399',
+  warn: '#FBBF24',
   errorBg: '#991B1B',
   errorBorder: '#F87171',
   errorText: '#FEF2F2',
@@ -38,9 +42,52 @@ function getOutputLines(capture: { stdout: string; stderr: string }): string[] {
   return combined.replace(/^\n+/, '').split('\n');
 }
 
-const VALIDATE_LINES = getOutputLines(validateCapture);
+const INIT_LINES = getOutputLines(initCapture);
+const WHY_LINES = getOutputLines(whyCapture);
 const BLAST_LINES = getOutputLines(blastCapture);
+const LINT_LINES = getOutputLines(lintCapture);
+const VALIDATE_LINES = getOutputLines(validateCapture);
 const VERSION_LABEL = `nirnay-dag@${metaCapture.version} - real output`;
+
+function renderTableLine(line: string): React.ReactNode {
+  // Google Fonts strips U+2500..U+257F box-drawing glyphs, so fallback fonts can have
+  // a different advance width than JetBrains Mono. Lock each box glyph to exact 1ch cells.
+  const parts = line.split(/(─+|[┌┐└┘├┤┬┴┼│])/g);
+  return parts.map((part, i) => {
+    if (!part) return null;
+    if (part[0] === '─') {
+      return (
+        <span
+          key={i}
+          style={{
+            display: 'inline-block',
+            width: `${part.length}ch`,
+            height: '1px',
+            backgroundColor: 'currentColor',
+            verticalAlign: 'middle',
+            opacity: 0.75,
+          }}
+        />
+      );
+    }
+    if (/^[┌┐└┘├┤┬┴┼│]$/.test(part)) {
+      return (
+        <span
+          key={i}
+          style={{
+            display: 'inline-block',
+            width: '1ch',
+            textAlign: 'center',
+            opacity: 0.75,
+          }}
+        >
+          {part}
+        </span>
+      );
+    }
+    return part;
+  });
+}
 
 const TerminalChrome: React.FC<{
   caption: string;
@@ -51,7 +98,7 @@ const TerminalChrome: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const captionOpacity = interpolate(frame, [0, 0.35 * fps], [0, 1], {
+  const captionOpacity = interpolate(frame, [0, 0.3 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.bezier(0.16, 1, 0.3, 1),
@@ -191,31 +238,193 @@ const TypedCommand: React.FC<{
   );
 };
 
-const ValidateScene: React.FC = () => {
+const InitScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
-  const command = 'npx nirnay-dag validate ./sample-adrs';
-  const typeStart = 8;
-  const typeEnd = 40;
-  const outputStart = 45;
-  const outputEnd = 75;
-  const badgeStart = 80;
+  const command = 'npx nirnay-dag init --agent antigravity';
 
   const visibleLines = Math.floor(
-    interpolate(frame, [outputStart, outputEnd], [0, VALIDATE_LINES.length], {
+    interpolate(frame, [30, 58], [0, INIT_LINES.length], {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     }),
   );
 
-  const badgeOpacity = interpolate(frame, [badgeStart, badgeStart + 0.3 * fps], [0, 1], {
+  return (
+    <TerminalChrome
+      caption="One-command MCP & ADR setup for AI agents"
+      title="shop-api — zsh — 100×24"
+    >
+      <TypedCommand command={command} startFrame={4} endFrame={26} fontSize={18} />
+      <div style={{ marginTop: 8 }}>
+        {INIT_LINES.slice(0, visibleLines).map((line, idx) => {
+          const isHeader = line.startsWith('Detected ') || line.startsWith('[antigravity]');
+          const isKey = line.includes('"ADR_DIR"');
+          return (
+            <div
+              key={idx}
+              style={{
+                fontSize: 15,
+                lineHeight: 1.38,
+                whiteSpace: 'pre',
+                color: isHeader ? COLORS.success : isKey ? COLORS.accent : COLORS.text,
+                fontWeight: isHeader ? 700 : 400,
+              }}
+            >
+              {line || ' '}
+            </div>
+          );
+        })}
+      </div>
+    </TerminalChrome>
+  );
+};
+
+const WhyScene: React.FC = () => {
+  const frame = useCurrentFrame();
+  const command = 'npx nirnay-dag why src/payments/retry.ts ./docs/adr';
+
+  const visibleLines = Math.floor(
+    interpolate(frame, [32, 54], [0, WHY_LINES.length], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }),
+  );
+
+  return (
+    <TerminalChrome
+      caption="Trace any source file back to its governing ADRs"
+      title="shop-api — zsh — 100×24"
+    >
+      <TypedCommand command={command} startFrame={4} endFrame={28} fontSize={18} />
+      <div style={{ marginTop: 18 }}>
+        {WHY_LINES.slice(0, visibleLines).map((line, idx) => {
+          const isFile = idx === 0;
+          const isUpstream = line.includes('Upstream constraints:');
+          return (
+            <div
+              key={idx}
+              style={{
+                fontSize: 17,
+                lineHeight: 1.65,
+                whiteSpace: 'pre',
+                color: isFile ? COLORS.accent : isUpstream ? COLORS.success : COLORS.text,
+                fontWeight: isFile ? 700 : 400,
+              }}
+            >
+              {line || ' '}
+            </div>
+          );
+        })}
+      </div>
+    </TerminalChrome>
+  );
+};
+
+const BlastScene: React.FC = () => {
+  const frame = useCurrentFrame();
+  const command = 'npx nirnay-dag blast ADR-0001 ./docs/adr';
+
+  const visibleLines = Math.floor(
+    interpolate(frame, [32, 78], [0, BLAST_LINES.length], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }),
+  );
+
+  return (
+    <TerminalChrome
+      caption="What breaks if this decision changes?"
+      title="shop-api — zsh — 100×34"
+    >
+      <TypedCommand command={command} startFrame={4} endFrame={28} fontSize={16} />
+      <div style={{ marginTop: 4 }}>
+        {BLAST_LINES.slice(0, visibleLines).map((line, idx) => {
+          const isHeading = line.startsWith('Cascading Impacts:');
+          const isImpactItem = line.startsWith(' - ADR-');
+          return (
+            <div
+              key={idx}
+              style={{
+                fontSize: 12.5,
+                lineHeight: 1.18,
+                whiteSpace: 'pre',
+                color: isHeading
+                  ? COLORS.accent
+                  : isImpactItem
+                    ? COLORS.success
+                    : COLORS.text,
+                fontWeight: isHeading ? 700 : 400,
+              }}
+            >
+              {line ? renderTableLine(line) : ' '}
+            </div>
+          );
+        })}
+      </div>
+    </TerminalChrome>
+  );
+};
+
+const LintScene: React.FC = () => {
+  const frame = useCurrentFrame();
+  const command = 'npx nirnay-dag lint ./docs/adr';
+
+  const visibleLines = Math.floor(
+    interpolate(frame, [30, 56], [0, LINT_LINES.length], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }),
+  );
+
+  return (
+    <TerminalChrome
+      caption="Catch deprecated decisions still governing code"
+      title="shop-api — zsh — 100×24"
+    >
+      <TypedCommand command={command} startFrame={4} endFrame={26} fontSize={18} />
+      <div style={{ marginTop: 14 }}>
+        {LINT_LINES.slice(0, visibleLines).map((line, idx) => {
+          const isWarnRow = line.includes('warn') || line.includes('Deprecated decision');
+          const isSummary = line.startsWith('Summary:');
+          return (
+            <div
+              key={idx}
+              style={{
+                fontSize: 14,
+                lineHeight: 1.45,
+                whiteSpace: 'pre',
+                color: isWarnRow ? COLORS.warn : isSummary ? COLORS.accent : COLORS.text,
+                fontWeight: isSummary ? 700 : 400,
+              }}
+            >
+              {line ? renderTableLine(line) : ' '}
+            </div>
+          );
+        })}
+      </div>
+    </TerminalChrome>
+  );
+};
+
+const ValidateScene: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const command = 'npx nirnay-dag validate ./sample-adrs';
+  const visibleLines = Math.floor(
+    interpolate(frame, [30, 48], [0, VALIDATE_LINES.length], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }),
+  );
+
+  const badgeOpacity = interpolate(frame, [50, 50 + 0.25 * fps], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.bezier(0.16, 1, 0.3, 1),
   });
 
-  const badgeScale = interpolate(frame, [badgeStart, badgeStart + 0.3 * fps], [0.9, 1], {
+  const badgeScale = interpolate(frame, [50, 50 + 0.25 * fps], [0.9, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.bezier(0.16, 1, 0.3, 1),
@@ -246,7 +455,7 @@ const ValidateScene: React.FC = () => {
       title="nirnay-dag — zsh — 100×24"
       badge={exitBadge}
     >
-      <TypedCommand command={command} startFrame={typeStart} endFrame={typeEnd} fontSize={20} />
+      <TypedCommand command={command} startFrame={4} endFrame={26} fontSize={20} />
       <div style={{ marginTop: 18 }}>
         {VALIDATE_LINES.slice(0, visibleLines).map((line, idx) => {
           const isErrorHeader = line.includes('validation failed') || line.includes('Circular');
@@ -261,97 +470,7 @@ const ValidateScene: React.FC = () => {
                 fontWeight: isErrorHeader ? 700 : 400,
               }}
             >
-              {line ? renderTableLine(line) : ' '}
-            </div>
-          );
-        })}
-      </div>
-    </TerminalChrome>
-  );
-};
-
-function renderTableLine(line: string): React.ReactNode {
-  // Google Fonts strips U+2500..U+257F box-drawing glyphs, so fallback fonts can have
-  // a different advance width than JetBrains Mono. Lock each box glyph to exact 1ch cells.
-  const parts = line.split(/(─+|[┌┐└┘├┤┬┴┼│])/g);
-  return parts.map((part, i) => {
-    if (!part) return null;
-    if (part[0] === '─') {
-      return (
-        <span
-          key={i}
-          style={{
-            display: 'inline-block',
-            width: `${part.length}ch`,
-            height: '1px',
-            backgroundColor: 'currentColor',
-            verticalAlign: 'middle',
-            opacity: 0.75,
-          }}
-        />
-      );
-    }
-    if (/^[┌┐└┘├┤┬┴┼│]$/.test(part)) {
-      return (
-        <span
-          key={i}
-          style={{
-            display: 'inline-block',
-            width: '1ch',
-            textAlign: 'center',
-            opacity: 0.75,
-          }}
-        >
-          {part}
-        </span>
-      );
-    }
-    return part;
-  });
-}
-
-const BlastScene: React.FC = () => {
-  const frame = useCurrentFrame();
-
-  const command = 'npx nirnay-dag blast ADR-0001 ./sample-adrs';
-  const typeStart = 6;
-  const typeEnd = 40;
-  const outputStart = 45;
-  const outputEnd = 105;
-
-  const visibleLines = Math.floor(
-    interpolate(frame, [outputStart, outputEnd], [0, BLAST_LINES.length], {
-      extrapolateLeft: 'clamp',
-      extrapolateRight: 'clamp',
-    }),
-  );
-
-  return (
-    <TerminalChrome
-      caption="What breaks if this decision changes?"
-      title="nirnay-dag — zsh — 100×34"
-    >
-      <TypedCommand command={command} startFrame={typeStart} endFrame={typeEnd} fontSize={16} />
-      <div style={{ marginTop: 4 }}>
-        {BLAST_LINES.slice(0, visibleLines).map((line, idx) => {
-          const isHeading = line.startsWith('Cascading Impacts:');
-          const isImpactItem = line.startsWith(' - ADR-');
-          return (
-            <div
-              key={idx}
-              style={{
-                fontSize: 12.5,
-                lineHeight: 1.18,
-                whiteSpace: 'pre',
-                color: isHeading
-                  ? COLORS.accent
-                  : isImpactItem
-                    ? COLORS.success
-                    : COLORS.text,
-                fontWeight: isHeading ? 700 : 400,
-              }}
-            >
-              {line ? renderTableLine(line) : ' '}
+              {line || ' '}
             </div>
           );
         })}
@@ -445,13 +564,22 @@ const EndCardScene: React.FC = () => {
 export const TerminalDemo: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: COLORS.bg }}>
-      <Sequence from={0} durationInFrames={120}>
-        <ValidateScene />
+      <Sequence from={0} durationInFrames={84}>
+        <InitScene />
       </Sequence>
-      <Sequence from={120} durationInFrames={150}>
+      <Sequence from={84} durationInFrames={84}>
+        <WhyScene />
+      </Sequence>
+      <Sequence from={168} durationInFrames={105}>
         <BlastScene />
       </Sequence>
-      <Sequence from={270} durationInFrames={90}>
+      <Sequence from={273} durationInFrames={84}>
+        <LintScene />
+      </Sequence>
+      <Sequence from={357} durationInFrames={78}>
+        <ValidateScene />
+      </Sequence>
+      <Sequence from={435} durationInFrames={90}>
         <EndCardScene />
       </Sequence>
 

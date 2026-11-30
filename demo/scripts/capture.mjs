@@ -9,6 +9,12 @@ const repoRoot = path.resolve(demoRoot, '..');
 const cliPath = path.join(repoRoot, 'dist', 'cli.js');
 const capturesDir = path.join(demoRoot, 'captures');
 
+const DEFAULT_SHOP_DIR = 'D:\\demo\\NirnayDAG\\examples\\shop-api';
+const FALLBACK_SHOP_DIR = path.join(repoRoot, 'examples', 'shop-api');
+const shopDir =
+  process.env.SHOP_API_DIR ||
+  (fs.existsSync(DEFAULT_SHOP_DIR) ? DEFAULT_SHOP_DIR : FALLBACK_SHOP_DIR);
+
 const COLUMNS = 100;
 const ANSI_REGEX = /\x1b\[[0-9;]*[A-Za-z]/g;
 
@@ -16,20 +22,25 @@ function normalizeOutput(text) {
   return text.replace(/\r\n/g, '\n').replace(ANSI_REGEX, '').trimEnd();
 }
 
-function runCli(args) {
+function runCli(args, cwd = repoRoot, extraEnv = {}) {
   if (!fs.existsSync(cliPath)) {
     console.error(`Built CLI not found at ${cliPath}. Run "npm run build" in the repo root first.`);
     process.exit(1);
   }
+  if (!fs.existsSync(cwd)) {
+    console.error(`Working directory not found: ${cwd}`);
+    process.exit(1);
+  }
 
   const result = spawnSync(process.execPath, [cliPath, ...args], {
-    cwd: repoRoot,
+    cwd,
     encoding: 'utf8',
     env: {
       ...process.env,
       COLUMNS: String(COLUMNS),
       FORCE_COLOR: '0',
       NO_COLOR: '1',
+      ...extraEnv,
     },
   });
 
@@ -58,8 +69,14 @@ function buildCaptures() {
       version: versionRun.stdout.trim(),
       columns: COLUMNS,
     },
-    'validate.json': runCli(['validate', './sample-adrs']),
-    'blast.json': runCli(['blast', 'ADR-0001', './sample-adrs']),
+    'init.json': runCli(['init', '--agent', 'antigravity'], shopDir, {
+      HOME: 'C:\\Users\\demo',
+      USERPROFILE: 'C:\\Users\\demo',
+    }),
+    'why.json': runCli(['why', 'src/payments/retry.ts', './docs/adr'], shopDir),
+    'blast.json': runCli(['blast', 'ADR-0001', './docs/adr'], shopDir),
+    'lint.json': runCli(['lint', './docs/adr'], shopDir),
+    'validate.json': runCli(['validate', './sample-adrs'], repoRoot),
   };
 }
 
