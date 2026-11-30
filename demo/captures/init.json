@@ -1,0 +1,12 @@
+{
+  "command": "nirnay-dag",
+  "args": [
+    "init",
+    "--agent",
+    "antigravity"
+  ],
+  "columns": 100,
+  "exitCode": 0,
+  "stdout": "Detected ADR directory: D:\\demo\\NirnayDAG\\examples\\shop-api\\docs\\adr (source: cwd)\n\n[antigravity] (target: C:\\Users\\demo\\.gemini\\config\\mcp_config.json)\nJSON config:\n{\n  \"mcpServers\": {\n    \"nirnay-dag\": {\n      \"command\": \"cmd\",\n      \"args\": [\n        \"/c\",\n        \"npx\",\n        \"-y\",\n        \"nirnay-dag\",\n        \"mcp\"\n      ],\n      \"env\": {\n        \"ADR_DIR\": \"D:\\\\demo\\\\NirnayDAG\\\\examples\\\\shop-api\\\\docs\\\\adr\"\n      }\n    }\n  }\n}",
+  "stderr": ""
+}

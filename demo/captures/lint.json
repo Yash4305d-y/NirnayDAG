@@ -1,0 +1,11 @@
+{
+  "command": "nirnay-dag",
+  "args": [
+    "lint",
+    "./docs/adr"
+  ],
+  "columns": 100,
+  "exitCode": 0,
+  "stdout": "┌──────────┬──────────────────────┬──────────────────┬─────────────────────────────────────────────┐\n│ Severity │ Rule                 │ Files            │ Message                                     │\n├──────────┼──────────────────────┼──────────────────┼─────────────────────────────────────────────┤\n│ warn     │ deprecated-governs-… │ 0005-store-sess… │ Deprecated decision ADR-0005 still governs  │\n│          │                      │                  │ existing files via affects.                 │\n└──────────┴──────────────────────┴──────────────────┴─────────────────────────────────────────────┘\n\nSummary: 0 error(s), 1 warning(s), 0 info(s)",
+  "stderr": ""
+}

@@ -1,0 +1,12 @@
+{
+  "command": "nirnay-dag",
+  "args": [
+    "why",
+    "src/payments/retry.ts",
+    "./docs/adr"
+  ],
+  "columns": 100,
+  "exitCode": 0,
+  "stdout": "\nsrc/payments/retry.ts\n  ADR-0003 — Retry Failed Payments with Exponential Backoff [accepted] (glob: src/payments/**)\n    Upstream constraints: ADR-0002 (accepted), ADR-0001 (accepted)",
+  "stderr": ""
+}

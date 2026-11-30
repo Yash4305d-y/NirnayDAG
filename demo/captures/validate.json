@@ -1,0 +1,11 @@
+{
+  "command": "nirnay-dag",
+  "args": [
+    "validate",
+    "./sample-adrs"
+  ],
+  "columns": 100,
+  "exitCode": 1,
+  "stdout": "",
+  "stderr": "\n❌ Architecture DAG validation failed.\n   Circular Dependency Detected!\n   Cycle Path: ADR-0004 -> ADR-0006 -> ADR-0004"
+}

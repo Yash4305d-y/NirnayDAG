@@ -6,7 +6,7 @@ An Architecture Decision Record (ADR) is a short Markdown note explaining an imp
 [![CI](https://github.com/Yash4305d-y/NirnayDAG/actions/workflows/ci.yml/badge.svg)](https://github.com/Yash4305d-y/NirnayDAG/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-> *Screenshot / GIF placeholder: add `docs/demo.gif` here once recorded.*
+![NirnayDAG CLI Demo](https://raw.githubusercontent.com/Yash4305d-y/NirnayDAG/main/docs/hero.gif)
 
 ```markdown
 <!-- adrs/0001-use-postgresql.md -->
