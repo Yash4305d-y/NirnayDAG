@@ -2,6 +2,22 @@
 
 All notable changes to NirnayDAG are documented in this file based on the project's git history.
 
+## [3.1.1] - 2026-12-04
+
+### Fixed
+- **Public TypeScript declaration leak**: Removed `getLayoutedGraph` (which imported types from devDependency `@xyflow/react`) from the public `src/index.ts` entry so `dist/index.d.ts` compiles cleanly for downstream consumers with `strict: true` and `skipLibCheck: false`.
+- **Unified decision file discovery & `serve` default**: Unified `DEFAULT_INCLUDE_GLOBS` (`**/*.{md,mdx,markdown}`) and `parseBatchADRs` across CLI, MCP `list_adrs`, and `/api/adrs`, and updated `ndag serve` to default to `resolveAdrDirectory()` instead of `./docs/adr`.
+- **MCP `initialize` capabilities**: Removed the unused `resources: {}` capability from the MCP server (no resource handlers were registered).
+- **`DecisionNode` Deprecate button**: Wired `DecisionNode`'s simulation Deprecate/Restore button to the same `simulatedDeprecatedIds` state used by `SimulatorDock` in `NirnayCanvas`.
+
+### Deprecated
+- **`ndag blast --depth`**: Marked `--depth <number>` as deprecated and ignored; `ndag blast` still accepts the flag for backward compatibility and emits a one-line warning to stderr.
+
+### Added
+- **MCP Registry metadata**: Added `mcpName` (`io.github.Yash4305d-y/nirnay-dag`) to `package.json` and `server.json` for publishing to the official MCP Registry.
+- **TypeScript consumer CI job**: Added `typescript-consumer-test` to `.github/workflows/ci.yml` to verify `import { DAGEngine } from 'nirnay-dag'` compiles from the packed tarball with `strict: true` and `skipLibCheck: false`.
+- **README Related projects**: Added a `Related projects` section crediting `AdrMcp`.
+
 ## [3.1.0] - 2026-11-30
 
 ### Added

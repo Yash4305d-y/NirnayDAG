@@ -1,7 +1,7 @@
 {
   "name": "nirnay-dag",
   "mcpName": "io.github.Yash4305d-y/nirnay-dag",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Computational Architecture Decision Graph Engine, Linter & MCP Server",
   "keywords": [
     "adr",
