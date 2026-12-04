@@ -1240,7 +1240,7 @@ export function resolveBatchLinks(parsedADRs: ParsedADR[], options?: LinkResolut
 
       const targetExists =
         fileExists(resolvedPath) ||
-        (!ext && (fileExists(`${resolvedPath}.md`) || fileExists(`${resolvedPath}.mdx`))) ||
+        (!ext && (fileExists(`${resolvedPath}.md`) || fileExists(`${resolvedPath}.mdx`) || fileExists(`${resolvedPath}.markdown`))) ||
         (!hasRepoTree && Boolean(ext && NON_DECISION_ASSET_EXTS.has(ext)));
 
       if (targetExists) {
@@ -1333,7 +1333,7 @@ export function parseBatchADRs(
   }
 
   for (const file of files) {
-    if (!file.name.endsWith('.md') && !file.name.endsWith('.mdx')) {
+    if (!/\.(md|mdx|markdown)$/i.test(file.name)) {
       continue;
     }
 

@@ -38,9 +38,7 @@ function loadAdrs(): { adrs: ParsedADR[]; adrDir: string | null; rootDir: string
     };
   }
 
-  const { files } = loadDecisionFileInputsSync(resolution.dir, {
-    basePatterns: ['**/*.{md,mdx,markdown}'],
-  });
+  const { files } = loadDecisionFileInputsSync(resolution.dir);
   return {
     adrs: parseBatchADRs(files, { baseDir: resolution.dir }),
     adrDir: resolution.dir,

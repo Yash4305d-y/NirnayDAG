@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import fs from 'fs-extra';
 import { loadDecisionFileInputs } from '../core/decisionLoader.js';
+import { resolveAdrDirectory } from '../core/adrDiscovery.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,7 +77,12 @@ function resolveDistDir(explicitDistDir?: string): string | undefined {
 }
 
 export function createServerApp(options: ServeOptions = {}) {
-  const targetDir = path.resolve(process.cwd(), options.dir || process.env.ADR_DIR || './docs/adr');
+  const resolution = resolveAdrDirectory({
+    explicitDir: options.dir,
+    adrDirEnv: process.env.ADR_DIR,
+    cwd: process.cwd(),
+  });
+  const targetDir = resolution.dir ?? path.resolve(process.cwd(), options.dir || process.env.ADR_DIR || './docs/adr');
   const distDir = resolveDistDir(options.distDir);
   const resolvedDistDir = distDir ? path.resolve(distDir) : undefined;
   const hasIndexHtml = Boolean(resolvedDistDir && fs.existsSync(path.join(resolvedDistDir, 'index.html')));
