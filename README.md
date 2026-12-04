@@ -155,6 +155,10 @@ Tested across 7 pinned open-source repositories ([results/corpus-results.json](r
 - Two `kep.yaml` files in `kubernetes/enhancements` with column-0 flow-sequence brackets emit a single-line warning and recover via line fallback.
 - Local web UI (`ndag serve`) binds to `127.0.0.1` only.
 
+## Related projects
+
+- **AdrMcp** — A .NET MCP server focused on authoring and searching ADRs. NirnayDAG focuses on computed analysis over existing ADR graphs (dependency validation, blast radius, topological risk scoring, linting, and file-governance queries).
+
 ## Built by Yash
 
 Built by [Yash Vinay Kalyani](https://yashkalyani.vercel.app) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [LICENSE](LICENSE) (MIT)

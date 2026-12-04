@@ -42,7 +42,7 @@ Options (from `ndag blast --help`):
 - `--json` — Outputs raw JSON
 - `--compact` — Prints compact `key: value` lines instead of a table
 - `--include-soft` — Include soft body references in blast radius (default: `false`)
-- `--depth <number>` — Limits traversal depth
+- `--depth <number>` — *(Deprecated, ignored)* Previously documented as limiting traversal depth; full blast radius is always computed
 - `-d, --dir <path>` — Directory containing ADR markdown files
 - `-h, --help` — display help for command
 

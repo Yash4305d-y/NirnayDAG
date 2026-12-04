@@ -2,7 +2,7 @@ import path from 'path';
 import fs from 'fs-extra';
 import glob from 'fast-glob';
 
-export const DEFAULT_INCLUDE_GLOBS = ['**/*.{md,mdx}'];
+export const DEFAULT_INCLUDE_GLOBS = ['**/*.{md,mdx,markdown}'];
 
 export const DEFAULT_EXCLUDE_GLOBS = [
   '**/template*',

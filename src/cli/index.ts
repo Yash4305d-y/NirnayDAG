@@ -153,9 +153,12 @@ program
   .option('--json', 'Outputs raw JSON')
   .option('--compact', 'Prints compact key: value lines instead of a table')
   .option('--include-soft', 'Include soft body references in blast radius', false)
-  .option('--depth <number>', 'Limits traversal depth', parseInt)
+  .option('--depth <number>', '(Deprecated, ignored) Limits traversal depth', parseInt)
   .option('-d, --dir <path>', 'Directory containing ADR markdown files')
   .action(async (adrId, positionalDir, options) => {
+    if (options.depth !== undefined) {
+      console.error(chalk.yellow('Warning: --depth is deprecated and ignored; full blast radius is always computed.'));
+    }
     const targetDir = resolveCliAdrDir(options.dir || positionalDir);
     const { engine } = await loadAndValidate(targetDir);
     const includeSoft = !!options.includeSoft;
