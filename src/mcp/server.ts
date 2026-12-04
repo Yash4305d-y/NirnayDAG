@@ -13,7 +13,7 @@ import type { ParsedADR } from '../core/types.js';
 const server = new Server(
   { name: "nirnay-dag-mcp", version: "1.0.0" },
   {
-    capabilities: { tools: {}, resources: {} },
+    capabilities: { tools: {} },
     instructions:
       "NirnayDAG tracks Architecture Decision Records (ADRs) as a dependency DAG. " +
       "Before editing a file, call get_adrs_for_files to check governing architectural constraints. " +

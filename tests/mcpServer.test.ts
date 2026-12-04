@@ -97,6 +97,8 @@ Dec
     }) + '\n');
     
     expect(initRes.protocolVersion).toBe('2024-11-05');
+    expect(initRes.capabilities.tools).toBeDefined();
+    expect(initRes.capabilities.resources).toBeUndefined();
   });
 
   it('should handle get_decision_graph', async () => {
