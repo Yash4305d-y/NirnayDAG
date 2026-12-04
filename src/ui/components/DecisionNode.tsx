@@ -3,7 +3,6 @@ import { Handle, Position, type NodeProps, type Node } from '@xyflow/react';
 import { motion } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
 import type { NirnayADR, DecisionStatus } from '../../core/types.js';
-import { useSimulationStore } from '../store/useSimulationStore.js';
 
 export interface NodeDataProps extends NirnayADR {
   isSelected?: boolean;
@@ -13,6 +12,7 @@ export interface NodeDataProps extends NirnayADR {
   isSimulationMode?: boolean;
   isTargeted?: boolean;
   isAffected?: boolean;
+  onToggleSimulateDeprecate?: (id: string) => void;
 }
 
 const statusConfig: Record<DecisionStatus, { label: string; container: string; dot: string; glow: string }> = {
@@ -43,12 +43,11 @@ const statusConfig: Record<DecisionStatus, { label: string; container: string; d
 };
 
 export const DecisionNode = memo(({ data }: NodeProps<Node<NodeDataProps>>) => {
-  const { setOverride } = useSimulationStore();
   const config = statusConfig[data.status];
 
   const handleSimulateDeprecate = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setOverride(data.id, { status: data.status === 'deprecated' ? 'accepted' : 'deprecated' });
+    data.onToggleSimulateDeprecate?.(data.id);
   };
 
   return (

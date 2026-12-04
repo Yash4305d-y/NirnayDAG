@@ -142,6 +142,12 @@ const CanvasContent = () => {
     setSelectedADR(null);
   }, []);
 
+  const handleToggleSimulateDeprecate = useCallback((id: string) => {
+    setSimulatedDeprecatedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }, []);
+
   // Compute node visibility based on filters
   const filteredNodes = useMemo(() => {
     return nodes.map((node) => {
@@ -169,11 +175,12 @@ const CanvasContent = () => {
           isDimmed: (!isSimulatorOpen && selectedADR && node.id !== selectedADR.frontmatter.id && !blastRadiusMap[selectedADR.frontmatter.id]?.totalCascade.includes(node.id)) || isUnaffected,
           isSimulationMode: isSimulatorOpen,
           isTargeted,
-          isAffected
+          isAffected,
+          onToggleSimulateDeprecate: handleToggleSimulateDeprecate,
         }
       };
     });
-  }, [nodes, filters, selectedADR, blastRadiusMap, isSimulatorOpen, simulatedDeprecatedIds, simulatedBlastCorridor]);
+  }, [nodes, filters, selectedADR, blastRadiusMap, isSimulatorOpen, simulatedDeprecatedIds, simulatedBlastCorridor, handleToggleSimulateDeprecate]);
 
   return (
     <div className="w-full h-screen bg-[#06080e] font-sans relative overflow-hidden flex flex-col">
@@ -303,11 +310,7 @@ const CanvasContent = () => {
         adrs={adrs}
         simulatedDeprecatedIds={simulatedDeprecatedIds}
         blastRadiusMap={blastRadiusMap}
-        onToggleSimulateDeprecate={(id) => {
-          setSimulatedDeprecatedIds(prev => 
-            prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-          );
-        }}
+        onToggleSimulateDeprecate={handleToggleSimulateDeprecate}
         onResetSimulation={() => setSimulatedDeprecatedIds([])}
       />
 
