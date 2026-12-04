@@ -1,6 +1,5 @@
 export { DAGEngine } from './core/dagEngine.js';
 export type { DAGValidationResult, DAGQueryOptions, MutualReference } from './core/dagEngine.js';
-export { getLayoutedGraph } from './core/layoutEngine.js';
 export {
   parseADRMarkdown,
   parseADRContent,

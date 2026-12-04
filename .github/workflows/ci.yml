@@ -233,3 +233,57 @@ jobs:
             });
             proc.stdin.write(req);
           '
+
+  typescript-consumer-test:
+    name: TypeScript Consumer Compile (strict, no skipLibCheck)
+    runs-on: ubuntu-latest
+    needs: validate-and-test
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build Package
+        run: npm run build
+
+      - name: Pack Tarball & Compile Consumer TypeScript Project
+        run: |
+          TARBALL=$(npm pack --silent | tail -n 1)
+          TARBALL_PATH="$(pwd)/${TARBALL}"
+          TMP_DIR=$(mktemp -d)
+          trap 'rm -rf "$TMP_DIR" "$TARBALL_PATH"' EXIT
+
+          cd "$TMP_DIR"
+          npm init -y >/dev/null
+          npm install "$TARBALL_PATH" typescript
+
+          cat <<'EOF' > tsconfig.json
+          {
+            "compilerOptions": {
+              "target": "ES2022",
+              "module": "NodeNext",
+              "moduleResolution": "NodeNext",
+              "strict": true,
+              "skipLibCheck": false,
+              "noEmit": true
+            },
+            "include": ["index.ts"]
+          }
+          EOF
+
+          cat <<'EOF' > index.ts
+          import { DAGEngine } from 'nirnay-dag';
+          const engine = new DAGEngine([]);
+          export default engine;
+          EOF
+
+          npx tsc -p tsconfig.json
