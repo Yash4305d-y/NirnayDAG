@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NirnayDAG — Architecture Decision Graph &amp; AI Agent MCP Server</title>
+    <meta
+      name="description"
+      content="Turn Markdown Architecture Decision Records (ADRs) into a deterministic dependency graph. Connect AI coding agents via MCP, measure blast radius, and validate architecture in CI."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="cursor" id="cursor" aria-hidden="true">
+      <span class="cursor-tag" id="cursor-tag">graph</span>
+    </div>
+
+    <header class="top" id="topbar">
+      <a href="#hero" class="logo" aria-label="NirnayDAG home">
+        <span class="dot" aria-hidden="true"></span>
+        <span>nirnaydag</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#architecture" class="ul">Architecture</a>
+        <a href="#connect" class="ul">Connect</a>
+        <a href="#mcp-tools" class="ul">MCP Tools</a>
+        <a href="#cli-skill" class="ul">CLI &amp; Skill</a>
+        <a href="#risk-model" class="ul">Risk Model</a>
+      </nav>
+      <div class="top-actions">
+        <span class="hud-pill" aria-hidden="true">v3.1.1</span>
+        <a href="#connect" class="btn btn-sm"><span>Quick Start</span></a>
+      </div>
+    </header>
+
+    <!-- Docked Right-Edge Interactive Blast Radius Simulator (getspot.live inspired) -->
+    <aside class="dock" id="dag-dock" aria-label="Interactive Blast Radius Simulator">
+      <button
+        type="button"
+        class="dock-trigger"
+        id="dock-trigger"
+        aria-expanded="false"
+        aria-controls="dock-drawer"
+      >
+        <span class="dock-pulse" aria-hidden="true"></span>
+        <span class="dock-label">Try DAG</span>
+      </button>
+
+      <div class="dock-drawer" id="dock-drawer" hidden>
+        <div class="dd-head">
+          <div>
+            <span class="label">Live Simulator · shop-api</span>
+            <strong>Click an ADR to trace blast</strong>
+          </div>
+          <button type="button" class="dd-close" id="dock-close" aria-label="Close simulator">&times;</button>
+        </div>
+        <div class="dd-nodes" id="dd-nodes">
+          <button type="button" class="dd-node on" data-adr="ADR-0001">ADR-0001</button>
+          <button type="button" class="dd-node" data-adr="ADR-0002">ADR-0002</button>
+          <button type="button" class="dd-node" data-adr="ADR-0003">ADR-0003</button>
+          <button type="button" class="dd-node" data-adr="ADR-0004">ADR-0004</button>
+          <button type="button" class="dd-node" data-adr="ADR-0005">ADR-0005</button>
+          <button type="button" class="dd-node" data-adr="ADR-0006">ADR-0006</button>
+        </div>
+        <div class="dd-result" id="dd-result">
+          <div class="dd-title" id="dd-title">Use PostgreSQL as Primary DB</div>
+          <div class="dd-metrics">
+            <div><span>Direct</span><b id="dd-direct">3</b></div>
+            <div><span>Cascade</span><b id="dd-cascade">4</b></div>
+            <div><span>Depth</span><b id="dd-depth">2</b></div>
+            <div><span>Risk</span><b id="dd-risk">49/100</b></div>
+          </div>
+          <div class="dd-bar-track" aria-hidden="true">
+            <div class="dd-bar-fill" id="dd-bar"></div>
+          </div>
+          <div class="dd-meta" id="dd-meta">Level: Medium · Impacts: ADR-0002, ADR-0004, ADR-0006, ADR-0003</div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- 1. HERO: Full-viewport interactive monochrome DAG attractor + cycling verb -->
+      <section class="hero" id="hero" data-cursor-mode="graph" data-accent="#ededed">
+        <canvas class="hero-canvas" id="hero-dag" aria-hidden="true"></canvas>
+
+        <div class="read" aria-hidden="true">
+          <div>corpus <b id="hud-nodes">1,538</b> nodes</div>
+          <div>active <b id="hud-edges">450</b> edges</div>
+          <div>cycles <b id="hud-cycles">0</b> · <b id="hud-scroll">0%</b></div>
+        </div>
+
+        <div class="hero-inner">
+          <p class="label">Computational ADR Graph · Linter · Stdio MCP</p>
+          <h1>
+            <span class="w verb-wrap" style="--d: 0s"><span class="verb" id="hero-verb">Validate.</span></span>
+            <span class="w" style="--d: 0.12s">In</span>
+            <span class="w" style="--d: 0.24s">Graphs.</span>
+          </h1>
+          <p class="hero-sub">
+            Turn Markdown Architecture Decision Records into a dependency DAG so AI coding agents check governing
+            constraints, measure blast radius, and catch cycles before editing a single file.
+          </p>
+          <div class="hero-ctas" data-motion="pop">
+            <a href="#connect" class="btn btn-orange"><span>Connect an Agent</span></a>
+            <button type="button" class="btn btn-ghost" data-copy="npx -y nirnay-dag mcp" data-label="Copy npx nirnay-dag mcp">
+              <span>Copy npx nirnay-dag mcp</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-hint" aria-hidden="true">
+          <span class="label">Move pointer to perturb graph · Try the DAG dock on the right</span>
+        </div>
+      </section>
+
+      <!-- 2. MANIFESTO + DOT MATRIX REVEAL + INLINE PLAYGROUND -->
+      <section class="manifesto" id="manifesto" data-cursor-mode="why" data-accent="#ff5c1a">
+        <canvas class="dot-matrix-canvas" id="dot-matrix" aria-hidden="true"></canvas>
+        <div class="wrap manifesto-wrap">
+          <p class="label">The Problem · Click a highlighted token below</p>
+          <p class="manifesto-text" id="manifesto-text">
+            Architecture decisions rot in flat Markdown folders. AI coding agents edit files blindly, unaware of upstream constraints or deprecated systems. NirnayDAG compiles your ADRs into a deterministic dependency graph—exposing exact blast radius, lifecycle lints, and file governance over local stdio MCP.
+          </p>
+
+          <div class="inline-playground">
+            <p class="ip-sentence">
+              Ask your agent before touching
+              <button type="button" class="ip-chip ip-file on" data-pop="file" aria-expanded="true">
+                <code>src/payments/retry.ts</code>
+              </button>
+              or deprecating
+              <button type="button" class="ip-chip ip-adr" data-pop="adr" aria-expanded="false">
+                <code>ADR-0001</code>
+              </button>
+              — get deterministic graph truth in milliseconds.
+            </p>
+
+            <div class="ip-popover" id="ip-popover" role="region" aria-live="polite">
+              <div class="ip-pop-head">
+                <span class="ip-dot" id="ip-dot"></span>
+                <strong id="ip-title">ndag why src/payments/retry.ts</strong>
+                <span class="ip-badge" id="ip-badge">accepted · glob match</span>
+              </div>
+              <p class="ip-pop-body" id="ip-body">
+                Governed by <code>ADR-0003</code> (Retry Failed Payments with Exponential Backoff) via
+                <code>src/payments/**</code>. Upstream hard ancestors: <code>ADR-0002</code> → <code>ADR-0001</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INTERACTIVE 3-STAGE ARCHITECTURE & AGENT BRIDGE (WARM PAPER) -->
+      <section class="svact paper" id="architecture" data-cursor-mode="engine" data-accent="#f5b800">
+        <div class="svpin">
+          <div class="wrap svgrid">
+            <div class="svleft" data-motion="stagger">
+              <p class="label">How NirnayDAG Works</p>
+              <h2>Three layers from Markdown to agent context.</h2>
+              <ul class="svrows" id="svrows">
+                <li class="on" data-stage="0">
+                  <button type="button" class="svbtn" aria-pressed="true">
+                    <span class="svnum">01</span>
+                    <span class="svbody">
+                      <strong>Parse &amp; Validate · DAG Engine</strong>
+                      <span>
+                        Reads YAML frontmatter (<code>id</code>, <code>status</code>, <code>depends_on</code>,
+                        <code>supersedes</code>, <code>affects</code>) and builds a cycle-free directed acyclic graph
+                        with topological ordering.
+                      </span>
+                    </span>
+                  </button>
+                </li>
+                <li data-stage="1">
+                  <button type="button" class="svbtn" aria-pressed="false">
+                    <span class="svnum">02</span>
+                    <span class="svbody">
+                      <strong>Blast Radius · v2 Risk Score</strong>
+                      <span>
+                        Traverses downstream hard dependents to compute cascade count, max depth, affected systems,
+                        and a 0–100 structural risk score using Brandes' betweenness centrality.
+                      </span>
+                    </span>
+                  </button>
+                </li>
+                <li data-stage="2">
+                  <button type="button" class="svbtn" aria-pressed="false">
+                    <span class="svnum">03</span>
+                    <span class="svbody">
+                      <strong>Agent Bridge · Stdio MCP</strong>
+                      <span>
+                        Exposes 6 deterministic tools over local stdio MCP plus <code>ndag why</code> glob matching so
+                        Antigravity, Claude Code, and Cursor inspect decisions before touching code.
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div class="svright">
+              <div class="svstage">
+                <canvas id="svc" aria-label="Interactive 3D dependency graph visualization"></canvas>
+                <div class="svstat" id="svstat">stage 01 · 6 nodes · 0 cycles · click canvas to ripple</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CONNECT TO AI AGENTS: Interactive Client Switcher (VOID BLACK) -->
+      <section class="connect" id="connect" data-cursor-mode="mcp" data-accent="#22c55e">
+        <div class="wrap">
+          <div class="sec-head" data-motion="stagger">
+            <div>
+              <p class="label">Connect Your Assistant</p>
+              <h2>Zero-cloud stdio MCP setup.</h2>
+            </div>
+            <p class="sec-desc">
+              NirnayDAG runs locally on your machine via <code>nirnay-dag mcp</code> (or <code>ndag mcp</code>). Choose
+              your client below for exact commands and configuration.
+            </p>
+          </div>
+
+          <div class="client-tabs" role="tablist" aria-label="AI Clients" data-motion="pop">
+            <button type="button" class="ctab on" role="tab" aria-selected="true" data-client="antigravity">
+              Google Antigravity
+            </button>
+            <button type="button" class="ctab" role="tab" aria-selected="false" data-client="claude-code">
+              Claude Code
+            </button>
+            <button type="button" class="ctab" role="tab" aria-selected="false" data-client="cursor">
+              Cursor
+            </button>
+            <button type="button" class="ctab" role="tab" aria-selected="false" data-client="claude-desktop">
+              Claude Desktop
+            </button>
+            <button type="button" class="ctab" role="tab" aria-selected="false" data-client="cli-only">
+              CLI (No MCP)
+            </button>
+          </div>
+
+          <div class="client-panel" id="client-panel">
+            <div class="cp-goal" aria-label="Setup progress">
+              <div class="cp-goal-head">
+                <span class="label">Setup Progress</span>
+                <span class="cp-goal-pct" id="cp-goal-pct">0 / 3 steps</span>
+              </div>
+              <div class="cp-goal-track"><div class="cp-goal-fill" id="cp-goal-fill"></div></div>
+            </div>
+            <div class="cp-grid">
+              <div class="cp-steps">
+                <div class="cp-badge">Tested end-to-end</div>
+                <h3 id="cp-title">Google Antigravity</h3>
+                <p class="cp-note" id="cp-note">
+                  Auto-detects your ADR folder and merges into <code>~/.gemini/config/mcp_config.json</code>. On Windows,
+                  <code>init</code> wraps <code>npx</code> via <code>cmd /c</code> automatically.
+                </p>
+                <ol id="cp-ol">
+                  <li>Run <code>npx -y nirnay-dag init --agent antigravity --write</code> in your repository root.</li>
+                  <li>Run <code>npx -y nirnay-dag doctor</code> to verify the MCP stdio handshake.</li>
+                  <li>Ask your agent: <em>“List all ADRs using list_adrs, then check which decisions govern src/index.ts.”</em></li>
+                </ol>
+              </div>
+              <div class="cp-code">
+                <div class="code-bar">
+                  <span class="label" id="cp-filepath">~/.gemini/config/mcp_config.json</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    id="cp-copy-btn"
+                    data-copy="npx -y nirnay-dag init --agent antigravity --write"
+                    data-label="Copy command"
+                  >
+                    <span>Copy command</span>
+                  </button>
+                </div>
+                <pre id="cp-pre"><code># 1. Auto-configure Antigravity (adds cmd /c on Windows)
+npx -y nirnay-dag init --agent antigravity --write
+
+# 2. Verify environment &amp; MCP handshake
+npx -y nirnay-dag doctor
+
+# Resulting config (~/.gemini/config/mcp_config.json)
+{
+  "mcpServers": {
+    "nirnay-dag": {
+      "command": "npx",
+      "args": ["-y", "nirnay-dag", "mcp"],
+      "env": {
+        "ADR_DIR": "/absolute/path/to/docs/adr"
+      }
+    }
+  }
+}</code></pre>
+                <p class="cp-tip" id="cp-tip">
+                  Fastest startup: install globally with <code>npm i -g nirnay-dag</code> and use
+                  <code>ndag mcp</code> (~1.6s vs ~13–20s on a cold <code>npx</code> cache).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. THE 6 MCP TOOLS: Interactive Inspector with 3D Tilt Card (WARM PAPER) -->
+      <section class="tools paper" id="mcp-tools" data-cursor-mode="tools" data-accent="#8b5cf6">
+        <div class="wrap">
+          <div class="sec-head" data-motion="stagger">
+            <div>
+              <p class="label">MCP Tool Surface</p>
+              <h2>Six deterministic tools.</h2>
+            </div>
+            <p class="sec-desc">
+              Every tool reads your Markdown ADRs directly from disk and returns structured JSON—no embeddings, no
+              database server, no LLM guesswork.
+            </p>
+          </div>
+
+          <div class="tools-grid">
+            <div class="tool-list" id="tool-list" role="listbox" aria-label="MCP Tools">
+              <button type="button" class="tool-item on" role="option" aria-selected="true" data-tool="get_adrs_for_files">
+                <span class="t-idx">01</span>
+                <span class="t-meta">
+                  <code>get_adrs_for_files</code>
+                  <span>Map repo-relative file paths to governing ADRs &amp; upstream ancestors</span>
+                </span>
+              </button>
+              <button type="button" class="tool-item" role="option" aria-selected="false" data-tool="query_blast_radius">
+                <span class="t-idx">02</span>
+                <span class="t-meta">
+                  <code>query_blast_radius</code>
+                  <span>Compute cascading dependents, affected systems &amp; 0–100 v2 risk score</span>
+                </span>
+              </button>
+              <button type="button" class="tool-item" role="option" aria-selected="false" data-tool="validate_architecture">
+                <span class="t-idx">03</span>
+                <span class="t-meta">
+                  <code>validate_architecture</code>
+                  <span>Detect cycles, missing dependencies, mutual refs &amp; topological order</span>
+                </span>
+              </button>
+              <button type="button" class="tool-item" role="option" aria-selected="false" data-tool="lint_architecture">
+                <span class="t-idx">04</span>
+                <span class="t-meta">
+                  <code>lint_architecture</code>
+                  <span>Enforce 6 lifecycle rules including deprecated decisions governing live code</span>
+                </span>
+              </button>
+              <button type="button" class="tool-item" role="option" aria-selected="false" data-tool="get_adr_context">
+                <span class="t-idx">05</span>
+                <span class="t-meta">
+                  <code>get_adr_context</code>
+                  <span>Read full Context, Decision, Consequences &amp; Deciders for an ADR</span>
+                </span>
+              </button>
+              <button type="button" class="tool-item" role="option" aria-selected="false" data-tool="list_adrs">
+                <span class="t-idx">06</span>
+                <span class="t-meta">
+                  <code>list_adrs</code>
+                  <span>Discover all ADRs filtered by status or tag</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="tool-preview tilt" id="tool-tilt">
+              <div class="tilt-card" id="tilt-card">
+                <div class="tc-head">
+                  <span class="label" id="tc-title">get_adrs_for_files</span>
+                  <span class="tc-pill" id="tc-io">input + output</span>
+                </div>
+                <p class="tc-desc" id="tc-desc">
+                  Rejects absolute paths, traversal segments, null bytes, and symlinks. Resolves matching
+                  <code>affects</code> globs and walks upstream hard-dependency ancestors.
+                </p>
+                <pre class="tc-pre" id="tc-pre"><code>// Input
+{ "paths": ["src/payments/retry.ts"] }
+
+// Output
+{
+  "results": [{
+    "file": "src/payments/retry.ts",
+    "decisions": [{
+      "id": "ADR-0003",
+      "title": "Retry Failed Payments with Exponential Backoff",
+      "status": "accepted",
+      "matchingGlob": "src/payments/**",
+      "ancestors": [
+        { "id": "ADR-0002", "title": "Event-Driven Order Processing", "status": "accepted" },
+        { "id": "ADR-0001", "title": "Use PostgreSQL as the Primary Database", "status": "accepted" }
+      ]
+    }]
+  }]
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. CLI, AGENT SKILL & SYSTEM INSTRUCTIONS (VOID BLACK) -->
+      <section class="cli-section" id="cli-skill" data-cursor-mode="cli" data-accent="#38bdf8">
+        <div class="wrap">
+          <p class="label">CLI · Agent Skill · System Prompt</p>
+          <h2 id="decode" data-text="Run it anywhere. Teach any model.">Run it anywhere. Teach any model.</h2>
+
+          <div class="cli-grid">
+            <div class="cli-left">
+              <h3>Essential CLI Commands</h3>
+              <p class="cli-lead">
+                Try it in 60 seconds on any folder of Markdown ADRs—or run against <code>examples/shop-api</code> in this
+                repository.
+              </p>
+
+              <div class="cmd-pills" id="cmd-pills">
+                <button type="button" class="cmd-pill on" data-cmd="validate">validate</button>
+                <button type="button" class="cmd-pill" data-cmd="blast">blast</button>
+                <button type="button" class="cmd-pill" data-cmd="why">why</button>
+                <button type="button" class="cmd-pill" data-cmd="lint">lint</button>
+                <button type="button" class="cmd-pill" data-cmd="serve">serve</button>
+                <button type="button" class="cmd-pill" data-cmd="doctor">doctor</button>
+              </div>
+
+              <div class="cmd-box" id="cmd-box">
+                <div class="code-bar">
+                  <span class="label" id="cmd-label">ndag validate</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    id="cmd-copy-btn"
+                    data-copy="npx nirnay-dag validate ./docs/adr"
+                    data-label="Copy"
+                  >
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre id="cmd-pre"><code>$ npx nirnay-dag validate ./adrs
+
+Architecture DAG validated successfully.
+  - Total ADRs: 2
+  - Root Decisions: 1
+  - Zero Cycles: Verified</code></pre>
+              </div>
+
+              <h3 class="skill-h3">Agent Skill (<code>SKILL.md</code>)</h3>
+              <p class="cli-lead">
+                MCP gives an assistant tools; a skill teaches it <em>when</em> to use them. NirnayDAG ships
+                <a
+                  href="https://github.com/Yash4305d-y/NirnayDAG/blob/main/.agents/skills/nirnaydag/SKILL.md"
+                  class="ul"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >.agents/skills/nirnaydag/SKILL.md</a
+                >.
+              </p>
+              <ol class="skill-ol">
+                <li>Keep <code>SKILL.md</code> in <code>.agents/skills/nirnaydag/</code> (or your global skills folder).</li>
+                <li>Connect the <code>nirnay-dag</code> MCP server and verify with <code>npx nirnay-dag doctor</code>.</li>
+                <li>Ask your agent to modify a governed file—it automatically checks <code>get_adrs_for_files</code> first.</li>
+              </ol>
+            </div>
+
+            <div class="cli-right">
+              <div class="code-bar">
+                <span class="label">System Instructions (CLAUDE.md / .cursorrules)</span>
+                <div class="bar-actions">
+                  <a href="./nirnaydag-instructions.txt" download="nirnaydag-instructions.txt" class="ul">Download .txt</a>
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    id="instr-copy-btn"
+                    data-copy-target="instr-pre"
+                    data-label="Copy prompt"
+                  >
+                    <span>Copy prompt</span>
+                  </button>
+                </div>
+              </div>
+              <pre class="instr-pre" id="instr-pre">You have access to NirnayDAG via MCP tools (list_adrs, get_adr_context, query_blast_radius, validate_architecture, lint_architecture, get_adrs_for_files) or the `ndag` CLI.
+
+1. Before editing code
+- Call `get_adrs_for_files` with the repo-relative paths you plan to modify.
+- Read any governing ADR and its upstream ancestors via `get_adr_context` so you do not violate existing architectural constraints.
+- If a governing ADR is marked `deprecated` or `superseded`, warn the user before proceeding.
+
+2. Before changing or deprecating an ADR
+- Always call `query_blast_radius` for that ADR ID first.
+- Report the direct dependents, cascading downstream ADRs, affected systems, and the 0-100 risk score/level.
+
+3. After adding or editing ADRs
+- Run `validate_architecture` to confirm zero cycles and valid topological order.
+- Run `lint_architecture` to catch broken supersedes links, orphans, or accepted decisions depending on deprecated ones.
+
+4. Be honest about scope
+- Hard dependency edges require `depends_on` in YAML frontmatter. Do not invent dependencies that are not declared in the graph.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. V2 RISK MODEL & CORPUS EVIDENCE -->
+      <section class="evidence paper" id="risk-model" data-cursor-mode="risk" data-accent="#ec4899">
+        <div class="wrap">
+          <div class="sec-head" data-motion="stagger">
+            <div>
+              <p class="label">Risk Model v2 &amp; Corpus Benchmark</p>
+              <h2>Structural risk, not guesswork.</h2>
+            </div>
+            <p class="sec-desc">
+              Every ADR receives a 0–100 score computed strictly from hard <code>depends_on</code> edges:
+              <strong>0.30</strong> direct dependents + <strong>0.35</strong> cascade fraction + <strong>0.15</strong>
+              longest depth + <strong>0.20</strong> Brandes' betweenness centrality.
+            </p>
+          </div>
+
+          <div class="figs" id="figs">
+            <div class="fig fig-orange">
+              <b data-count="1565">0</b>
+              <span>Markdown files scanned across 7 open-source repos</span>
+            </div>
+            <div class="fig fig-yellow">
+              <b data-count="1538">0</b>
+              <span>Decision nodes parsed after excluding templates</span>
+            </div>
+            <div class="fig fig-blue">
+              <b data-count="450">0</b>
+              <span>Active dependency &amp; reference edges mapped</span>
+            </div>
+            <div class="fig fig-mint">
+              <b data-count="6">0</b>
+              <span>Built-in lifecycle lint rules enforced in CI &amp; MCP</span>
+            </div>
+          </div>
+
+          <div class="risk-bands">
+            <div class="rb rb-mint">
+              <span class="label">0 – 30 · Low</span>
+              <p>Local or leaf decision with minimal downstream coupling.</p>
+            </div>
+            <div class="rb rb-yellow">
+              <span class="label">31 – 60 · Medium</span>
+              <p>Moderately coupled decision; review direct and transitive dependents.</p>
+            </div>
+            <div class="rb rb-orange">
+              <span class="label">61 – 100 · High</span>
+              <p>Foundational bridge decision sitting on critical shortest paths.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. PRIVACY, PORTFOLIO, CONTACT & FOOTER -->
+      <section class="contact" id="privacy" data-cursor-mode="local" data-accent="#ff5c1a">
+        <div class="wrap">
+          <p class="label" data-motion="fade">Local-First · MIT License · Built by Yash Vinay Kalyani</p>
+          <h2 data-motion="rise">Zero telemetry.<br />100% local.</h2>
+          <p class="contact-sub" data-motion="fade">
+            NirnayDAG reads only your local Markdown files over stdio. <code>ndag serve</code> binds strictly to
+            <code>127.0.0.1</code>. Hard dependency edges require explicit <code>depends_on</code> YAML frontmatter—no
+            NLP inference from prose.
+          </p>
+
+          <div class="contact-actions" data-motion="pop">
+            <a
+              href="https://yashkalyani.vercel.app"
+              class="btn btn-orange"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Visit Yash&rsquo;s Portfolio &#8599;</span>
+            </a>
+            <button
+              type="button"
+              class="btn btn-ghost"
+              data-copy="yashvinaykalyani@gmail.com"
+              data-label="Copy yashvinaykalyani@gmail.com"
+            >
+              <span>Copy yashvinaykalyani@gmail.com</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost"
+              data-copy="npm install -g nirnay-dag"
+              data-label="Copy npm install -g nirnay-dag"
+            >
+              <span>Copy npm install -g nirnay-dag</span>
+            </button>
+          </div>
+
+          <div class="creator-card" data-motion="rise">
+            <div>
+              <span class="label">Creator &amp; Maintainer</span>
+              <strong>Yash Vinay Kalyani</strong>
+              <p>Building developer tools, architecture graph engines, and MCP integrations.</p>
+            </div>
+            <div class="creator-links">
+              <a href="https://yashkalyani.vercel.app" class="ul" target="_blank" rel="noopener noreferrer">yashkalyani.vercel.app &#8599;</a>
+              <a href="mailto:yashvinaykalyani@gmail.com" class="ul">yashvinaykalyani@gmail.com</a>
+              <a href="https://github.com/Yash4305d-y/NirnayDAG" class="ul" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+              <a href="https://www.npmjs.com/package/nirnay-dag" class="ul" target="_blank" rel="noopener noreferrer">npm &#8599;</a>
+            </div>
+          </div>
+
+          <footer class="foot">
+            <span>NirnayDAG · MIT License · <a href="https://yashkalyani.vercel.app" class="ul" target="_blank" rel="noopener noreferrer">Yash Vinay Kalyani</a></span>
+            <div class="foot-links">
+              <a href="https://github.com/Yash4305d-y/NirnayDAG/blob/main/docs/CLI.md" class="ul" target="_blank" rel="noopener noreferrer">CLI Reference</a>
+              <a href="https://github.com/Yash4305d-y/NirnayDAG/blob/main/docs/MCP.md" class="ul" target="_blank" rel="noopener noreferrer">MCP Reference</a>
+              <a href="https://github.com/Yash4305d-y/NirnayDAG/blob/main/docs/RISK_MODEL.md" class="ul" target="_blank" rel="noopener noreferrer">Risk Model</a>
+            </div>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

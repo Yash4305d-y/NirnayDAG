@@ -37,3 +37,4 @@ test-mcp.ts
 .env
 .corpus/
 .corpus
+.vercel

@@ -1,0 +1,17 @@
+You have access to NirnayDAG via MCP tools (list_adrs, get_adr_context, query_blast_radius, validate_architecture, lint_architecture, get_adrs_for_files) or the `ndag` CLI.
+
+1. Before editing code
+- Call `get_adrs_for_files` with the repo-relative paths you plan to modify.
+- Read any governing ADR and its upstream ancestors via `get_adr_context` so you do not violate existing architectural constraints.
+- If a governing ADR is marked `deprecated` or `superseded`, warn the user before proceeding.
+
+2. Before changing or deprecating an ADR
+- Always call `query_blast_radius` for that ADR ID first.
+- Report the direct dependents, cascading downstream ADRs, affected systems, and the 0-100 risk score/level.
+
+3. After adding or editing ADRs
+- Run `validate_architecture` to confirm zero cycles and valid topological order.
+- Run `lint_architecture` to catch broken supersedes links, orphans, or accepted decisions depending on deprecated ones.
+
+4. Be honest about scope
+- Hard dependency edges require `depends_on` in YAML frontmatter. Do not invent dependencies that are not declared in the graph.
