@@ -17,6 +17,6 @@ Please include:
 
 ## Dependency Audit Status (`npm audit --omit=dev`)
 
-- **High / Critical**: `0` high or critical vulnerabilities in production dependencies.
-- **Remaining Moderate (`qs` / `express` via `@modelcontextprotocol/sdk`)**: `npm audit --omit=dev` reports moderate advisories in `qs` (`2.2.5 - 6.16.0`) and `express` (`<=5.0.1`) pulled in transitively by `@modelcontextprotocol/sdk`. `src/mcp/server.ts` only imports `Server` (`@modelcontextprotocol/sdk/server/index.js`), `StdioServerTransport` (`@modelcontextprotocol/sdk/server/stdio.js`), and `@modelcontextprotocol/sdk/types.js` over `stdio`—it does not instantiate `@modelcontextprotocol/sdk`'s HTTP/Express server or `qs` query-string parsing. `ndag serve` (`src/server/serve.ts`) uses Node's built-in `node:http` directly with no `express` dependency.
+- **Production Dependencies (`npm audit --omit=dev`)**: `0` vulnerabilities (critical, high, moderate, or low).
+- **MCP Transport Scope**: `src/mcp/server.ts` only imports `Server` (`@modelcontextprotocol/sdk/server/index.js`), `StdioServerTransport` (`@modelcontextprotocol/sdk/server/stdio.js`), and `@modelcontextprotocol/sdk/types.js` over `stdio`—it does not instantiate `@modelcontextprotocol/sdk`'s HTTP/Express server. `ndag serve` (`src/server/serve.ts`) uses Node's built-in `node:http` directly with no `express` dependency.
 

@@ -16,7 +16,7 @@ const shopDir =
   (fs.existsSync(DEFAULT_SHOP_DIR) ? DEFAULT_SHOP_DIR : FALLBACK_SHOP_DIR);
 
 const COLUMNS = 100;
-const ANSI_REGEX = /\x1b\[[0-9;]*[A-Za-z]/g;
+const ANSI_REGEX = new RegExp(`${String.fromCharCode(0x1b)}\\[[0-9;]*[A-Za-z]`, 'g');
 
 function normalizeOutput(text) {
   return text.replace(/\r\n/g, '\n').replace(ANSI_REGEX, '').trimEnd();

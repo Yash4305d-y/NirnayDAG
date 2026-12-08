@@ -6,7 +6,6 @@ import {
   Sequence,
   interpolate,
   useCurrentFrame,
-  useVideoConfig,
 } from 'remotion';
 
 const { fontFamily: jetbrainsMono } = loadFont('normal', {
