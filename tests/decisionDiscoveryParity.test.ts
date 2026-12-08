@@ -23,23 +23,44 @@ function runMcpListAdrs(adrDir: string): Promise<string[]> {
     }, 10000);
 
     let buf = '';
+    let settled = false;
+    let initializedSent = false;
+
+    proc.stdin.on('error', (err: NodeJS.ErrnoException) => {
+      if (settled && err.code === 'EPIPE') return;
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        reject(err);
+      }
+    });
+
     proc.stdout.on('data', (chunk) => {
+      if (settled) return;
       buf += chunk.toString();
-      for (const line of buf.split(/\r?\n/)) {
+      const lines = buf.split(/\r?\n/);
+      buf = lines.pop() ?? '';
+      for (const line of lines) {
         if (!line.trim()) continue;
         try {
           const msg = JSON.parse(line);
-          if (msg.id === 1) {
-            proc.stdin.write(
-              JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n' +
-              JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'list_adrs', arguments: {} } }) + '\n'
-            );
-          } else if (msg.id === 2) {
+          if (msg.id === 1 && !initializedSent) {
+            initializedSent = true;
+            if (!proc.stdin.destroyed && proc.stdin.writable) {
+              proc.stdin.write(
+                JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n' +
+                JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'list_adrs', arguments: {} } }) + '\n'
+              );
+            }
+          } else if (msg.id === 2 && !settled) {
+            settled = true;
             clearTimeout(timer);
+            proc.stdin.end();
             proc.kill();
             const text = msg.result?.content?.[0]?.text ?? '[]';
             const parsed = JSON.parse(text) as Array<{ id: string }>;
             resolve(parsed.map((item) => item.id).sort());
+            return;
           }
         } catch {
           // Wait for complete JSON line
